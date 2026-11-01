@@ -23,3 +23,8 @@ Gap analysis vs. Easy File Organizer (Qiplex). New logic goes into `FileSorter.C
   - empty = keep the name; the preview shows the new names; undo restores place and name (history already stores full old/new paths)
   - to decide: name clashes (append `(2)` vs. always number); a per-rule name template or one per folder
 - [ ] **12. Redesign the Auto-organize block** — today it's a bare header with an unlabeled checkbox on the right plus "Start with Windows"; looks unfinished. Study how Easy File Organizer lays out its auto-organize/schedule settings (toggle switch, labeled mode "on new files / on schedule", interval, status) and rework ours to match the new Rules/Destination card style
+- [ ] **13. Floating drop target** (idea from DropIt) — a small borderless `Topmost` window (lockable position, near the tray or a chosen screen corner); files/folders dropped on it from anywhere (Explorer, browser, desktop) are organized right away with a chosen folder's profile (rules, then method/template) straight into its destination:
+  - progress shown on the target while running; a normal undoable run in history + toast with the result
+  - profile picked from the target's context menu; the target tinted in the profile's color so the active one is visible
+  - same logic via Explorer "Send to" / context menu entry and the command line (forwarded to the single instance)
+  - Core: the planner works on a root folder's files today — needs an "external files → folder profile" mode
