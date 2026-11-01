@@ -18,11 +18,11 @@ Gap analysis vs. Easy File Organizer (Qiplex). New logic goes into `FileSorter.C
 - [ ] **8. Click on a donut chart segment** shows only that group
 - [ ] **9. Localization** (at least RU/EN)
 - [ ] **10. Cross-platform** — macOS/Linux UI on Avalonia on top of `FileSorter.Core`; macOS thumbnails via QuickLook; signing/notarization
-- [ ] **11. Rename while organizing** — not in Easy File Organizer (Qiplex sells renaming as a separate Smart File Renamer). A "File name" template in the Destination block, under Subfolders:
+- [ ] **11. Rename while organizing** — not in Easy File Organizer (Qiplex sells renaming as a separate Smart File Renamer). A "File name" template on each rule card (per rule):
   - tokens: `#name` (original name), `#date` / `#datetaken`, `#n` (counter within the target folder), `#folder` (source folder name), plus `#type` `#ext` `#year` `#month`; e.g. `#datetaken_#n` → `2026-10-15_001.jpg`
   - empty = keep the name; the preview shows the new names; undo restores place and name (history already stores full old/new paths)
   - name clashes: append an index only when the name is taken (`2026-10-15.jpg`, `2026-10-15 (2).jpg`, …)
-  - to decide: a per-rule name template or one per folder
+  - the template belongs to the rule: files matched by a rule with a template are renamed; files of rules without one and unmatched files keep their names
 - [ ] **12. Redesign the Auto-organize block** — today it's a bare header with an unlabeled checkbox on the right plus "Start with Windows"; looks unfinished. Study how Easy File Organizer lays out its auto-organize/schedule settings (toggle switch, labeled mode "on new files / on schedule", interval, status) and rework ours to match the new Rules/Destination card style
 - [ ] **13. Floating drop target** (idea from DropIt) — a small borderless `Topmost` window (lockable position, near the tray or a chosen screen corner); files/folders dropped on it from anywhere (Explorer, browser, desktop) are organized right away with a chosen folder's profile (rules, then method/template) straight into its destination:
   - progress shown on the target while running; a normal undoable run in history + toast with the result
