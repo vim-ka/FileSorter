@@ -170,6 +170,22 @@ public sealed class RenameTests : TempDataDirTest
     }
 
     [Fact]
+    public async Task NameTakenInTheTarget_WithoutRename_GetsTwoThenThree_LikeRenamedFiles()
+    {
+        var notes = Path.Combine(Target, "Notes");
+        Directory.CreateDirectory(notes);
+        TestData.WriteFile(notes, "a.txt");
+        TestData.WriteFile(notes, "a (2).txt");
+        var file = Write("a.txt");
+        var organizer = new FileOrganizerService(new CopyJournal());
+
+        var op = await organizer.OrganizeAsync([file], Request(Rule("txt", "Notes", null)), RunContext.NewManual());
+
+        Assert.Equal(Path.Combine(notes, "a (3).txt"), op.Moves.Single().DestinationPath);
+        Assert.False(File.Exists(Path.Combine(notes, "a (1).txt")));
+    }
+
+    [Fact]
     public async Task CopyMode_TheCopyGetsTheNewName_OriginalUntouched()
     {
         var file = Write("a.txt");

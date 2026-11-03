@@ -885,6 +885,7 @@ public class FileOrganizerService
         _ => "Huge"
     };
 
+    /// <summary>The path itself if free, else "name (2).ext", "name (3).ext", … — the same suffix renames use.</summary>
     private static string GetUniqueFileName(string path)
     {
         if (!File.Exists(path)) return path;
@@ -892,7 +893,7 @@ public class FileOrganizerService
         var dir = Path.GetDirectoryName(path)!;
         var name = Path.GetFileNameWithoutExtension(path);
         var ext = Path.GetExtension(path);
-        int counter = 1;
+        int counter = 2;
 
         while (File.Exists(path))
         {
