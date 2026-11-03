@@ -536,4 +536,70 @@ public sealed class MainViewModelAutoTests : TempDataDirTest
             Assert.True(vm.Engine.IsDeferred(dir));
         });
     }
+
+    [Fact]
+    public async Task StatusLine_LastAndNextRun_OfTheSelectedFolder()
+    {
+        var dir = NewFolder("Downloads");
+        var other = NewFolder("Other");
+        var at = DateTime.Now.AddMinutes(-5);
+        JsonFileStore.Save("history.json", new List<OrganizeOperation>
+        {
+            new() { RunId = Guid.NewGuid(), SourceFolder = dir, IsAuto = true, Timestamp = at,
+                Moves = [new FileMove(), new FileMove()] },
+            new() { RunId = Guid.NewGuid(), SourceFolder = dir, IsAuto = false, Moves = [new FileMove()] }
+        });
+        var profile = AutoProfile(dir);
+        profile.Auto.OnNewFiles = false;
+        profile.Auto.ScheduleEnabled = true;
+        profile.Auto.ScheduleInterval = 2;
+        profile.Auto.ScheduleUnit = ScheduleUnit.Hours;
+        SeedSettings(false, profile, FolderProfile.CreateDefault(other));
+
+        await _host.Run(async () =>
+        {
+            var vm = _host.NewVm();
+            vm.SelectedFolder = vm.Folders.Single(f => PathKey.Equal(f.FullPath, dir));
+            await Wait.UntilAsync(() => vm.HistoryItems.Count == 2);
+            Assert.True(vm.AutoIsActive);
+            Assert.False(vm.AutoNeedsTrigger);
+            Assert.Equal(AutoRunTimes.LastRunText(new OrganizeOperation { Timestamp = at, Moves = [new(), new()] }, DateTime.Now),
+                vm.AutoLastRunText);
+            Assert.StartsWith("Next run ", vm.AutoNextRunText);
+
+            vm.AutoScheduleEnabled = false;
+            Assert.Null(vm.AutoNextRunText);
+            Assert.True(vm.AutoNeedsTrigger);
+
+            vm.SelectedFolder = vm.Folders.Single(f => PathKey.Equal(f.FullPath, other));
+            Assert.False(vm.AutoIsActive);
+            Assert.Equal("Not run yet", vm.AutoLastRunText);
+        });
+    }
+
+    [Fact]
+    public async Task StatusLine_PausedFolder_IsNotActive_AndHasNoNextRun()
+    {
+        var dir = NewFolder("Downloads");
+        var profile = AutoProfile(dir, paused: true);
+        profile.Auto.ScheduleEnabled = true;
+        SeedSettings(false, profile);
+
+        await _host.Run(() =>
+        {
+            var vm = _host.NewVm();
+            vm.SelectedFolder = vm.Folders.Single();
+            Assert.False(vm.AutoIsActive);
+            Assert.True(vm.AutoIsPaused);
+            Assert.Null(vm.AutoNextRunText);
+
+            vm.ResumeAutoCommand.Execute(null);
+            Assert.True(vm.AutoIsActive);
+            Assert.NotNull(vm.AutoNextRunText);
+
+            vm.PauseAll = true;
+            Assert.False(vm.AutoIsActive);
+            Assert.Null(vm.AutoNextRunText);
+        });
+    }
 }

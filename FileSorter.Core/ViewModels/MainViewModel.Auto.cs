@@ -10,7 +10,8 @@ public partial class MainViewModel
     [
         nameof(AutoEnabled), nameof(AutoOnNewFiles), nameof(AutoScheduleEnabled), nameof(AutoScheduleInterval),
         nameof(AutoScheduleUnit), nameof(AutoIsPaused), nameof(PauseAll), nameof(KeepRunningInBackground),
-        nameof(AutoWarnings), nameof(HasAutoWarnings)
+        nameof(AutoWarnings), nameof(HasAutoWarnings), nameof(AutoIsActive), nameof(AutoNeedsTrigger),
+        nameof(AutoLastRunText), nameof(AutoNextRunText)
     ];
 
     /// <summary>For tests: the gate shared by manual runs and the engine.</summary>
@@ -78,6 +79,23 @@ public partial class MainViewModel
 
     /// <summary>The selected folder's auto-organize is paused (set by undoing one of its operations).</summary>
     public bool AutoIsPaused => _profile.Auto.Enabled && _profile.Auto.IsPaused;
+
+    /// <summary>The selected folder's auto-organize is on and neither it nor all folders are paused.</summary>
+    public bool AutoIsActive => _selectedFolder != null && IsAutoActive(_profile);
+
+    /// <summary>Auto is on but neither "new files" nor the schedule is ticked — it would never run.</summary>
+    public bool AutoNeedsTrigger => _profile.Auto.Enabled && !_profile.Auto.OnNewFiles && !_profile.Auto.ScheduleEnabled;
+
+    /// <summary>"Last run 14:05 · 3 files" for the selected folder's latest auto run (from history).</summary>
+    public string AutoLastRunText => _selectedFolder == null
+        ? ""
+        : AutoRunTimes.LastRunText(AutoRunTimes.LastAutoRun(_organizer.History, _selectedFolder.FullPath), DateTime.Now);
+
+    /// <summary>"Next run 16:05" while the selected folder's schedule is running, else null.</summary>
+    public string? AutoNextRunText =>
+        _selectedFolder != null && !_isShutDown && _engine.NextScheduledRunUtc(_selectedFolder.FullPath) is { } next
+            ? AutoRunTimes.NextRunText(next.ToLocalTime(), DateTime.Now)
+            : null;
 
     /// <summary>Global pause; lifting it keeps the per-folder pauses.</summary>
     public bool PauseAll
@@ -188,6 +206,12 @@ public partial class MainViewModel
     {
         foreach (var name in AutoProperties)
             OnPropertyChanged(name);
+    }
+
+    private void OnScheduleAdvanced(string folder)
+    {
+        if (!_isShutDown && _selectedFolder != null && PathKey.Equal(folder, _selectedFolder.FullPath))
+            OnPropertyChanged(nameof(AutoNextRunText));
     }
 
     private void RaiseAutoWarnings()

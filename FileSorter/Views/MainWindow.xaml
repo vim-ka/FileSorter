@@ -295,102 +295,196 @@
                 <!-- ===== AUTO-ORGANIZE (selected folder) + global options ===== -->
                 <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,0,0,8">
                     <StackPanel>
-                        <Grid Visibility="{Binding HasSourceFolder, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="Auto-organize"
-                                       Foreground="{StaticResource SecondaryTextBrush}"
-                                       FontSize="12" FontWeight="SemiBold"
-                                       VerticalAlignment="Center"
-                                       ToolTip="Organize this folder's root automatically with its current settings" />
-                            <CheckBox Style="{StaticResource ModernCheckBox}"
-                                      HorizontalAlignment="Right" VerticalAlignment="Center"
-                                      IsChecked="{Binding AutoEnabled}"
-                                      ToolTip="Auto-organize this folder with its current settings" />
-                        </Grid>
-
-                        <StackPanel Visibility="{Binding AutoEnabled, Converter={StaticResource BoolToVis}}"
-                                    Margin="0,6,0,0">
-                            <CheckBox Style="{StaticResource ModernCheckBox}"
-                                      Content="On new files" FontSize="12"
-                                      IsChecked="{Binding AutoOnNewFiles}"
-                                      Margin="0,0,0,6"
-                                      ToolTip="Organize new files about 30 seconds after they stop changing" />
-
-                            <Grid Margin="0,0,0,2">
+                        <StackPanel Visibility="{Binding HasSourceFolder, Converter={StaticResource BoolToVis}}">
+                            <!-- Title + on/off switch -->
+                            <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="44" />
                                     <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <CheckBox Grid.Column="0" Style="{StaticResource ModernCheckBox}"
-                                          Content="Every" FontSize="12"
-                                          IsChecked="{Binding AutoScheduleEnabled}"
-                                          VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <TextBox Grid.Column="1"
-                                         Text="{Binding AutoScheduleInterval}"
-                                         IsEnabled="{Binding AutoScheduleEnabled}"
-                                         FontSize="12" Padding="4,3"
-                                         Background="{StaticResource SecondaryBackgroundBrush}"
-                                         Foreground="{StaticResource PrimaryTextBrush}"
-                                         BorderBrush="{StaticResource BorderBrush}"
-                                         BorderThickness="1"
-                                         Margin="0,0,6,0" />
-                                <ComboBox Grid.Column="2" FontSize="12" Padding="6,3"
-                                          IsEnabled="{Binding AutoScheduleEnabled}"
-                                          SelectedValuePath="Tag"
-                                          SelectedValue="{Binding AutoScheduleUnit}">
-                                    <ComboBoxItem Content="Minutes" Tag="{x:Static models:ScheduleUnit.Minutes}" />
-                                    <ComboBoxItem Content="Hours" Tag="{x:Static models:ScheduleUnit.Hours}" />
-                                    <ComboBoxItem Content="Days" Tag="{x:Static models:ScheduleUnit.Days}" />
-                                </ComboBox>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Auto-organize"
+                                               Foreground="{StaticResource SecondaryTextBrush}"
+                                               FontSize="12" FontWeight="SemiBold" />
+                                    <TextBlock FontSize="11" Margin="0,2,0,0" TextWrapping="Wrap"
+                                               Foreground="{StaticResource SecondaryTextBrush}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="Off — organize with the ORGANIZE button" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding AutoEnabled}" Value="True">
+                                                        <Setter Property="Text" Value="This folder is organized by itself" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                          VerticalAlignment="Center" Margin="8,0,0,0"
+                                          IsChecked="{Binding AutoEnabled}"
+                                          AutomationProperties.Name="Auto-organize"
+                                          ToolTip="Organize this folder's root automatically with its current settings" />
                             </Grid>
 
-                            <!-- Undoing one of the folder's operations pauses it -->
-                            <Grid Margin="0,6,0,0"
-                                  Visibility="{Binding AutoIsPaused, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="Paused (an operation was undone)"
-                                           Foreground="{StaticResource WarningBrush}"
-                                           FontSize="12" VerticalAlignment="Center"
-                                           TextTrimming="CharacterEllipsis" Margin="0,0,64,0" />
-                                <Button Style="{StaticResource SecondaryButton}"
-                                        Command="{Binding ResumeAutoCommand}"
-                                        HorizontalAlignment="Right" Padding="8,3">
-                                    <TextBlock Text="Resume" FontFamily="Segoe UI" FontSize="11" />
-                                </Button>
-                            </Grid>
+                            <!-- When it runs + status (same look as a rule card) -->
+                            <Border Visibility="{Binding AutoEnabled, Converter={StaticResource BoolToVis}}"
+                                    Background="{StaticResource TertiaryBackgroundBrush}"
+                                    BorderBrush="{StaticResource AccentBrush}" BorderThickness="3,0,0,0"
+                                    CornerRadius="6" Padding="8" Margin="0,8,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Run"
+                                               Foreground="{StaticResource PrimaryTextBrush}"
+                                               FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,0,0,8" />
 
-                            <ItemsControl ItemsSource="{Binding AutoWarnings}" Margin="0,6,0,0"
-                                          Visibility="{Binding HasAutoWarnings, Converter={StaticResource BoolToVis}}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding}"
+                                    <CheckBox Style="{StaticResource ModernCheckBox}"
+                                              Content="When new files appear" FontSize="12"
+                                              IsChecked="{Binding AutoOnNewFiles}" />
+                                    <TextBlock Text="about 30 s after they stop changing"
+                                               Foreground="{StaticResource SecondaryTextBrush}"
+                                               FontSize="11" Margin="28,1,0,8" />
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox Grid.Column="0" Style="{StaticResource ModernCheckBox}"
+                                                  Content="On a schedule, every" FontSize="12"
+                                                  IsChecked="{Binding AutoScheduleEnabled}"
+                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <TextBox Grid.Column="1"
+                                                 Text="{Binding AutoScheduleInterval}"
+                                                 IsEnabled="{Binding AutoScheduleEnabled}"
+                                                 FontSize="12" Padding="4,3"
+                                                 Background="{StaticResource SecondaryBackgroundBrush}"
+                                                 Foreground="{StaticResource PrimaryTextBrush}"
+                                                 BorderBrush="{StaticResource BorderBrush}"
+                                                 BorderThickness="1"
+                                                 AutomationProperties.Name="Schedule interval"
+                                                 Margin="0,0,6,0" />
+                                        <ComboBox Grid.Column="2" FontSize="12" Padding="6,3"
+                                                  IsEnabled="{Binding AutoScheduleEnabled}"
+                                                  SelectedValuePath="Tag"
+                                                  SelectedValue="{Binding AutoScheduleUnit}"
+                                                  AutomationProperties.Name="Schedule unit">
+                                            <ComboBoxItem Content="Minutes" Tag="{x:Static models:ScheduleUnit.Minutes}" />
+                                            <ComboBoxItem Content="Hours" Tag="{x:Static models:ScheduleUnit.Hours}" />
+                                            <ComboBoxItem Content="Days" Tag="{x:Static models:ScheduleUnit.Days}" />
+                                        </ComboBox>
+                                    </Grid>
+
+                                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,8,0,6" />
+
+                                    <!-- Status: on (last / next run), nothing ticked, or paused -->
+                                    <Grid Visibility="{Binding AutoIsActive, Converter={StaticResource BoolToVis}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Ellipse Width="8" Height="8" Fill="{StaticResource SuccessBrush}"
+                                                 VerticalAlignment="Top" Margin="0,5,8,0" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding AutoLastRunText}"
+                                                       Foreground="{StaticResource PrimaryTextBrush}"
+                                                       FontSize="12" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding AutoNextRunText}"
+                                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                                       FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding AutoNextRunText}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Text="Tick at least one: new files or a schedule"
+                                               Foreground="{StaticResource WarningBrush}"
+                                               FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
+                                               Visibility="{Binding AutoNeedsTrigger, Converter={StaticResource BoolToVis}}" />
+
+                                    <!-- Undoing one of the folder's operations pauses it -->
+                                    <Grid Visibility="{Binding AutoIsPaused, Converter={StaticResource BoolToVis}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Ellipse Width="8" Height="8" Fill="{StaticResource WarningBrush}"
+                                                 VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Grid.Column="1" Text="Paused after an undo"
+                                                   ToolTip="Undoing one of this folder's operations paused it, so it isn't redone at once"
                                                    Foreground="{StaticResource WarningBrush}"
-                                                   FontSize="11" TextWrapping="Wrap"
-                                                   Margin="0,0,0,3" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                                                   FontSize="12" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                                        <Button Grid.Column="2" Style="{StaticResource SecondaryButton}"
+                                                Command="{Binding ResumeAutoCommand}"
+                                                Padding="8,3">
+                                            <TextBlock Text="Resume" FontFamily="Segoe UI" FontSize="11" />
+                                        </Button>
+                                    </Grid>
+
+                                    <ItemsControl ItemsSource="{Binding AutoWarnings}" Margin="0,6,0,0"
+                                                  Visibility="{Binding HasAutoWarnings, Converter={StaticResource BoolToVis}}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}"
+                                                           Foreground="{StaticResource WarningBrush}"
+                                                           FontSize="11" TextWrapping="Wrap"
+                                                           Margin="0,0,0,3" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,8,0,6" />
                         </StackPanel>
 
                         <!-- Global pause (also in the tray menu) -->
-                        <Grid Margin="0,6,0,0"
+                        <Grid Margin="0,0,0,6"
                               Visibility="{Binding PauseAll, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="All auto-organize paused"
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse Width="8" Height="8" Fill="{StaticResource WarningBrush}"
+                                     VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Grid.Column="1" Text="All auto-organize paused"
                                        Foreground="{StaticResource WarningBrush}"
                                        FontSize="12" VerticalAlignment="Center"
-                                       TextTrimming="CharacterEllipsis" Margin="0,0,80,0" />
-                            <Button Style="{StaticResource SecondaryButton}"
+                                       TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                            <Button Grid.Column="2" Style="{StaticResource SecondaryButton}"
                                     Command="{Binding TogglePauseAllCommand}"
-                                    HorizontalAlignment="Right" Padding="8,3">
+                                    Padding="8,3">
                                 <TextBlock Text="Resume all" FontFamily="Segoe UI" FontSize="11" />
                             </Button>
                         </Grid>
 
-                        <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,8,0,6" />
-
-                        <CheckBox Style="{StaticResource ModernCheckBox}"
-                                  Content="Start with Windows" FontSize="12"
-                                  IsChecked="{Binding StartWithWindows}"
-                                  ToolTip="Start FileSorter in the tray when you sign in" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Start with Windows"
+                                       Foreground="{StaticResource PrimaryTextBrush}"
+                                       FontSize="12" VerticalAlignment="Center"
+                                       ToolTip="Start FileSorter in the tray when you sign in" />
+                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                      VerticalAlignment="Center" Margin="8,0,0,0"
+                                      IsChecked="{Binding StartWithWindows}"
+                                      AutomationProperties.Name="Start with Windows"
+                                      ToolTip="Start FileSorter in the tray when you sign in" />
+                        </Grid>
                     </StackPanel>
                 </Border>
 

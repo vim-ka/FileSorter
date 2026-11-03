@@ -59,6 +59,21 @@ public sealed class AutoOrganizeEngine : IDisposable
     /// <summary>Raised on the UI thread after a run that moved or copied something (folder as configured, operation).</summary>
     public event Action<string, OrganizeOperation>? RunCompleted;
 
+    /// <summary>Raised on the UI thread when a folder's next scheduled run moved (folder as configured).</summary>
+    public event Action<string>? ScheduleAdvanced;
+
+    /// <summary>
+    /// When the folder's schedule fires next (UTC), or null if the folder isn't active or has no
+    /// schedule. A run due while the profile is being edited waits a little longer (<see cref="Defer"/>).
+    /// </summary>
+    public DateTime? NextScheduledRunUtc(string folder)
+    {
+        if (_disposed || string.IsNullOrWhiteSpace(folder)) return null;
+        return _folders.TryGetValue(PathKey.Normalize(folder), out var state) && state.ScheduleTimer != null
+            ? state.NextScheduleUtc
+            : null;
+    }
+
     /// <summary><c>ScheduleInterval × ScheduleUnit</c>; an interval below 1 counts as 1.</summary>
     public static TimeSpan DefaultScheduleInterval(AutoOrganizeSettings settings)
     {
@@ -319,9 +334,12 @@ public sealed class AutoOrganizeEngine : IDisposable
 
         state.StopSchedule();
         state.ScheduleInterval = interval;
+        state.NextScheduleUtc = DateTime.UtcNow + interval;
         state.ScheduleTimer = new Timer(_ => Post(() =>
         {
             if (!IsLive(state)) return;
+            state.NextScheduleUtc = DateTime.UtcNow + state.ScheduleInterval;
+            ScheduleAdvanced?.Invoke(state.Profile.FullPath);
             EnsureWatcher(state);
             StartRunUnlessDeferred(state);
         }), null, interval, interval);
@@ -415,6 +433,7 @@ public sealed class AutoOrganizeEngine : IDisposable
         public int PendingVersion;
         public Timer? ScheduleTimer;
         public TimeSpan ScheduleInterval;
+        public DateTime NextScheduleUtc;
         /// <summary>No debounce/retry/schedule run before this (UTC); see <see cref="Defer"/>.</summary>
         public DateTime DeferredUntil;
 

@@ -419,6 +419,7 @@ public partial class MainViewModel : ObservableObject
         _notificationThrottle = new NotificationThrottle(_autoOptions.NotificationInterval);
         _engine = new AutoOrganizeEngine(_organizer, _organizer.Journal, _gate, dispatcher, _autoOptions);
         _engine.RunCompleted += OnAutoRunCompleted;
+        _engine.ScheduleAdvanced += OnScheduleAdvanced;
         _gate.Changed += _ => OnGateChanged();
 
         AddFolderCommand = new RelayCommand(_ => AddFolder(), _ => !IsOrganizing);
@@ -1394,5 +1395,6 @@ public partial class MainViewModel : ObservableObject
         foreach (var op in _organizer.History.Reverse())
             HistoryItems.Add(op);
         OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(AutoLastRunText));
     }
 }

@@ -477,6 +477,52 @@ public sealed class AutoOrganizeEngineTests : TempDataDirTest, IDisposable
         public void Dispose() => test._ui.RunAsync(() => Engine.Dispose()).Wait(TimeSpan.FromSeconds(5));
     }
 
+    [Fact]
+    public async Task NextScheduledRun_IntervalAfterConfigure_AdvancesOnEachTick()
+    {
+        using var test = new ScheduledEngine(TempDir);
+        var advanced = 0;
+        await test.Ui.RunAsync(() => test.Engine.ScheduleAdvanced += _ => Interlocked.Increment(ref advanced));
+
+        var before = DateTime.UtcNow;
+        await test.Ui.RunAsync(() => test.Engine.Configure([test.Profile], false));
+        var after = DateTime.UtcNow;
+        var first = await test.Ui.RunAsync(() => test.Engine.NextScheduledRunUtc(test.Profile.FullPath));
+        Assert.NotNull(first);
+        Assert.InRange(first.Value, before + TimeSpan.FromMilliseconds(300), after + TimeSpan.FromMilliseconds(300));
+
+        await Wait.UntilAsync(() => Volatile.Read(ref advanced) >= 1);
+        var second = await test.Ui.RunAsync(() => test.Engine.NextScheduledRunUtc(test.Profile.FullPath));
+        Assert.True(second > first);
+    }
+
+    [Fact]
+    public async Task NextScheduledRun_NullWithoutScheduleOrWhenInactive()
+    {
+        using var test = new ScheduledEngine(TempDir);
+        var path = test.Profile.FullPath;
+        DateTime? Next() => test.Engine.NextScheduledRunUtc(path);
+
+        Assert.Null(await test.Ui.RunAsync(Next)); // not configured
+        await test.Ui.RunAsync(() => test.Engine.Configure([test.Profile], true));
+        Assert.Null(await test.Ui.RunAsync(Next)); // all paused
+
+        test.Profile.Auto.IsPaused = true;
+        await test.Ui.RunAsync(() => test.Engine.Configure([test.Profile], false));
+        Assert.Null(await test.Ui.RunAsync(Next)); // folder paused
+
+        test.Profile.Auto.IsPaused = false;
+        test.Profile.Auto.ScheduleEnabled = false;
+        test.Profile.Auto.OnNewFiles = true;
+        await test.Ui.RunAsync(() => test.Engine.Configure([test.Profile], false));
+        Assert.Null(await test.Ui.RunAsync(Next)); // on new files only
+
+        test.Profile.Auto.ScheduleEnabled = true;
+        await test.Ui.RunAsync(() => test.Engine.Configure([test.Profile], false));
+        Assert.NotNull(await test.Ui.RunAsync(Next));
+        Assert.Null(await test.Ui.RunAsync(() => test.Engine.NextScheduledRunUtc(Path.Combine(TempDir, "other"))));
+    }
+
     /// <summary>An engine with a 300 ms schedule and no watcher, on its own thread.</summary>
     private sealed class ScheduledEngine : IDisposable
     {
