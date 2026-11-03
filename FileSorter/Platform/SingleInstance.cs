@@ -19,9 +19,10 @@ public static class SingleInstance
     /// <summary>
     /// True for the first instance: <paramref name="onActivateRequested"/> is then invoked (on a thread
     /// pool thread) each time another launch asks for the window. False for a later launch, which has
-    /// already signalled the first instance and should exit.
+    /// already signalled the first instance (unless <paramref name="activateExisting"/> is false,
+    /// e.g. a "Send to" drop handed over another way) and should exit.
     /// </summary>
-    public static bool TryAcquire(Action onActivateRequested)
+    public static bool TryAcquire(Action onActivateRequested, bool activateExisting = true)
     {
         // Created (or opened) before the mutex, so a launch that loses the race always finds it;
         // an auto-reset event stays signalled until the first instance starts waiting
@@ -30,9 +31,12 @@ public static class SingleInstance
         if (!createdNew)
         {
             mutex.Dispose();
-            // Let the first instance bring its window to the foreground (this launch owns the focus)
-            AllowSetForegroundWindow(AsfwAny);
-            activateEvent.Set();
+            if (activateExisting)
+            {
+                // Let the first instance bring its window to the foreground (this launch owns the focus)
+                AllowSetForegroundWindow(AsfwAny);
+                activateEvent.Set();
+            }
             activateEvent.Dispose();
             return false;
         }

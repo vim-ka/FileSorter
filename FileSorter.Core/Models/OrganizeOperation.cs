@@ -27,10 +27,13 @@ public class OrganizeOperation
     public Guid RunId { get; set; }
     public string SourceFolder { get; set; } = string.Empty;
     public bool IsAuto { get; set; }
+    /// <summary>Files dropped on the drop zone (from anywhere) organized with <see cref="SourceFolder"/>'s profile.</summary>
+    public bool IsDrop { get; set; }
 }
 
-public readonly record struct RunContext(Guid RunId, bool IsAuto)
+public readonly record struct RunContext(Guid RunId, bool IsAuto, bool IsDrop = false)
 {
     public static RunContext NewManual() => new(Guid.NewGuid(), false);
     public static RunContext NewAuto() => new(Guid.NewGuid(), true);
+    public static RunContext NewDrop() => new(Guid.NewGuid(), false, true);
 }

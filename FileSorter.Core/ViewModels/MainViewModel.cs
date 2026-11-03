@@ -408,8 +408,9 @@ public partial class MainViewModel : ObservableObject
 
     public MainViewModel(IUiDispatcher dispatcher, IDialogService dialogs,
         IThumbnailProvider thumbnails, IThemeService theme,
-        INotificationService notifications, IAutostartService autostart)
+        INotificationService notifications, IAutostartService autostart, ISendToShortcut? sendTo = null)
     {
+        _sendTo = sendTo ?? new NoSendTo();
         _dispatcher = dispatcher;
         _dialogs = dialogs;
         _thumbnails = thumbnails;
@@ -539,6 +540,9 @@ public partial class MainViewModel : ObservableObject
 
         LoadCategories();
         LoadSettings();
+        Folders.CollectionChanged += (_, _) => OnFolderListChanged();
+        OnFolderListChanged();
+        EnsureSendToEntry();
         PropertyChanged += OnOwnPropertyChanged;
         _ = LoadHistoryAsync();
         // The first configuration also checks each active folder once (what arrived while not running)
@@ -754,6 +758,14 @@ public partial class MainViewModel : ObservableObject
         SaveSettingsInBackground();
         OnPropertyChanged(nameof(KeepRunningInBackground));
         RaiseAutoWarnings();
+    }
+
+    /// <summary>Colors follow list positions; the drop folder falls back to the first one when removed.</summary>
+    private void OnFolderListChanged()
+    {
+        for (int i = 0; i < Folders.Count; i++)
+            Folders[i].Color = FolderColors.For(i);
+        RefreshDropFolder();
     }
 
     private static readonly string[] ProfileProperties =
@@ -1239,7 +1251,8 @@ public partial class MainViewModel : ObservableObject
                     {
                         // Pause before the files come back and before the gate is released, or a pending
                         // auto run (schedule, debounce, the undo's own watcher events) would re-sort them
-                        if (gated) PauseAutoForUndo(source);
+                        // A drop isn't the folder's own files: undoing it leaves auto-organize alone
+                        if (gated && !operation.IsDrop) PauseAutoForUndo(source);
                         var progressReporter = new Progress<int>(p => Progress = p);
                         var result = await _organizer.UndoOperationAsync(operation, progressReporter);
                         restored += result.Restored;

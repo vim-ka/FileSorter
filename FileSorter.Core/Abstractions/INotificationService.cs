@@ -8,4 +8,7 @@ public interface INotificationService
     /// "Undo" action and may be invoked from any thread.
     /// </summary>
     void ShowAutoOrganized(string title, string message, Action onUndo);
+
+    /// <summary>A plain message without actions (e.g. "nothing to organize"); may be called from any thread.</summary>
+    void ShowInfo(string title, string message);
 }

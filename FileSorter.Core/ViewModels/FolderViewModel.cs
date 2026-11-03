@@ -15,6 +15,8 @@ public class FolderViewModel : ObservableObject
     private bool _isChecked;
     private bool _isSelected;
     private AutoStatus _autoStatus;
+    private RgbColor _color;
+    private bool _isDropFolder;
 
     public FolderViewModel(FolderProfile profile)
     {
@@ -49,6 +51,20 @@ public class FolderViewModel : ObservableObject
     {
         get => _isSelected;
         set => SetProperty(ref _isSelected, value);
+    }
+
+    /// <summary>Tells folders apart (list dot, drop zone frame); set by list position.</summary>
+    public RgbColor Color
+    {
+        get => _color;
+        set => SetProperty(ref _color, value);
+    }
+
+    /// <summary>Files dropped on the drop zone are organized with this folder's profile.</summary>
+    public bool IsDropFolder
+    {
+        get => _isDropFolder;
+        set => SetProperty(ref _isDropFolder, value);
     }
 
     public AutoStatus AutoStatus

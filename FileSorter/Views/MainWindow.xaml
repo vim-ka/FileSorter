@@ -189,16 +189,17 @@
                                                           IsEnabled="{Binding DataContext.IsOrganizing, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InverseBool}}"
                                                           VerticalAlignment="Center" Margin="0,0,6,0"
                                                           ToolTip="Include in multi-folder organize" />
+                                                <!-- The folder's color: the same frame color on the drop zone -->
                                                 <TextBlock Grid.Column="1"
                                                            Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets"
                                                            FontSize="14"
+                                                           Foreground="{Binding Color, Converter={StaticResource ColorToBrush}}"
                                                            VerticalAlignment="Center" Margin="0,0,8,0">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
-                                                            <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
                                                             <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                                                <DataTrigger Binding="{Binding IsDropFolder}" Value="True">
+                                                                    <Setter Property="ToolTip" Value="Files dropped on the drop zone go by this folder's settings" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
@@ -484,6 +485,30 @@
                                       IsChecked="{Binding StartWithWindows}"
                                       AutomationProperties.Name="Start with Windows"
                                       ToolTip="Start FileSorter in the tray when you sign in" />
+                        </Grid>
+
+                        <!-- Floating drop target; its folder is chosen from its right-click menu -->
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Drop zone"
+                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                           FontSize="12" />
+                                <TextBlock Foreground="{StaticResource SecondaryTextBrush}" FontSize="11"
+                                           TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
+                                           Visibility="{Binding DropZoneEnabled, Converter={StaticResource BoolToVis}}">
+                                    <Run Text="Drop files on it to organize them like" />
+                                    <Run Text="{Binding DropFolder.Name, Mode=OneWay}" FontWeight="SemiBold" />
+                                </TextBlock>
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                      VerticalAlignment="Center" Margin="8,0,0,0"
+                                      IsChecked="{Binding DropZoneEnabled}"
+                                      AutomationProperties.Name="Drop zone"
+                                      ToolTip="A small window on top of the others: files dropped on it from anywhere are organized right away with the chosen folder's settings. Also adds FileSorter to Explorer's &quot;Send to&quot; menu" />
                         </Grid>
                     </StackPanel>
                 </Border>

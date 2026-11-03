@@ -126,8 +126,11 @@ public partial class MainViewModel
         }
     }
 
-    /// <summary>Closing the window keeps the program running (in the tray) while any folder has auto-organize on.</summary>
-    public bool KeepRunningInBackground => Folders.Any(f => f.Profile.Auto.Enabled);
+    /// <summary>
+    /// Closing the window keeps the program running (in the tray) while any folder has auto-organize
+    /// on or the drop zone is shown.
+    /// </summary>
+    public bool KeepRunningInBackground => _settings.DropZone.Enabled || Folders.Any(f => f.Profile.Auto.Enabled);
 
     /// <summary>The "keeps running in the tray" hint was shown once.</summary>
     public bool TrayHintShown

@@ -4,7 +4,7 @@ using System.Windows.Forms;
 namespace FileSorter.Platform;
 
 /// <summary>
-/// The notification-area icon: "Open", "Pause all"/"Resume", "Exit"; double click opens. Create and
+/// The notification-area icon: "Open", "Pause all"/"Resume", "Drop zone", "Exit"; double click opens. Create and
 /// use it on the UI thread — its events are raised there.
 /// </summary>
 public sealed class TrayIcon : IDisposable
@@ -12,10 +12,12 @@ public sealed class TrayIcon : IDisposable
     private readonly NotifyIcon _notifyIcon;
     private readonly Icon _icon;
     private readonly ToolStripMenuItem _pauseItem;
+    private readonly ToolStripMenuItem _dropZoneItem;
     private bool _pausedAll;
 
     public event Action? OpenRequested;
     public event Action? PauseAllToggled;
+    public event Action? DropZoneToggled;
     public event Action? ExitRequested;
 
     public TrayIcon()
@@ -28,6 +30,8 @@ public sealed class TrayIcon : IDisposable
         _pauseItem = new ToolStripMenuItem("Pause all", null, (_, _) => PauseAllToggled?.Invoke());
         menu.Items.Add(openItem);
         menu.Items.Add(_pauseItem);
+        _dropZoneItem = new ToolStripMenuItem("Drop zone", null, (_, _) => DropZoneToggled?.Invoke());
+        menu.Items.Add(_dropZoneItem);
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(new ToolStripMenuItem("Exit", null, (_, _) => ExitRequested?.Invoke()));
 
@@ -60,6 +64,13 @@ public sealed class TrayIcon : IDisposable
             _pausedAll = value;
             _pauseItem.Text = value ? "Resume" : "Pause all";
         }
+    }
+
+    /// <summary>The drop zone is shown: its menu item is checked.</summary>
+    public bool DropZoneShown
+    {
+        get => _dropZoneItem.Checked;
+        set => _dropZoneItem.Checked = value;
     }
 
     /// <summary>A balloon next to the icon; shown only while the icon is visible.</summary>

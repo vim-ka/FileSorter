@@ -15,6 +15,7 @@ public partial class App : Application
     private MainViewModel? _viewModel;
     private TrayIcon? _tray;
     private ToastNotificationService? _toasts;
+    private DropZoneWindow? _dropZone;
     private bool _ownsInstance;
 
     /// <summary>The old window is being closed by <see cref="SwitchTheme"/>: not a user close.</summary>
@@ -27,13 +28,18 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        // A second launch asks the running copy to show its window and quits
-        if (!SingleInstance.TryAcquire(() => Dispatcher.InvokeAsync(ShowMainWindow)))
+        // A second launch asks the running copy to show its window and quits; a drop ("Send to",
+        // --drop) is handed over instead, without bringing the window up
+        var drop = DropCommand.TryParse(e.Args);
+        if (!SingleInstance.TryAcquire(() => Dispatcher.InvokeAsync(ShowMainWindow), activateExisting: drop == null))
         {
+            if (drop != null)
+                CommandPipe.TrySend(e.Args, TimeSpan.FromSeconds(10));
             Shutdown();
             return;
         }
         _ownsInstance = true;
+        CommandPipe.Listen(args => Dispatcher.InvokeAsync(() => OnCommand(args)));
 
         // The window may be hidden in the tray or not created yet; exits go through ExitApplication
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -44,6 +50,8 @@ public partial class App : Application
         var autostart = new RegistryAutostartService();
         autostart.RefreshCommandIfEnabled();
         _toasts = new ToastNotificationService(Dispatcher, ShowMainWindow);
+        var sendTo = new SendToShortcut();
+        sendTo.RefreshIfEnabled();
 
         _viewModel = new MainViewModel(
             new WpfUiDispatcher(Dispatcher),
@@ -51,11 +59,14 @@ public partial class App : Application
             new ThumbnailLoader(Dispatcher),
             new WpfThemeService(),
             _toasts,
-            autostart);
+            autostart,
+            sendTo);
 
         _tray = new TrayIcon();
         _tray.OpenRequested += ShowMainWindow;
         _tray.PauseAllToggled += () => _viewModel.TogglePauseAllCommand.Execute(null);
+        _tray.DropZoneToggled += () => _viewModel.DropZoneEnabled = !_viewModel.DropZoneEnabled;
+        _tray.DropZoneShown = _viewModel.DropZoneEnabled;
         _tray.ExitRequested += ExitApplication;
         _tray.Visible = _viewModel.KeepRunningInBackground;
         _tray.PausedAll = _viewModel.PauseAll;
@@ -65,8 +76,54 @@ public partial class App : Application
         // is something to run in the background; otherwise a tray-less start would be invisible
         var background = e.Args.Contains(RegistryAutostartService.TrayArgument, StringComparer.OrdinalIgnoreCase)
                          || ToastNotificationService.WasProcessToastActivated();
-        if (!(background && _viewModel.KeepRunningInBackground))
+        UpdateDropZone();
+        if (drop != null)
+            _ = OrganizeDropAsync(drop); // started for a drop: no window unless nothing else keeps it running
+        else if (!(background && _viewModel.KeepRunningInBackground))
             ShowMainWindow();
+    }
+
+    /// <summary>A command line handed over by a later launch (on the UI thread).</summary>
+    private void OnCommand(string[] args)
+    {
+        if (IsExiting || _viewModel == null) return;
+        if (DropCommand.TryParse(args) is { } drop)
+            _ = OrganizeDropAsync(drop);
+        else
+            ShowMainWindow();
+    }
+
+    private async Task OrganizeDropAsync(DropCommand drop)
+    {
+        if (_viewModel == null) return;
+        try
+        {
+            await _viewModel.DropAsync(drop.Paths, drop.ProfilePath);
+        }
+        catch (Exception)
+        {
+            // Reported through history and notifications; never crash on a drop
+        }
+        // Nothing keeps the program in the tray: don't leave it running invisibly
+        if (!IsExiting && !_viewModel.KeepRunningInBackground && MainWindow is not { IsVisible: true })
+            ShowMainWindow();
+    }
+
+    /// <summary>Shows or closes the floating drop target to match the setting.</summary>
+    private void UpdateDropZone()
+    {
+        if (_viewModel == null) return;
+        if (_viewModel.DropZoneEnabled && !IsExiting)
+        {
+            if (_dropZone != null) return;
+            _dropZone = new DropZoneWindow(_viewModel);
+            _dropZone.Closed += (_, _) => _dropZone = null;
+            _dropZone.Show();
+        }
+        else
+        {
+            _dropZone?.Close();
+        }
     }
 
     /// <summary>Shows and activates the main window, creating it on the first call after a tray start.</summary>
@@ -98,6 +155,7 @@ public partial class App : Application
     {
         if (IsExiting) return;
         IsExiting = true;
+        CommandPipe.Stop();
         _viewModel?.Shutdown();
         _tray?.Dispose();
         _tray = null;
@@ -117,6 +175,10 @@ public partial class App : Application
                 break;
             case nameof(MainViewModel.PauseAll):
                 _tray.PausedAll = _viewModel.PauseAll;
+                break;
+            case nameof(MainViewModel.DropZoneEnabled):
+                _tray.DropZoneShown = _viewModel.DropZoneEnabled;
+                UpdateDropZone();
                 break;
         }
     }
@@ -140,7 +202,10 @@ public partial class App : Application
         _tray = null;
         _toasts?.Dispose();
         if (_ownsInstance)
+        {
+            CommandPipe.Stop();
             SingleInstance.Release();
+        }
         base.OnExit(e);
     }
 

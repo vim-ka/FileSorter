@@ -93,6 +93,25 @@ public sealed class ToastNotificationService : INotificationService, IDisposable
         }
     }
 
+    public void ShowInfo(string title, string message)
+    {
+        if (!_available) return;
+        lock (_lock)
+            if (_disposed) return;
+        try
+        {
+            new ToastContentBuilder()
+                .AddArgument(ActionKey, OpenAction)
+                .AddText(title)
+                .AddText(message)
+                .Show();
+        }
+        catch (Exception)
+        {
+            // Notifications unavailable: nothing else to report
+        }
+    }
+
     /// <summary>Background thread; also raised for a toast clicked while the program was not running.</summary>
     private void OnActivated(ToastNotificationActivatedEventArgsCompat e)
     {

@@ -361,6 +361,7 @@ public class FileOrganizerService
         {
             RunId = run.RunId,
             IsAuto = run.IsAuto,
+            IsDrop = run.IsDrop,
             SourceFolder = request.SourceFolder
         };
         if (ct.IsCancellationRequested) return operation;
@@ -369,7 +370,7 @@ public class FileOrganizerService
         var by = request.Template != null && request.Template.Contains('#') ? "template" : request.Method.ToString();
         var folderName = FolderProfile.CreateDefault(request.SourceFolder).Name;
         var inFlight = new InFlightRun(operation,
-            () => $"{(run.IsAuto ? "Auto · " : "")}{folderName}: {verb} {operation.Moves.Count(m => !m.WasDuplicate)} files by {by}");
+            () => $"{(run.IsAuto ? "Auto · " : run.IsDrop ? "Drop · " : "")}{folderName}: {verb} {operation.Moves.Count(m => !m.WasDuplicate)} files by {by}");
         var duplicates = request.SkipDuplicates ? new DuplicateIndex() : null;
 
         try
@@ -440,6 +441,8 @@ public class FileOrganizerService
 
         void JournalSource(FileItem file)
         {
+            // Dropped files come from anywhere: the journal is about the folder's own files
+            if (run.IsDrop) return;
             // Record what was actually read, not the scanned snapshot
             var info = new FileInfo(file.FullPath);
             _journal.Add(request.SourceFolder, file.FullPath, info.Length, info.LastWriteTimeUtc);

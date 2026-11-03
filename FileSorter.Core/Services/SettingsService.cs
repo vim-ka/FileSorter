@@ -11,6 +11,7 @@ public class AppSettings
     public bool StartWithWindows { get; set; }
     public bool PauseAll { get; set; }
     public bool TrayHintShown { get; set; }
+    public DropZoneSettings DropZone { get; set; } = new();
 
     public FolderProfile? FindProfile(string path) =>
         Folders.FirstOrDefault(f => PathKey.Equal(f.FullPath, path));

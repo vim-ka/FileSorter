@@ -40,6 +40,27 @@ internal sealed class FakeNotifications : INotificationService
     {
         lock (_shown) _shown.Add((title, message, onUndo));
     }
+
+    private readonly List<(string Title, string Message)> _info = [];
+
+    public List<(string Title, string Message)> Info { get { lock (_info) return [.. _info]; } }
+
+    public void ShowInfo(string title, string message)
+    {
+        lock (_info) _info.Add((title, message));
+    }
+}
+
+internal sealed class FakeSendTo : ISendToShortcut
+{
+    public List<bool> Calls { get; } = [];
+    public bool IsEnabled { get; private set; }
+
+    public void SetEnabled(bool enabled)
+    {
+        Calls.Add(enabled);
+        IsEnabled = enabled;
+    }
 }
 
 internal sealed class FakeAutostart : IAutostartService
@@ -71,11 +92,12 @@ internal sealed class VmHost : IDisposable
     public FakeDialogs Dialogs { get; } = new();
     public FakeNotifications Notifications { get; } = new();
     public FakeAutostart Autostart { get; } = new();
+    public FakeSendTo SendTo { get; } = new();
 
     /// <summary>Must be called on the UI thread (inside <see cref="Run(Action)"/>).</summary>
     public MainViewModel NewVm()
     {
-        var vm = new MainViewModel(Ui, Dialogs, new NullThumbnails(), new NullTheme(), Notifications, Autostart);
+        var vm = new MainViewModel(Ui, Dialogs, new NullThumbnails(), new NullTheme(), Notifications, Autostart, SendTo);
         _vms.Add(vm);
         return vm;
     }
