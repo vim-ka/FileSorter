@@ -10,7 +10,12 @@ public enum RuleField
     Content,
     DateCreated,
     DateModified,
-    Size
+    Size,
+    // Photo tags (read from the file on demand)
+    Camera,
+    Country,
+    City,
+    Keywords
 }
 
 public enum RuleOperator
@@ -48,6 +53,7 @@ public record FilterRuleSnapshot(RuleField Field, RuleOperator Operator, string 
         RuleField.DateCreated or RuleField.DateModified => [RuleOperator.LastDays],
         RuleField.Size => [RuleOperator.GreaterThan, RuleOperator.LessThan],
         RuleField.Content => [RuleOperator.Contains],
+        RuleField.Keywords => [RuleOperator.Contains, RuleOperator.Is],
         _ => [RuleOperator.Contains, RuleOperator.Is, RuleOperator.StartsWith, RuleOperator.EndsWith]
     };
 
@@ -72,8 +78,9 @@ public record FilterRuleSnapshot(RuleField Field, RuleOperator Operator, string 
                 | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out megabytes)
         && double.IsFinite(megabytes);
 
-    /// <summary>Reads the file (see <see cref="FileContent"/>) — rules check such conditions last.</summary>
-    public bool IsExpensive => Field == RuleField.Content;
+    /// <summary>Reads the file (content or photo metadata) — rules check such conditions last.</summary>
+    public bool IsExpensive => Field is RuleField.Content or RuleField.Camera or RuleField.Country
+        or RuleField.City or RuleField.Keywords;
 
     /// <summary>A condition that can't be evaluated never matches (its rule is inert anyway).</summary>
     public bool Matches(FileItem file)
@@ -87,9 +94,28 @@ public record FilterRuleSnapshot(RuleField Field, RuleOperator Operator, string 
             RuleField.DateCreated => MatchDate(file.DateCreated),
             RuleField.DateModified => MatchDate(file.DateModified),
             RuleField.Size => MatchSize(file.Size),
+            RuleField.Camera => MatchPhoto(file, f => f.Camera is { } camera && MatchString(camera)),
+            RuleField.Keywords => MatchPhoto(file, f => f.Keywords.Any(MatchString)),
+            RuleField.City => MatchPlace(file, p => p.City is { } city && MatchString(city)),
+            // English or Russian name, or the ISO code with "is"
+            RuleField.Country => MatchPlace(file, p =>
+                (p.Country is { } en && MatchString(en)) || (p.CountryRu is { Length: > 0 } ru && MatchString(ru))
+                || (Operator == RuleOperator.Is && p.CountryCode is { } code
+                    && string.Equals(code, Value.Trim(), StringComparison.OrdinalIgnoreCase))),
             _ => false
         };
     }
+
+    /// <summary>Files without the tag (not photos, or photos that don't have it) never match.</summary>
+    private static bool MatchPhoto(FileItem file, Func<FileItem, bool> match)
+    {
+        if (!PhotoMetadataService.IsExifSupported(file.FullPath)) return false;
+        PhotoMetadataService.EnsureLoaded(file);
+        return match(file);
+    }
+
+    private static bool MatchPlace(FileItem file, Func<GeoPlace, bool> match) =>
+        PhotoMetadataService.IsExifSupported(file.FullPath) && PhotoMetadataService.Place(file) is { } place && match(place);
 
     private bool MatchString(string target)
     {

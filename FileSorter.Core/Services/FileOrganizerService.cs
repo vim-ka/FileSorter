@@ -802,29 +802,11 @@ public class FileOrganizerService
         return result;
     }
 
-    /// <summary>Loads the file's EXIF DateTaken once, if its format can have one.</summary>
-    internal static void EnsureDateTakenLoaded(FileItem file)
-    {
-        if (!file.DateTakenLoaded && PhotoMetadataService.IsExifSupported(file.FullPath))
-        {
-            file.DateTaken = PhotoMetadataService.GetDateTaken(file.FullPath);
-            file.DateTakenLoaded = true;
-        }
-    }
-
-    /// <summary>
-    /// Loads EXIF DateTaken lazily only for files that support it and haven't been loaded yet.
-    /// </summary>
+    /// <summary>Loads photo metadata lazily, only for files not loaded yet.</summary>
     private static void EnsureDateTakenLoaded(List<FileItem> files)
     {
         foreach (var file in files)
-        {
-            if (!file.DateTakenLoaded && PhotoMetadataService.IsExifSupported(file.FullPath))
-            {
-                file.DateTaken = PhotoMetadataService.GetDateTaken(file.FullPath);
-                file.DateTakenLoaded = true;
-            }
-        }
+            PhotoMetadataService.EnsureLoaded(file);
     }
 
     private static Dictionary<string, List<FileItem>> GroupByTemplate(
@@ -852,20 +834,35 @@ public class FileOrganizerService
         // Longer tokens first: "#date" is a prefix of "#datetaken" (same as #extension before #ext)
         if (result.Contains("#datetaken"))
         {
-            if (!file.DateTakenLoaded && PhotoMetadataService.IsExifSupported(file.FullPath))
-            {
-                file.DateTaken = PhotoMetadataService.GetDateTaken(file.FullPath);
-                file.DateTakenLoaded = true;
-            }
+            PhotoMetadataService.EnsureLoaded(file);
             result = result.Replace("#datetaken", (file.DateTaken ?? file.DateModified).ToString("yyyy-MM"));
         }
         result = result.Replace("#date", file.DateModified.ToString("yyyy-MM-dd"));
         result = result.Replace("#prefix", NamePrefix.Get(file.FileName));
         result = result.Replace("#alpha", GetAlphaKey(file.FileName));
         result = result.Replace("#size", GetSizeKey(file.Size));
+        // Photo tags: one folder name each, even if the value has a slash in it
+        if (result.Contains("#camera"))
+            result = result.Replace("#camera", FolderNamePart(PhotoMetadataService.CameraText(file)));
+        if (result.Contains("#country"))
+            result = result.Replace("#country", FolderNamePart(PhotoMetadataService.CountryText(file)));
+        if (result.Contains("#city"))
+            result = result.Replace("#city", FolderNamePart(PhotoMetadataService.CityText(file)));
 
         // Trim whitespace and path separators
         return result.Trim().Trim('/', '\\');
+    }
+
+    /// <summary>A value usable as one folder name: path and invalid characters become "_", no trailing dots.</summary>
+    internal static string FolderNamePart(string value)
+    {
+        var chars = value.ToCharArray();
+        var invalid = Path.GetInvalidFileNameChars();
+        for (int i = 0; i < chars.Length; i++)
+            if (Array.IndexOf(invalid, chars[i]) >= 0 || chars[i] is '/' or '\\')
+                chars[i] = '_';
+        var result = new string(chars).Trim().TrimEnd('.', ' ');
+        return result.Length == 0 ? "_" : result;
     }
 
     private static string GetAlphaKey(string fileName)

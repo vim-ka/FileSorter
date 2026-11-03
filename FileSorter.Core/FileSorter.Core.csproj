@@ -12,6 +12,13 @@
     <PackageReference Include="PdfPig" Version="0.1.16" />
   </ItemGroup>
 
+  <!-- Offline place data for photo GPS (GeoLookup); rebuilt by tools/geodata/build_geodata.py.
+       WithCulture="false": otherwise MSBuild reads ".bin" as a culture and makes a satellite assembly -->
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\Geo\countries.bin.gz" LogicalName="FileSorter.Geo.countries.bin.gz" WithCulture="false" />
+    <EmbeddedResource Include="Resources\Geo\cities.bin.gz" LogicalName="FileSorter.Geo.cities.bin.gz" WithCulture="false" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="FileSorter.Core.Tests" />
   </ItemGroup>

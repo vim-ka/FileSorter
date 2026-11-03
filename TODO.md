@@ -14,7 +14,7 @@ Gap analysis vs. Easy File Organizer (Qiplex). New logic goes into `FileSorter.C
 
 - [x] **5. Batch method** — split into chunks of 10/100/1000 (`1-100`, `101-200`, …); folders are named by their full range and existing ones are filled up first
 - [x] **6. Organize by file content** — rule field `Content` ("contains" only) searches text inside plain-text files, docx/xlsx/pptx/odt and PDF text layers (PdfPig); no OCR
-- [ ] **7. Photo tags** — beyond date taken: camera, location/country, keywords
+- [x] **7. Photo tags** — camera, country and city (offline, from GPS), keywords (XPKeywords/IPTC/XMP): rule fields Camera / Country (English or Russian name, ISO code) / City / Keywords and tokens `#camera`, `#country`, `#city` in folder and file-name templates
 - [x] **8. Click on a donut chart segment** shows only that group (display only; click again, the center or the chip's ✕ shows all)
 - [ ] **9. Localization** (at least RU/EN)
 - [ ] **10. Cross-platform** — macOS/Linux UI on Avalonia on top of `FileSorter.Core`; macOS thumbnails via QuickLook; signing/notarization

@@ -9,7 +9,8 @@ namespace FileSorter.Services;
 /// without extension; the file keeps its own extension. Tokens: <c>#name</c> (original name),
 /// <c>#date</c> (modified, yyyy-MM-dd), <c>#datetaken</c> (EXIF date taken, else modified),
 /// <c>#n</c> (counter within the target folder, 001, 002, …), <c>#folder</c> (the folder the file
-/// is in), <c>#type</c>, <c>#ext</c>, <c>#year</c>, <c>#month</c>.
+/// is in), <c>#type</c>, <c>#ext</c>, <c>#year</c>, <c>#month</c>, photo tags <c>#camera</c>,
+/// <c>#country</c>, <c>#city</c>.
 /// </summary>
 public static class FileNameTemplate
 {
@@ -35,10 +36,16 @@ public static class FileNameTemplate
         result.Replace(CounterToken, CounterMark.ToString());
         if (template.Contains("#datetaken", StringComparison.Ordinal))
         {
-            FileOrganizerService.EnsureDateTakenLoaded(file);
+            PhotoMetadataService.EnsureLoaded(file);
             result.Replace("#datetaken", (file.DateTaken ?? file.DateModified).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
         }
         result.Replace("#date", file.DateModified.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        if (template.Contains("#camera", StringComparison.Ordinal))
+            result.Replace("#camera", PhotoMetadataService.CameraText(file));
+        if (template.Contains("#country", StringComparison.Ordinal))
+            result.Replace("#country", PhotoMetadataService.CountryText(file));
+        if (template.Contains("#city", StringComparison.Ordinal))
+            result.Replace("#city", PhotoMetadataService.CityText(file));
         result.Replace("#folder", Path.GetFileName(Path.GetDirectoryName(file.FullPath)) ?? "");
         result.Replace("#type", FileCategoryService.GetCategoryName(file.Extension, categories));
         result.Replace("#ext", file.Extension.TrimStart('.'));

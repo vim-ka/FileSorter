@@ -748,7 +748,7 @@
                                                                      BorderThickness="0"
                                                                      VerticalContentAlignment="Center"
                                                                      AutomationProperties.Name="File name template"
-                                                                     ToolTip="Name of matching files, without extension (the extension is kept). Tokens: #name original name, #date date modified, #datetaken date taken (photos), #n number 001, 002… within the folder, #folder folder the file is in, #type, #ext, #year, #month. Example: #datetaken_#n → 2026-10-15_001.jpg. A taken name gets (2); files already in their folder keep their names. Empty: keep names." />
+                                                                     ToolTip="Name of matching files, without extension (the extension is kept). Tokens: #name original name, #date date modified, #datetaken date taken (photos), #n number 001, 002… within the folder, #folder folder the file is in, #type, #ext, #year, #month; photos: #camera, #country, #city (from GPS). Example: #datetaken_#n → 2026-10-15_001.jpg. A taken name gets (2); files already in their folder keep their names. Empty: keep names." />
 
                                                             <!-- Placeholder while the template is empty -->
                                                             <TextBlock Grid.Column="1" Text="File name, e.g. #datetaken_#n"
@@ -885,7 +885,7 @@
                                          CaretBrush="{StaticResource PrimaryTextBrush}"
                                          BorderBrush="{StaticResource BorderBrush}"
                                          BorderThickness="1"
-                                         ToolTip="Template for files no rule matched: #type #ext #year #month #date #datetaken #alpha #size #prefix (e.g. #type/#ext). Overrides the method buttons." />
+                                         ToolTip="Template for files no rule matched: #type #ext #year #month #date #datetaken #alpha #size #prefix, photos: #camera #country #city (e.g. #type/#ext, #country/#city). Overrides the method buttons." />
 
                                 <!-- Placeholder while the template is empty -->
                                 <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
