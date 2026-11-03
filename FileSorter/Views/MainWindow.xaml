@@ -1030,9 +1030,12 @@
                 <!-- Donut Chart -->
                 <controls:DonutChart Grid.Row="2"
                                      Items="{Binding CategoryStatsItems}"
-                                     TotalText="{Binding TotalFiles}"
-                                     SubText="TOTAL ITEMS"
+                                     TotalText="{Binding ChartTotalText}"
+                                     SubText="{Binding ChartSubText}"
                                      RulesActiveText="{Binding RulesActiveText}"
+                                     FocusedName="{Binding FocusedGroup}"
+                                     SegmentClickCommand="{Binding FocusGroupCommand}"
+                                     ToolTip="Click a segment to show only that group in the preview"
                                      Margin="20"
                                      MinHeight="200" />
 
@@ -1297,6 +1300,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
@@ -1428,8 +1432,25 @@
                         </Button>
                     </StackPanel>
 
+                    <!-- Donut focus: the preview shows one group only -->
+                    <Border Grid.Row="2" HorizontalAlignment="Center" Margin="0,0,0,6"
+                            Background="{StaticResource TertiaryBackgroundBrush}"
+                            CornerRadius="10" Padding="12,3,4,3"
+                            Visibility="{Binding HasFocus, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding FocusText}" VerticalAlignment="Center"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       FontSize="12" FontWeight="SemiBold" />
+                            <Button Command="{Binding ClearFocusCommand}" ToolTip="Show all groups"
+                                    Style="{StaticResource IconButton}" Padding="6,2" Margin="4,0,0,0">
+                                <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10"
+                                           Foreground="{StaticResource PrimaryTextBrush}" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
                     <!-- TREE: Preview Tree View -->
-                    <TreeView Grid.Row="2"
+                    <TreeView Grid.Row="3"
                               ItemsSource="{Binding PreviewItems}"
                               Style="{StaticResource ModernTreeView}"
                               ScrollViewer.HorizontalScrollBarVisibility="Auto"
@@ -1468,7 +1489,7 @@
                     </TreeView>
 
                     <!-- VIEW: flat virtualized list (Icons/List/Details) -->
-                    <ListBox Grid.Row="2"
+                    <ListBox Grid.Row="3"
                              ItemsSource="{Binding FlatViewItems}"
                              Visibility="{Binding IsNonTreeView, Converter={StaticResource BoolToVis}}"
                              VirtualizingStackPanel.IsVirtualizing="True"

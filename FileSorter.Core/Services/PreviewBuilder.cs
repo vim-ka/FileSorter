@@ -68,6 +68,7 @@ public static class PreviewBuilder
                 viewGroups.Add(new ViewFileGroup
                 {
                     Key = key,
+                    GroupName = group.Name,
                     HeaderText = $"{key}  ({files.Count})",
                     FileCount = files.Count,
                     Files = files
@@ -129,7 +130,8 @@ public static class PreviewBuilder
             // filtered out: every file of the category, i.e. what checking it would add
             stats.Add(new CategoryStats
             {
-                Name = kv.Key, Count = isSelected ? groupCount : kv.Value, Color = colors[colorIndex % colors.Count],
+                Name = kv.Key, GroupNames = [kv.Key],
+                Count = isSelected ? groupCount : kv.Value, Color = colors[colorIndex % colors.Count],
                 Percentage = pct * 100, StartAngle = angle,
                 SweepAngle = sweep, IsSelected = isSelected
             });
@@ -157,16 +159,21 @@ public static class PreviewBuilder
         var stats = new List<CategoryStats>();
         double angle = 0;
         int colorIndex = 0;
-        var entries = shown.OrderBy(g => g.Name).ToList();
-        if (restGroups > 0) entries.Add(($"+{restGroups} more", restCount));
-        foreach (var (name, count) in entries)
+        var entries = shown.OrderBy(g => g.Name).Select(g => (g.Name, g.Count, Names: (IReadOnlyList<string>)[g.Name], IsRest: false)).ToList();
+        if (restGroups > 0)
+        {
+            var shownNames = shown.Select(g => g.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            entries.Add(($"+{restGroups} more", restCount, all.Select(g => g.Name).Where(n => !shownNames.Contains(n)).ToList(), true));
+        }
+        foreach (var (name, count, names, isRest) in entries)
         {
             double pct = total > 0 ? (double)count / total : 0;
             double sweep = pct * 360;
 
             stats.Add(new CategoryStats
             {
-                Name = name, Count = count, Color = colors[colorIndex % colors.Count],
+                Name = name, GroupNames = names, IsRest = isRest,
+                Count = count, Color = colors[colorIndex % colors.Count],
                 Percentage = pct * 100, StartAngle = angle,
                 SweepAngle = sweep, IsSelected = true
             });

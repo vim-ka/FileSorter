@@ -253,8 +253,28 @@ public partial class MainViewModel : ObservableObject
     public int TotalFiles
     {
         get => _totalFiles;
-        set => SetProperty(ref _totalFiles, value);
+        set
+        {
+            if (SetProperty(ref _totalFiles, value))
+                OnPropertyChanged(nameof(ChartTotalText));
+        }
     }
+
+    // ---- Donut focus: a clicked segment narrows the preview panel (display only) ----
+
+    /// <summary>Last full preview, so focusing doesn't rebuild it.</summary>
+    private PreviewResult? _lastPreview;
+    private int _lastScanned;
+    /// <summary>Chart entry the preview is narrowed to, from the current <see cref="CategoryStatsItems"/>.</summary>
+    private CategoryStats? _focus;
+    private int _focusedFileCount;
+
+    /// <summary>Name of the focused chart segment, or null when the whole preview is shown.</summary>
+    public string? FocusedGroup => _focus?.Name;
+    public bool HasFocus => _focus != null;
+    public string FocusText => _focus == null ? "" : $"Showing: {_focus.Name}";
+    public string ChartTotalText => (_focus == null ? TotalFiles : _focusedFileCount).ToString();
+    public string ChartSubText => _focus == null ? "TOTAL ITEMS" : _focus.Name.ToUpperInvariant();
 
     /// <summary>"RULES ON" while at least one rule is effective (enabled, complete, with a destination).</summary>
     public string RulesActiveText => _profile.Rules.Any(r => r.Snapshot() != null) ? "RULES ON" : "";
@@ -368,6 +388,9 @@ public partial class MainViewModel : ObservableObject
     public ICommand SetDateGranularityCommand { get; }
     public ICommand CloseDatePanelCommand { get; }
     public ICommand SetBatchSizeCommand { get; }
+    /// <summary>Donut segment click: focuses that group; the focused one again, or null (center), shows all.</summary>
+    public ICommand FocusGroupCommand { get; }
+    public ICommand ClearFocusCommand { get; }
     public ICommand ToggleThemeCommand { get; }
     public ICommand ToggleHistoryCommand { get; }
     public AsyncRelayCommand ClearHistoryCommand { get; }
@@ -453,6 +476,8 @@ public partial class MainViewModel : ObservableObject
             if (p is DateGranularity g)
                 SelectedDateGranularity = g;
         });
+        FocusGroupCommand = new RelayCommand(p => FocusGroup(p as string));
+        ClearFocusCommand = new RelayCommand(_ => SetFocus(null));
         SetBatchSizeCommand = new RelayCommand(p =>
         {
             if (p is int size || (p is string s && int.TryParse(s, out size)))
@@ -1007,6 +1032,8 @@ public partial class MainViewModel : ObservableObject
             _groupCount = 0;
             ViewFileGroups.Clear();
             RebuildFlatViewItems();
+            _lastPreview = null;
+            SetFocusField(null);
             return;
         }
 
@@ -1016,21 +1043,16 @@ public partial class MainViewModel : ObservableObject
         var result = await Task.Run(() => PreviewBuilder.Build(sources, CategoryColors, thumbnailProvider));
 
         // Update UI
-        PreviewItems.Clear();
         CategoryStatsItems.Clear();
 
-        // Preserve view group expanded states
+        // Preserve view group expanded states (of every group, also those hidden by the focus)
         var viewExpandedStates = new Dictionary<string, bool>();
-        foreach (var g in ViewFileGroups)
+        foreach (var g in _lastPreview?.ViewGroups ?? ViewFileGroups)
             viewExpandedStates[g.Key] = g.IsExpanded;
-        ViewFileGroups.Clear();
         _thumbnails.CancelPending();
 
         foreach (var root in result.Roots)
-        {
             RestoreExpandedState(root, expandedNames);
-            PreviewItems.Add(root);
-        }
 
         foreach (var stat in result.Stats)
             CategoryStatsItems.Add(stat);
@@ -1039,20 +1061,25 @@ public partial class MainViewModel : ObservableObject
         {
             if (viewExpandedStates.TryGetValue(vg.Key, out var wasExpanded))
                 vg.IsExpanded = wasExpanded;
-            ViewFileGroups.Add(vg);
         }
+
+        _lastPreview = result;
+        _lastScanned = scanned;
+        _groupCount = result.GroupCount;
+        TotalFiles = result.FileCount;
+        // Keep the focus while its group is still on the chart ("+N more" by role: its name has the count)
+        SetFocusField(_focus == null ? null
+            : _focus.IsRest ? result.Stats.FirstOrDefault(st => st.IsRest)
+            : result.Stats.FirstOrDefault(st => !st.IsRest && st.SweepAngle > 0
+                && string.Equals(st.Name, _focus.Name, StringComparison.OrdinalIgnoreCase)));
 
         // Build flat list for virtualized ListBox; thumbnails load lazily for visible rows.
         // Replacing it recreates every visible row (hundreds of ms of layout), so while scanning
         // it is rebuilt at most every FlatListScanInterval; the refresh after the scan always does.
-        if (!IsScanning || DateTime.UtcNow - _lastFlatRebuild >= FlatListScanInterval)
-            RebuildFlatViewItems();
+        ShowPreview(rebuildFlatList: !IsScanning || DateTime.UtcNow - _lastFlatRebuild >= FlatListScanInterval);
 
-        _groupCount = result.GroupCount;
-        TotalFiles = result.FileCount;
         OnPropertyChanged(nameof(TypeCountText));
         OnPropertyChanged(nameof(RulesActiveText));
-        StatusText = _pinnedStatus ?? $"{result.FileCount} of {scanned} files will be organized";
         }
         catch (Exception)
         {
@@ -1309,6 +1336,56 @@ public partial class MainViewModel : ObservableObject
         }
         FlatViewItems = flat;
         OnPropertyChanged(nameof(FlatViewItems));
+    }
+
+    private void FocusGroup(string? name)
+    {
+        var stat = string.IsNullOrEmpty(name)
+            ? null
+            : CategoryStatsItems.FirstOrDefault(st => st.SweepAngle > 0
+                && string.Equals(st.Name, name, StringComparison.OrdinalIgnoreCase));
+        if (stat == null && !string.IsNullOrEmpty(name))
+            return; // not a segment of the chart
+        SetFocus(ReferenceEquals(stat, _focus) ? null : stat);
+    }
+
+    private void SetFocus(CategoryStats? stat)
+    {
+        if (ReferenceEquals(stat, _focus) || (_lastPreview == null && stat != null)) return;
+        SetFocusField(stat);
+        ShowPreview(rebuildFlatList: true);
+    }
+
+    private void SetFocusField(CategoryStats? stat)
+    {
+        _focus = stat;
+        OnPropertyChanged(nameof(FocusedGroup));
+        OnPropertyChanged(nameof(HasFocus));
+        OnPropertyChanged(nameof(FocusText));
+        OnPropertyChanged(nameof(ChartSubText));
+    }
+
+    /// <summary>Fills the preview panel from the last preview, narrowed to the focused group if any.</summary>
+    private void ShowPreview(bool rebuildFlatList)
+    {
+        if (_lastPreview is not { } full) return;
+        var shown = PreviewFocus.Apply(full,
+            _focus?.GroupNames.ToHashSet(StringComparer.OrdinalIgnoreCase));
+
+        PreviewItems.Clear();
+        foreach (var root in shown.Roots)
+            PreviewItems.Add(root);
+        ViewFileGroups.Clear();
+        foreach (var vg in shown.ViewGroups)
+            ViewFileGroups.Add(vg);
+        if (rebuildFlatList)
+            RebuildFlatViewItems();
+
+        _focusedFileCount = shown.FileCount;
+        OnPropertyChanged(nameof(ChartTotalText));
+        StatusText = _pinnedStatus ?? (_focus == null
+            ? $"{full.FileCount} of {_lastScanned} files will be organized"
+            : $"Showing {_focus.Name} only — ORGANIZE still applies to all {full.FileCount} files");
     }
 
     private void RefreshHistory()

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using FileSorter.Models;
 
@@ -23,6 +24,27 @@ public class DonutChart : Control
     public static readonly DependencyProperty RulesActiveTextProperty =
         DependencyProperty.Register(nameof(RulesActiveText), typeof(string),
             typeof(DonutChart), new FrameworkPropertyMetadata("", FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty FocusedNameProperty =
+        DependencyProperty.Register(nameof(FocusedName), typeof(string),
+            typeof(DonutChart), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public static readonly DependencyProperty SegmentClickCommandProperty =
+        DependencyProperty.Register(nameof(SegmentClickCommand), typeof(ICommand), typeof(DonutChart));
+
+    /// <summary>Segment drawn at full strength; the others are dimmed. Null: all at full strength.</summary>
+    public string? FocusedName
+    {
+        get => (string?)GetValue(FocusedNameProperty);
+        set => SetValue(FocusedNameProperty, value);
+    }
+
+    /// <summary>Executed with the clicked segment's name, or null for a click in the hole.</summary>
+    public ICommand? SegmentClickCommand
+    {
+        get => (ICommand?)GetValue(SegmentClickCommandProperty);
+        set => SetValue(SegmentClickCommandProperty, value);
+    }
 
     public ObservableCollection<CategoryStats>? Items
     {
@@ -99,11 +121,14 @@ public class DonutChart : Control
         }
 
         double startAngle = -90;
+        var focused = FocusedName;
         foreach (var item in Items)
         {
             if (item.SweepAngle <= 0) continue;
 
             var brush = new SolidColorBrush(Color.FromRgb(item.Color.R, item.Color.G, item.Color.B));
+            if (focused != null && !string.Equals(item.Name, focused, StringComparison.OrdinalIgnoreCase))
+                brush.Opacity = 0.25;
             brush.Freeze();
 
             DrawArcSegment(dc, center, outerRadius, innerRadius, startAngle, item.SweepAngle, brush, bgColor);
@@ -115,6 +140,58 @@ public class DonutChart : Control
             center, innerRadius - 2, innerRadius - 2);
 
         DrawCenterText(dc, center, textColor, subTextColor, accentColor);
+    }
+
+    private (Point Center, double Outer, double Inner) Geometry()
+    {
+        var size = Math.Min(ActualWidth, ActualHeight);
+        var outer = size / 2 - 10;
+        return (new Point(ActualWidth / 2, ActualHeight / 2), outer, outer * 0.62);
+    }
+
+    /// <summary>What a point hits: (true, name) on a segment, (true, null) in the hole, (false, _) elsewhere.</summary>
+    private (bool Hit, string? Name) HitSegment(Point p)
+    {
+        var (center, outer, inner) = Geometry();
+        if (outer <= 0) return (false, null);
+        var dx = p.X - center.X;
+        var dy = p.Y - center.Y;
+        var r = Math.Sqrt(dx * dx + dy * dy);
+        if (r < inner) return (true, null);
+        if (r > outer || Items == null) return (false, null);
+
+        // Segments start at 12 o'clock and run clockwise (screen y points down)
+        var angle = Math.Atan2(dy, dx) * 180 / Math.PI + 90;
+        if (angle < 0) angle += 360;
+        double start = 0;
+        foreach (var item in Items)
+        {
+            if (item.SweepAngle <= 0) continue;
+            if (angle >= start && angle < start + item.SweepAngle)
+                return (true, item.Name);
+            start += item.SweepAngle;
+        }
+        return (false, null);
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        var (hit, name) = HitSegment(e.GetPosition(this));
+        // The hole is only clickable while something is focused (it clears the focus)
+        Cursor = hit && (name != null || FocusedName != null) ? Cursors.Hand : null;
+    }
+
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonUp(e);
+        var (hit, name) = HitSegment(e.GetPosition(this));
+        if (!hit || (name == null && FocusedName == null)) return;
+        if (SegmentClickCommand is { } command && command.CanExecute(name))
+        {
+            command.Execute(name);
+            e.Handled = true;
+        }
     }
 
     private void DrawCenterText(DrawingContext dc, Point center, Color textColor, Color subTextColor, Color accentColor)
