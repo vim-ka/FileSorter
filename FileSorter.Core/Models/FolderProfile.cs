@@ -8,6 +8,11 @@ public class FolderProfile
     public OrganizeMethod Method { get; set; } = OrganizeMethod.ByType;
     public string Template { get; set; } = "";
     public DateGranularity DateGranularity { get; set; } = DateGranularity.Month;
+    /// <summary>Files per folder for <see cref="OrganizeMethod.Batch"/>: one of <see cref="BatchSizes"/>.</summary>
+    public int BatchSize { get; set; } = DefaultBatchSize;
+
+    public const int DefaultBatchSize = 100;
+    public static readonly IReadOnlyList<int> BatchSizes = [10, 100, 1000];
     public bool ApplyFilters { get; set; } = true;
     public List<string> DisabledCategories { get; set; } = [];
     public string? DestinationFolder { get; set; }

@@ -8,5 +8,6 @@ public enum OrganizeMethod
     ByAlphabet,
     BySize,
     ByDateTaken,
-    ByName
+    ByName,
+    Batch
 }

@@ -47,6 +47,7 @@ MVVM (no framework, hand-rolled). Solution file at root: `FileSorter.sln`, three
 - Organize grouping strategies: method-based (switch on `OrganizeMethod`) or template-based (`#type`, `#ext`, `#year`, `#month`, `#date`, `#datetaken`, `#alpha`, `#size`, `#prefix` tokens in `DestinationSubfolderPattern`)
 - Multi-level subfolder support: template tokens separated by `/` create nested folder hierarchies
 - `#prefix` / `OrganizeMethod.ByName` group files by common name part (`NamePrefix`, e.g. `hello-world-1.jpg` → `hello-world`)
+- `OrganizeMethod.Batch` splits files into folders of `FolderProfile.BatchSize` (10/100/1000) named by their full range (`1-100`, `101-200`, even when not full), in natural name order (`NaturalComparer`). Planning reads the target folder: existing batch folders of the same size are filled up first (earliest free slot), files already inside one stay put. No `#batch` template token — a batch depends on the whole file set
 - File selection: category toggles (when filters are applied) decide which files take part; routing rules (each with All/Any conditions) and "Leave in place" for unmatched files decide where they go
 - Per-folder profiles: each folder keeps its own `FolderProfile` in `AppSettings`; multi-folder organize runs every checked folder with its own profile
 - Checked vs selected: only checked folders are scanned, previewed and organized (`OrganizeTargets`); the selected folder is just the one whose profile the settings panel edits. Adding a folder checks and selects it; checking a folder while none is selected selects it

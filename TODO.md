@@ -12,7 +12,7 @@ Gap analysis vs. Easy File Organizer (Qiplex). New logic goes into `FileSorter.C
 
 ## Backlog
 
-- [ ] **5. Batch method** — split into chunks of 10/100/1000 (`1-100`, `101-200`, …)
+- [x] **5. Batch method** — split into chunks of 10/100/1000 (`1-100`, `101-200`, …); folders are named by their full range and existing ones are filled up first
 - [ ] **6. Organize by file content** — rule field `Content` is currently a stub that matches the file name; implement or remove
 - [ ] **7. Photo tags** — beyond date taken: camera, location/country, keywords
 - [ ] **8. Click on a donut chart segment** shows only that group

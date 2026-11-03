@@ -161,6 +161,8 @@ public static class SettingsService
                 p.Name = FolderProfile.CreateDefault(p.FullPath).Name;
             p.Method = ValidOrDefault(p.Method, OrganizeMethod.ByType);
             p.DateGranularity = ValidOrDefault(p.DateGranularity, DateGranularity.Month);
+            if (!FolderProfile.BatchSizes.Contains(p.BatchSize))
+                p.BatchSize = FolderProfile.DefaultBatchSize;
             p.Unmatched = ValidOrDefault(p.Unmatched, UnmatchedFilesMode.OrganizeNormally);
             p.Template ??= "";
             p.DisabledCategories ??= [];

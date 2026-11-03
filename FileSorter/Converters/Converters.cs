@@ -56,6 +56,7 @@ public class OrganizeMethodToStringConverter : IValueConverter
                 OrganizeMethod.BySize => "Size",
                 OrganizeMethod.ByDateTaken => "Photo",
                 OrganizeMethod.ByName => "Name",
+                OrganizeMethod.Batch => "Batch",
                 _ => value.ToString()!
             }
             : value?.ToString() ?? string.Empty;

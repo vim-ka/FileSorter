@@ -292,7 +292,7 @@ public class FileOrganizerService
     {
         var preview = new ObservableCollection<PreviewItem>();
 
-        foreach (var group in Plan(files, request).OrderBy(g => string.Join('/', g.DisplaySegments)))
+        foreach (var group in Plan(files, request).OrderBy(g => string.Join('/', g.DisplaySegments), NaturalComparer.Instance))
         {
             var pathParts = group.DisplaySegments;
             var currentChildren = preview;
@@ -605,6 +605,7 @@ public class FileOrganizerService
             OrganizeMethod.BySize => GroupBySize(files),
             OrganizeMethod.ByDateTaken => GroupByDateTaken(files, request.DateFormat),
             OrganizeMethod.ByName => GroupByName(files),
+            OrganizeMethod.Batch => GroupByBatch(files, request.TargetFolder, request.BatchSize),
             _ => GroupByType(files, request.Categories)
         };
     }
@@ -674,6 +675,85 @@ public class FileOrganizerService
             result[key].Add(file);
         }
         return result;
+    }
+
+    /// <summary>
+    /// Splits files into folders of <paramref name="size"/> named by their full range
+    /// ("1-100", "101-200", …), in natural name order. Batch folders of the same size that already
+    /// exist in the target are filled up first, earliest free slot first; files already inside
+    /// one of them stay where they are. Reads the target folder from disk.
+    /// </summary>
+    private static Dictionary<string, List<FileItem>> GroupByBatch(List<FileItem> files, string target, int size)
+    {
+        if (size <= 0) size = FolderProfile.DefaultBatchSize;
+        string Key(int index) => $"{(long)index * size + 1}-{(long)(index + 1) * size}";
+
+        var result = new Dictionary<string, List<FileItem>>(StringComparer.OrdinalIgnoreCase);
+        var used = new Dictionary<int, int>();                                 // batch index → files in it
+        var existing = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase); // folder path → index
+
+        foreach (var (index, folder) in ExistingBatchFolders(target, size))
+        {
+            existing[PathKey.Normalize(folder)] = index;
+            try { used[index] = Directory.EnumerateFiles(folder).Count(); }
+            catch { used[index] = size; } // unreadable — don't add to it
+        }
+
+        void Add(int index, FileItem file)
+        {
+            var key = Key(index);
+            if (!result.TryGetValue(key, out var list))
+                result[key] = list = [];
+            list.Add(file);
+        }
+
+        var pending = new List<FileItem>();
+        foreach (var file in files)
+        {
+            var parent = Path.GetDirectoryName(file.FullPath);
+            if (parent != null && existing.TryGetValue(PathKey.Normalize(parent), out var index))
+                Add(index, file); // already counted on disk, stays in place
+            else
+                pending.Add(file);
+        }
+
+        int next = 0;
+        foreach (var file in pending.OrderBy(f => f.FileName, NaturalComparer.Instance))
+        {
+            while (used.GetValueOrDefault(next) >= size)
+                next++;
+            used[next] = used.GetValueOrDefault(next) + 1;
+            Add(next, file);
+        }
+        return result;
+    }
+
+    /// <summary>Subfolders of <paramref name="target"/> named exactly like a batch of this size.</summary>
+    private static IEnumerable<(int Index, string Folder)> ExistingBatchFolders(string target, int size)
+    {
+        string[] folders;
+        try
+        {
+            if (string.IsNullOrWhiteSpace(target) || !Directory.Exists(target)) yield break;
+            folders = Directory.GetDirectories(target);
+        }
+        catch
+        {
+            yield break;
+        }
+
+        foreach (var folder in folders)
+        {
+            var parts = Path.GetFileName(folder).Split('-');
+            if (parts.Length == 2
+                && long.TryParse(parts[0], System.Globalization.NumberStyles.None, null, out var start)
+                && long.TryParse(parts[1], System.Globalization.NumberStyles.None, null, out var end)
+                && start >= 1 && (start - 1) % size == 0 && end == start + size - 1
+                && parts[0] == start.ToString() && (start - 1) / size <= int.MaxValue)
+            {
+                yield return ((int)((start - 1) / size), folder);
+            }
+        }
     }
 
     private static Dictionary<string, List<FileItem>> GroupBySize(List<FileItem> files)

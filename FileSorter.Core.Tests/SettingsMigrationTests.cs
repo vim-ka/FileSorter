@@ -99,6 +99,20 @@ public class SettingsMigrationTests : TempDataDirTest
         Assert.Equal(OrganizeMethod.ByType, SettingsService.Load().Folders[0].Method);
     }
 
+    [Theory]
+    [InlineData(0, 100)]
+    [InlineData(55, 100)]
+    [InlineData(10, 10)]
+    [InlineData(1000, 1000)]
+    public void Load_BatchSizeOutsideTheChoices_FallsBackTo100(int stored, int expected)
+    {
+        WriteSettings($$"""
+            { "Version": 2, "Folders": [ { "FullPath": "C:/x", "BatchSize": {{stored}} } ] }
+            """);
+
+        Assert.Equal(expected, SettingsService.Load().Folders[0].BatchSize);
+    }
+
     [Fact]
     public void Load_V2_DropsEmptyPathsAndCollapsesDuplicates()
     {

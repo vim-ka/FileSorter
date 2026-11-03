@@ -162,6 +162,8 @@ public partial class MainViewModel : ObservableObject
             if (SetProfileValue(_profile.Method, value, (p, v) => p.Method = v))
             {
                 OnPropertyChanged(nameof(ShowDatePanel));
+                OnPropertyChanged(nameof(ShowBatchPanel));
+                OnPropertyChanged(nameof(ShowCountBadge));
                 RefreshPreviewDeferred();
             }
         }
@@ -269,6 +271,7 @@ public partial class MainViewModel : ObservableObject
         OrganizeMethod.BySize => $"{_groupCount} Sizes",
         OrganizeMethod.ByDateTaken => $"{_groupCount} Dates",
         OrganizeMethod.ByName => $"{_groupCount} Names",
+        OrganizeMethod.Batch => $"{_groupCount} Batches",
         _ => $"{_groupCount} Groups"
     };
 
@@ -300,6 +303,23 @@ public partial class MainViewModel : ObservableObject
     }
 
     public bool ShowDatePanel => SelectedMethod is OrganizeMethod.ByDate or OrganizeMethod.ByDateTaken;
+
+    /// <summary>Files per folder for the Batch method: one of <see cref="FolderProfile.BatchSizes"/>.</summary>
+    public int SelectedBatchSize
+    {
+        get => _profile.BatchSize;
+        set
+        {
+            if (!FolderProfile.BatchSizes.Contains(value)) return;
+            if (SetProfileValue(_profile.BatchSize, value, (p, v) => p.BatchSize = v))
+                RefreshPreviewDeferred();
+        }
+    }
+
+    public bool ShowBatchPanel => SelectedMethod == OrganizeMethod.Batch;
+
+    /// <summary>The group count badge shares its row with the method's options panel.</summary>
+    public bool ShowCountBadge => !ShowDatePanel && !ShowBatchPanel;
 
     public FileViewMode SelectedViewMode
     {
@@ -347,6 +367,7 @@ public partial class MainViewModel : ObservableObject
     public ICommand ToggleCategoryCommand { get; }
     public ICommand SetDateGranularityCommand { get; }
     public ICommand CloseDatePanelCommand { get; }
+    public ICommand SetBatchSizeCommand { get; }
     public ICommand ToggleThemeCommand { get; }
     public ICommand ToggleHistoryCommand { get; }
     public AsyncRelayCommand ClearHistoryCommand { get; }
@@ -431,6 +452,11 @@ public partial class MainViewModel : ObservableObject
         {
             if (p is DateGranularity g)
                 SelectedDateGranularity = g;
+        });
+        SetBatchSizeCommand = new RelayCommand(p =>
+        {
+            if (p is int size || (p is string s && int.TryParse(s, out size)))
+                SelectedBatchSize = size;
         });
         CloseDatePanelCommand = new RelayCommand(_ =>
         {
@@ -707,7 +733,8 @@ public partial class MainViewModel : ObservableObject
     private static readonly string[] ProfileProperties =
     [
         nameof(SelectedFolder), nameof(SourceFolder), nameof(HasSourceFolder), nameof(CurrentFolderFileCount),
-        nameof(SelectedMethod), nameof(ShowDatePanel), nameof(DestinationSubfolderPattern),
+        nameof(SelectedMethod), nameof(ShowDatePanel), nameof(ShowBatchPanel), nameof(ShowCountBadge),
+        nameof(SelectedBatchSize), nameof(DestinationSubfolderPattern),
         nameof(SelectedDateGranularity), nameof(ApplyFilters), nameof(DestinationFolder),
         nameof(DestinationDisplay), nameof(CopyMode), nameof(MoveMode), nameof(IncludeSubfolders),
         nameof(SkipDuplicates), nameof(Unmatched), nameof(RulesActiveText)

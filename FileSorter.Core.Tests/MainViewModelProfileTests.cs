@@ -191,6 +191,34 @@ public class MainViewModelProfileTests : TempDataDirTest
     });
 
     [Fact]
+    public Task BatchSize_IsPerFolder_AndPersisted() => _host.Run(() =>
+    {
+        var pathA = TestData.NewTempDir("A");
+        var pathB = TestData.NewTempDir("B");
+        var vm = NewVm();
+        AddFolder(vm, pathA);
+        vm.SetMethodCommand.Execute(OrganizeMethod.Batch);
+        Assert.True(vm.ShowBatchPanel);
+        Assert.False(vm.ShowDatePanel);
+        Assert.False(vm.ShowCountBadge);
+        Assert.Equal(100, vm.SelectedBatchSize);
+
+        vm.SetBatchSizeCommand.Execute(1000);
+        vm.SetBatchSizeCommand.Execute(7); // not one of the choices — ignored
+        Assert.Equal(1000, vm.SelectedBatchSize);
+        AddFolder(vm, pathB);
+        Assert.Equal(100, vm.SelectedBatchSize);
+        Assert.False(vm.ShowBatchPanel);
+        Assert.True(vm.ShowCountBadge);
+
+        vm.SaveSettings();
+        var vm2 = NewVm();
+        vm2.SelectFolderCommand.Execute(Find(vm2, pathA));
+        Assert.Equal(OrganizeMethod.Batch, vm2.SelectedMethod);
+        Assert.Equal(1000, vm2.SelectedBatchSize);
+    });
+
+    [Fact]
     public Task RemoveFolder_RemovesItAndClearsSelectionWhenSelected() => _host.Run(() =>
     {
         var pathA = TestData.NewTempDir("A");
