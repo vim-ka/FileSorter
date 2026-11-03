@@ -6,6 +6,8 @@ public class RoutingRule
     public List<FilterRule> Conditions { get; set; } = [];
     public bool MatchAll { get; set; } = true;
     public string Destination { get; set; } = "";
+    /// <summary>File-name template for matching files (see <see cref="Services.FileNameTemplate"/>); empty keeps their names.</summary>
+    public string FileNameTemplate { get; set; } = "";
 
     /// <summary>
     /// Immutable copy for background evaluation; null if the rule is off, its destination is
@@ -23,13 +25,16 @@ public class RoutingRule
         if (destination.Length > 0 && !Path.IsPathFullyQualified(destination)
             && Path.IsPathRooted(RoutingRuleSnapshot.TrimLeadingSeparators(destination)))
             return null;
-        return new RoutingRuleSnapshot(Conditions.Select(c => c.Snapshot()).ToList(), MatchAll, destination);
+        var nameTemplate = FileNameTemplate.Trim();
+        return new RoutingRuleSnapshot(Conditions.Select(c => c.Snapshot()).ToList(), MatchAll, destination,
+            nameTemplate.Length == 0 ? null : nameTemplate);
     }
 }
 
 /// <summary>Thread-safe routing rule: conditions plus the folder matching files go to.</summary>
+/// <param name="FileNameTemplate">Rename matching files by this template; null keeps their names.</param>
 public sealed record RoutingRuleSnapshot(
-    IReadOnlyList<FilterRuleSnapshot> Conditions, bool MatchAll, string Destination)
+    IReadOnlyList<FilterRuleSnapshot> Conditions, bool MatchAll, string Destination, string? FileNameTemplate = null)
 {
     /// <summary>No folder: matching files are organized by the method/template like unmatched ones.</summary>
     public bool OrganizesNormally => Destination.Length == 0;

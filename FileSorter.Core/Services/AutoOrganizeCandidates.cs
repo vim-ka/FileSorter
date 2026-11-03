@@ -75,7 +75,7 @@ public static class AutoOrganizeCandidates
         {
             foreach (var file in group.Files)
             {
-                if (PathKey.Equal(Path.Combine(group.FolderPath, file.FileName), file.FullPath)) continue;
+                if (PathKey.Equal(Path.Combine(group.FolderPath, group.TargetName(file)), file.FullPath)) continue;
                 if (isLocked(file.FullPath))
                 {
                     hasPending = true;

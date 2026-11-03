@@ -57,4 +57,11 @@ public sealed record OrganizeRequest(
 /// <param name="FolderPath">Absolute folder path.</param>
 /// <param name="DisplaySegments">Path relative to the target folder, split into folders;
 /// a single full path for folders outside the target.</param>
-public sealed record PlannedGroup(string FolderPath, IReadOnlyList<string> DisplaySegments, IReadOnlyList<FileItem> Files);
+/// <param name="NewNames">Files renamed on the way (rule file-name templates), by file; null when none.</param>
+public sealed record PlannedGroup(string FolderPath, IReadOnlyList<string> DisplaySegments, IReadOnlyList<FileItem> Files,
+    IReadOnlyDictionary<FileItem, string>? NewNames = null)
+{
+    /// <summary>The file's name in this folder: its new name, or its own.</summary>
+    public string TargetName(FileItem file) =>
+        NewNames != null && NewNames.TryGetValue(file, out var name) ? name : file.FileName;
+}

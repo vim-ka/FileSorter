@@ -395,4 +395,29 @@ public class RulesEditorTests : TempDataDirTest
         await Wait.UntilAsync(() => !vm.IsOrganizing && File.Exists(clip));
         Assert.False(File.Exists(moved));
     });
+
+    [Fact]
+    public Task FileNameField_RenamesInThePreview_RemoveClearsIt() => _host.Run(async () =>
+    {
+        var dir = TestData.NewTempDir("R");
+        TestData.WriteFile(dir, "a.txt");
+        var vm = await ScannedVm(this, dir);
+        var rule = AddRule(vm, "Notes");
+        rule.Conditions[0].Value = "txt";
+        Assert.False(rule.HasFileName);
+
+        rule.AddFileNameCommand.Execute(null);
+        Assert.True(rule.HasFileName);
+        rule.FileNameTemplate = "#name-x";
+        Assert.Equal("#name-x", vm.SelectedFolder!.Profile.Rules.Single().FileNameTemplate);
+
+        List<string> NotesFiles() => vm.PreviewItems.Count == 0 ? []
+            : vm.PreviewItems[0].Children.Where(c => c.Name == "Notes").SelectMany(c => c.Children).Select(c => c.Name).ToList();
+        await Wait.UntilAsync(() => NotesFiles().SequenceEqual(["a-x.txt"]));
+
+        rule.RemoveFileNameCommand.Execute(null);
+        Assert.False(rule.HasFileName);
+        Assert.Equal("", rule.Model.FileNameTemplate);
+        await Wait.UntilAsync(() => NotesFiles().SequenceEqual(["a.txt"]));
+    });
 }

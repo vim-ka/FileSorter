@@ -17,6 +17,8 @@ public class RoutingRuleViewModel : ObservableObject
     public ICommand AddConditionCommand { get; }
     public ICommand AddFolderCommand { get; }
     public ICommand RemoveFolderCommand { get; }
+    public ICommand AddFileNameCommand { get; }
+    public ICommand RemoveFileNameCommand { get; }
 
     /// <summary>Raised after any edit of the rule or one of its conditions.</summary>
     public event Action? Changed;
@@ -32,6 +34,12 @@ public class RoutingRuleViewModel : ObservableObject
         {
             Destination = "";
             SetFolderShown(false);
+        });
+        AddFileNameCommand = new RelayCommand(_ => SetFileNameShown(true));
+        RemoveFileNameCommand = new RelayCommand(_ =>
+        {
+            FileNameTemplate = "";
+            SetFileNameShown(false);
         });
         // The last condition can't be removed (see CreateCondition): refresh the remove buttons
         Conditions.CollectionChanged += (_, _) =>
@@ -100,6 +108,33 @@ public class RoutingRuleViewModel : ObservableObject
         if (_folderShown == shown) return;
         _folderShown = shown;
         OnPropertyChanged(nameof(HasFolder));
+    }
+
+    /// <summary>Rename matching files by this template (tokens in <see cref="Services.FileNameTemplate"/>); empty keeps their names.</summary>
+    public string FileNameTemplate
+    {
+        get => Model.FileNameTemplate;
+        set
+        {
+            value ??= "";
+            if (Model.FileNameTemplate == value) return;
+            Model.FileNameTemplate = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasFileName));
+            Changed?.Invoke();
+        }
+    }
+
+    private bool _fileNameShown;
+
+    /// <summary>Whether the card shows the file-name field ("+ rename" adds it).</summary>
+    public bool HasFileName => _fileNameShown || !string.IsNullOrWhiteSpace(FileNameTemplate);
+
+    private void SetFileNameShown(bool shown)
+    {
+        if (_fileNameShown == shown) return;
+        _fileNameShown = shown;
+        OnPropertyChanged(nameof(HasFileName));
     }
 
     private void AddCondition()

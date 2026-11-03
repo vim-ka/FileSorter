@@ -18,11 +18,7 @@ Gap analysis vs. Easy File Organizer (Qiplex). New logic goes into `FileSorter.C
 - [x] **8. Click on a donut chart segment** shows only that group (display only; click again, the center or the chip's ✕ shows all)
 - [ ] **9. Localization** (at least RU/EN)
 - [ ] **10. Cross-platform** — macOS/Linux UI on Avalonia on top of `FileSorter.Core`; macOS thumbnails via QuickLook; signing/notarization
-- [ ] **11. Rename while organizing** — not in Easy File Organizer (Qiplex sells renaming as a separate Smart File Renamer). A "File name" template on each rule card (per rule):
-  - tokens: `#name` (original name), `#date` / `#datetaken`, `#n` (counter within the target folder), `#folder` (source folder name), plus `#type` `#ext` `#year` `#month`; e.g. `#datetaken_#n` → `2026-10-15_001.jpg`
-  - empty = keep the name; the preview shows the new names; undo restores place and name (history already stores full old/new paths)
-  - name clashes: append an index only when the name is taken (`2026-10-15.jpg`, `2026-10-15 (2).jpg`, …)
-  - the template belongs to the rule: files matched by a rule with a template are renamed; files of rules without one and unmatched files keep their names
+- [x] **11. Rename while organizing** — "+ rename" on a rule card: a file-name template (`#name`, `#date`, `#datetaken`, `#n`, `#folder`, `#type`, `#ext`, `#year`, `#month`; extension kept, e.g. `#datetaken_#n` → `2026-10-15_001.jpg`). `#n` takes the lowest free number in the target folder, other clashes get " (2)"; files already in their folder keep their names; preview shows the new names; undo restores name and place
 - [x] **12. Auto-organize block redesign** — on/off toggle switch with a one-line explanation; "Run" card (rule-card look) with "when new files appear" / "on a schedule, every N units"; status line with the last auto run and the next scheduled run, paused / nothing-ticked states; "Start with Windows" as a switch
 - [ ] **13. Floating drop target** (idea from DropIt) — a small borderless `Topmost` window (lockable position, near the tray or a chosen screen corner); files/folders dropped on it from anywhere (Explorer, browser, desktop) are organized right away with a chosen folder's profile (rules, then method/template) straight into its destination:
   - progress shown on the target while running; a normal undoable run in history + toast with the result

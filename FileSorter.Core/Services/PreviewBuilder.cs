@@ -215,7 +215,7 @@ public static class PreviewBuilder
 
                 result.Add(new ViewFileItem
                 {
-                    FileName = file.FileName,
+                    FileName = child.Name, // the new name if a rule renames it
                     Extension = file.Extension,
                     Icon = GetCategoryIcon(catName),
                     SizeText = FormatSize(file.Size),

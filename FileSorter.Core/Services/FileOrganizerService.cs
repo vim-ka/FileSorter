@@ -230,6 +230,8 @@ public class FileOrganizerService
         // Organized by the method/template: unmatched files ("organize normally") and files of
         // rules without a folder (the rule only selects them)
         var normal = new List<FileItem>();
+        // File-name template of the rule that took the file (rename while organizing)
+        var nameTemplates = new Dictionary<FileItem, string>(ReferenceEqualityComparer.Instance);
 
         void Add(string folderPath, IReadOnlyList<string> segments, IEnumerable<FileItem> items)
         {
@@ -248,6 +250,8 @@ public class FileOrganizerService
                 continue;
 
             var rule = request.Rules.FirstOrDefault(r => r.Matches(file));
+            if (rule?.FileNameTemplate is { } nameTemplate)
+                nameTemplates[file] = nameTemplate;
             if (rule is { OrganizesNormally: true })
             {
                 normal.Add(file);
@@ -269,7 +273,14 @@ public class FileOrganizerService
             Add(folder, key.Split('/', '\\'), items);
         }
 
-        return order.Select(path => new PlannedGroup(path, groups[path].Segments, groups[path].Files)).ToList();
+        return order.Select(path =>
+        {
+            var (segments, items) = groups[path];
+            var names = nameTemplates.Count == 0
+                ? null
+                : FileNameTemplate.Assign(path, items, f => nameTemplates.GetValueOrDefault(f), request.Categories);
+            return new PlannedGroup(path, segments, items, names is { Count: > 0 } ? names : null);
+        }).ToList();
     }
 
     /// <summary>
@@ -314,11 +325,11 @@ public class FileOrganizerService
                 if (i == pathParts.Count - 1)
                 {
                     existing.FileCount += group.Files.Count;
-                    foreach (var file in group.Files.OrderBy(f => f.FileName))
+                    foreach (var (file, name) in group.Files.Select(f => (f, group.TargetName(f))).OrderBy(x => x.Item2))
                     {
                         existing.Children.Add(new PreviewItem
                         {
-                            Name = file.FileName,
+                            Name = name,
                             IsFolder = false,
                             Icon = "\uE8A5",
                             File = file
@@ -397,7 +408,7 @@ public class FileOrganizerService
                             processed++;
                             try
                             {
-                                ProcessFile(file, folderPath);
+                                ProcessFile(file, folderPath, group.TargetName(file));
                             }
                             catch
                             {
@@ -435,12 +446,12 @@ public class FileOrganizerService
             inFlight.JournalChanged = true;
         }
 
-        void ProcessFile(FileItem file, string folderPath)
+        void ProcessFile(FileItem file, string folderPath, string fileName)
         {
             if (IsUnderFolder(file.FullPath, duplicatesFolder))
                 return;
 
-            var destPath = Path.Combine(folderPath, file.FileName);
+            var destPath = Path.Combine(folderPath, fileName);
 
             // Already where it belongs (re-organizing an organized folder) — leave it alone
             if (PathsEqual(destPath, file.FullPath))
@@ -789,6 +800,16 @@ public class FileOrganizerService
             result[key].Add(file);
         }
         return result;
+    }
+
+    /// <summary>Loads the file's EXIF DateTaken once, if its format can have one.</summary>
+    internal static void EnsureDateTakenLoaded(FileItem file)
+    {
+        if (!file.DateTakenLoaded && PhotoMetadataService.IsExifSupported(file.FullPath))
+        {
+            file.DateTaken = PhotoMetadataService.GetDateTaken(file.FullPath);
+            file.DateTakenLoaded = true;
+        }
     }
 
     /// <summary>
