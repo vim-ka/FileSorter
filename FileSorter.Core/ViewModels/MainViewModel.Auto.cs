@@ -1,3 +1,4 @@
+using FileSorter.Localization;
 using FileSorter.Models;
 using FileSorter.Services;
 
@@ -317,7 +318,7 @@ public partial class MainViewModel
             {
                 if (_isShutDown) return;
                 if (IsOrganizing)
-                    PinStatus("Another operation is running — undo it from History when it finishes");
+                    PinStatus(Strings.Get("Status.AnotherRunning"));
                 else
                     _ = UndoOperationsAsync(() => ops.Where(_organizer.CanUndoOperation).Reverse().ToList());
             }));
@@ -327,6 +328,6 @@ public partial class MainViewModel
     internal static string AutoNotificationMessage(string folderName, IReadOnlyList<OrganizeOperation> operations)
     {
         var count = operations.Sum(op => op.Moves.Count(m => !m.WasDuplicate));
-        return $"{folderName}: {count} {(count == 1 ? "file" : "files")} organized";
+        return Strings.Format("Notify.Organized", folderName, Strings.Count(count, "Files"));
     }
 }

@@ -1,3 +1,4 @@
+using FileSorter.Localization;
 using System.Collections.ObjectModel;
 using System.Security.Cryptography;
 using FileSorter.Models;
@@ -278,7 +279,8 @@ public class FileOrganizerService
             var (segments, items) = groups[path];
             var names = nameTemplates.Count == 0
                 ? null
-                : FileNameTemplate.Assign(path, items, f => nameTemplates.GetValueOrDefault(f), request.Categories);
+                : FileNameTemplate.Assign(path, items, f => nameTemplates.GetValueOrDefault(f), request.Categories,
+                    request.FolderLanguage);
             return new PlannedGroup(path, segments, items, names is { Count: > 0 } ? names : null);
         }).ToList();
     }
@@ -366,11 +368,12 @@ public class FileOrganizerService
         };
         if (ct.IsCancellationRequested) return operation;
 
-        var verb = copyMode ? "Copied" : "Moved";
-        var by = request.Template != null && request.Template.Contains('#') ? "template" : request.Method.ToString();
+        var verb = Strings.Get(copyMode ? "Hist.Copied" : "Hist.Moved");
+        var by = Strings.Get(request.Template != null && request.Template.Contains('#') ? "Hist.Template" : $"Hist.Method.{request.Method}");
+        var prefix = run.IsAuto ? Strings.Get("Hist.AutoPrefix") : run.IsDrop ? Strings.Get("Hist.DropPrefix") : "";
         var folderName = FolderProfile.CreateDefault(request.SourceFolder).Name;
         var inFlight = new InFlightRun(operation,
-            () => $"{(run.IsAuto ? "Auto · " : run.IsDrop ? "Drop · " : "")}{folderName}: {verb} {operation.Moves.Count(m => !m.WasDuplicate)} files by {by}");
+            () => Strings.Format("Hist.Desc", prefix, folderName, verb, operation.Moves.Count(m => !m.WasDuplicate), by));
         var duplicates = request.SkipDuplicates ? new DuplicateIndex() : null;
 
         try
@@ -608,28 +611,29 @@ public class FileOrganizerService
 
         // If template contains tokens, use template-based grouping
         if (!string.IsNullOrWhiteSpace(template) && template.Contains('#'))
-            return GroupByTemplate(files, template, request.Categories);
+            return GroupByTemplate(files, template, request.Categories, request.FolderLanguage);
 
         return request.Method switch
         {
-            OrganizeMethod.ByType => GroupByType(files, request.Categories),
-            OrganizeMethod.ByExtension => GroupByExtension(files),
+            OrganizeMethod.ByType => GroupByType(files, request.Categories, request.FolderLanguage),
+            OrganizeMethod.ByExtension => GroupByExtension(files, request.FolderLanguage),
             OrganizeMethod.ByDate => GroupByDate(files, request.DateFormat),
             OrganizeMethod.ByAlphabet => GroupByAlphabet(files),
-            OrganizeMethod.BySize => GroupBySize(files),
-            OrganizeMethod.ByDateTaken => GroupByDateTaken(files, request.DateFormat),
+            OrganizeMethod.BySize => GroupBySize(files, request.FolderLanguage),
+            OrganizeMethod.ByDateTaken => GroupByDateTaken(files, request.DateFormat, request.FolderLanguage),
             OrganizeMethod.ByName => GroupByName(files),
             OrganizeMethod.Batch => GroupByBatch(files, request.TargetFolder, request.BatchSize),
-            _ => GroupByType(files, request.Categories)
+            _ => GroupByType(files, request.Categories, request.FolderLanguage)
         };
     }
 
-    private static Dictionary<string, List<FileItem>> GroupByType(List<FileItem> files, IReadOnlyList<FileCategory> categories)
+    private static Dictionary<string, List<FileItem>> GroupByType(List<FileItem> files, IReadOnlyList<FileCategory> categories,
+        string language)
     {
         var result = new Dictionary<string, List<FileItem>>(StringComparer.OrdinalIgnoreCase);
         foreach (var file in files)
         {
-            var category = FileCategoryService.GetCategoryName(file.Extension, categories);
+            var category = FolderNames.Category(FileCategoryService.GetCategoryName(file.Extension, categories), language);
             if (!result.ContainsKey(category))
                 result[category] = [];
             result[category].Add(file);
@@ -637,12 +641,12 @@ public class FileOrganizerService
         return result;
     }
 
-    private static Dictionary<string, List<FileItem>> GroupByExtension(List<FileItem> files)
+    private static Dictionary<string, List<FileItem>> GroupByExtension(List<FileItem> files, string language)
     {
         var result = new Dictionary<string, List<FileItem>>(StringComparer.OrdinalIgnoreCase);
         foreach (var file in files)
         {
-            var ext = string.IsNullOrEmpty(file.Extension) ? "No Extension" : file.Extension.TrimStart('.').ToUpperInvariant();
+            var ext = string.IsNullOrEmpty(file.Extension) ? FolderNames.NoExtension(language) : file.Extension.TrimStart('.').ToUpperInvariant();
             if (!result.ContainsKey(ext))
                 result[ext] = [];
             result[ext].Add(file);
@@ -770,20 +774,12 @@ public class FileOrganizerService
         }
     }
 
-    private static Dictionary<string, List<FileItem>> GroupBySize(List<FileItem> files)
+    private static Dictionary<string, List<FileItem>> GroupBySize(List<FileItem> files, string language)
     {
         var result = new Dictionary<string, List<FileItem>>(StringComparer.OrdinalIgnoreCase);
         foreach (var file in files)
         {
-            var key = file.Size switch
-            {
-                < 1024 => "Tiny (< 1 KB)",
-                < 1024 * 1024 => "Small (1 KB - 1 MB)",
-                < 10 * 1024 * 1024 => "Medium (1 MB - 10 MB)",
-                < 100 * 1024 * 1024 => "Large (10 MB - 100 MB)",
-                < 1024L * 1024 * 1024 => "Very Large (100 MB - 1 GB)",
-                _ => "Huge (> 1 GB)"
-            };
+            var key = FolderNames.SizeGroup(file.Size, language);
             if (!result.ContainsKey(key))
                 result[key] = [];
             result[key].Add(file);
@@ -791,13 +787,13 @@ public class FileOrganizerService
         return result;
     }
 
-    private static Dictionary<string, List<FileItem>> GroupByDateTaken(List<FileItem> files, string format)
+    private static Dictionary<string, List<FileItem>> GroupByDateTaken(List<FileItem> files, string format, string language)
     {
         EnsureDateTakenLoaded(files);
         var result = new Dictionary<string, List<FileItem>>(StringComparer.OrdinalIgnoreCase);
         foreach (var file in files)
         {
-            var key = file.DateTaken?.ToString(format) ?? "Unknown Date";
+            var key = file.DateTaken?.ToString(format) ?? FolderNames.UnknownDate(language);
             if (!result.ContainsKey(key))
                 result[key] = [];
             result[key].Add(file);
@@ -813,12 +809,12 @@ public class FileOrganizerService
     }
 
     private static Dictionary<string, List<FileItem>> GroupByTemplate(
-        List<FileItem> files, string template, IReadOnlyList<FileCategory> categories)
+        List<FileItem> files, string template, IReadOnlyList<FileCategory> categories, string language)
     {
         var result = new Dictionary<string, List<FileItem>>(StringComparer.OrdinalIgnoreCase);
         foreach (var file in files)
         {
-            var key = ExpandTemplate(template, file, categories);
+            var key = ExpandTemplate(template, file, categories, language);
             if (!result.ContainsKey(key))
                 result[key] = [];
             result[key].Add(file);
@@ -826,10 +822,11 @@ public class FileOrganizerService
         return result;
     }
 
-    private static string ExpandTemplate(string template, FileItem file, IReadOnlyList<FileCategory> categories)
+    private static string ExpandTemplate(string template, FileItem file, IReadOnlyList<FileCategory> categories,
+        string language)
     {
         var result = template;
-        result = result.Replace("#type", FileCategoryService.GetCategoryName(file.Extension, categories));
+        result = result.Replace("#type", FolderNames.Category(FileCategoryService.GetCategoryName(file.Extension, categories), language));
         result = result.Replace("#extension", file.Extension.TrimStart('.').ToUpperInvariant());
         result = result.Replace("#ext", file.Extension.TrimStart('.').ToUpperInvariant());
         result = result.Replace("#year", file.DateModified.Year.ToString());
@@ -843,14 +840,14 @@ public class FileOrganizerService
         result = result.Replace("#date", file.DateModified.ToString("yyyy-MM-dd"));
         result = result.Replace("#prefix", NamePrefix.Get(file.FileName));
         result = result.Replace("#alpha", GetAlphaKey(file.FileName));
-        result = result.Replace("#size", GetSizeKey(file.Size));
+        result = result.Replace("#size", FolderNames.SizeKey(file.Size, language));
         // Photo tags: one folder name each, even if the value has a slash in it
         if (result.Contains("#camera"))
-            result = result.Replace("#camera", FolderNamePart(PhotoMetadataService.CameraText(file)));
+            result = result.Replace("#camera", FolderNamePart(PhotoMetadataService.CameraText(file, language)));
         if (result.Contains("#country"))
-            result = result.Replace("#country", FolderNamePart(PhotoMetadataService.CountryText(file)));
+            result = result.Replace("#country", FolderNamePart(PhotoMetadataService.CountryText(file, language)));
         if (result.Contains("#city"))
-            result = result.Replace("#city", FolderNamePart(PhotoMetadataService.CityText(file)));
+            result = result.Replace("#city", FolderNamePart(PhotoMetadataService.CityText(file, language)));
 
         // Trim whitespace and path separators
         return result.Trim().Trim('/', '\\');
@@ -874,16 +871,6 @@ public class FileOrganizerService
         var ch = fileName[0].ToString().ToUpperInvariant();
         return char.IsLetter(ch[0]) ? ch : "#";
     }
-
-    private static string GetSizeKey(long size) => size switch
-    {
-        < 1024 => "Tiny",
-        < 1024 * 1024 => "Small",
-        < 10 * 1024 * 1024 => "Medium",
-        < 100 * 1024 * 1024 => "Large",
-        < 1024L * 1024 * 1024 => "Very Large",
-        _ => "Huge"
-    };
 
     /// <summary>The path itself if free, else "name (2).ext", "name (3).ext", … — the same suffix renames use.</summary>
     private static string GetUniqueFileName(string path)

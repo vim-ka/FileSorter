@@ -27,7 +27,8 @@ public static class FileNameTemplate
     /// names replaced by <c>_</c>; <c>#n</c> stays as <see cref="CounterMark"/>. Empty when nothing
     /// usable is left (the file then keeps its name). May read EXIF (<c>#datetaken</c>).
     /// </summary>
-    internal static string Expand(string template, FileItem file, IReadOnlyList<FileCategory> categories)
+    internal static string Expand(string template, FileItem file, IReadOnlyList<FileCategory> categories,
+        string language = Localization.Strings.English)
     {
         var name = Path.GetFileNameWithoutExtension(file.FullPath);
         var result = new StringBuilder(template);
@@ -41,13 +42,13 @@ public static class FileNameTemplate
         }
         result.Replace("#date", file.DateModified.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
         if (template.Contains("#camera", StringComparison.Ordinal))
-            result.Replace("#camera", PhotoMetadataService.CameraText(file));
+            result.Replace("#camera", PhotoMetadataService.CameraText(file, language));
         if (template.Contains("#country", StringComparison.Ordinal))
-            result.Replace("#country", PhotoMetadataService.CountryText(file));
+            result.Replace("#country", PhotoMetadataService.CountryText(file, language));
         if (template.Contains("#city", StringComparison.Ordinal))
-            result.Replace("#city", PhotoMetadataService.CityText(file));
+            result.Replace("#city", PhotoMetadataService.CityText(file, language));
         result.Replace("#folder", Path.GetFileName(Path.GetDirectoryName(file.FullPath)) ?? "");
-        result.Replace("#type", FileCategoryService.GetCategoryName(file.Extension, categories));
+        result.Replace("#type", FolderNames.Category(FileCategoryService.GetCategoryName(file.Extension, categories), language));
         result.Replace("#ext", file.Extension.TrimStart('.'));
         result.Replace("#year", file.DateModified.Year.ToString(CultureInfo.InvariantCulture));
         result.Replace("#month", file.DateModified.ToString("MM", CultureInfo.InvariantCulture));
@@ -70,7 +71,8 @@ public static class FileNameTemplate
     /// Only changed names are returned. Reads the folder's file names and maybe EXIF — off the UI thread.
     /// </summary>
     public static IReadOnlyDictionary<FileItem, string> Assign(string folderPath, IReadOnlyList<FileItem> files,
-        Func<FileItem, string?> templateOf, IReadOnlyList<FileCategory> categories)
+        Func<FileItem, string?> templateOf, IReadOnlyList<FileCategory> categories,
+        string language = Localization.Strings.English)
     {
         var renames = new Dictionary<FileItem, string>(ReferenceEqualityComparer.Instance);
         var toRename = files
@@ -100,7 +102,7 @@ public static class FileNameTemplate
         var nextNumber = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         foreach (var file in toRename.OrderBy(f => f.FileName, NaturalComparer.Instance))
         {
-            var pattern = Expand(templateOf(file)!, file, categories);
+            var pattern = Expand(templateOf(file)!, file, categories, language);
             if (pattern.Length == 0) continue;
             var ext = Path.GetExtension(file.FullPath);
 

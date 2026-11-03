@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App.Header" xml:space="preserve"><value>Сортировщик файлов</value></data>
+  <data name="App.Title" xml:space="preserve"><value>FileSorter — сортировщик файлов</value></data>
+  <data name="Auto.AllPaused" xml:space="preserve"><value>Весь авто-разбор на паузе</value></data>
+  <data name="Auto.LastRun" xml:space="preserve"><value>Последний запуск {0} · {1}</value></data>
+  <data name="Auto.NeedsTrigger" xml:space="preserve"><value>Отметьте хотя бы одно: новые файлы или расписание</value></data>
+  <data name="Auto.NextRun" xml:space="preserve"><value>Следующий запуск {0}</value></data>
+  <data name="Auto.NotRunYet" xml:space="preserve"><value>Ещё не запускался</value></data>
+  <data name="Auto.Off" xml:space="preserve"><value>Выключен — раскладка кнопкой РАЗЛОЖИТЬ</value></data>
+  <data name="Auto.On" xml:space="preserve"><value>Папка раскладывается сама</value></data>
+  <data name="Auto.OnNewFiles" xml:space="preserve"><value>Когда появляются новые файлы</value></data>
+  <data name="Auto.OnNewFilesHint" xml:space="preserve"><value>примерно через 30 с после того, как они перестали меняться</value></data>
+  <data name="Auto.Paused" xml:space="preserve"><value>Пауза после отмены</value></data>
+  <data name="Auto.PausedTip" xml:space="preserve"><value>Одна из операций этой папки была отменена, поэтому авто-разбор приостановлен, чтобы не повторить её сразу</value></data>
+  <data name="Auto.Resume" xml:space="preserve"><value>Продолжить</value></data>
+  <data name="Auto.ResumeAll" xml:space="preserve"><value>Продолжить все</value></data>
+  <data name="Auto.Run" xml:space="preserve"><value>Запуск</value></data>
+  <data name="Auto.Schedule" xml:space="preserve"><value>По расписанию, каждые</value></data>
+  <data name="Auto.StartWithWindows" xml:space="preserve"><value>Запускать вместе с Windows</value></data>
+  <data name="Auto.StartWithWindowsTip" xml:space="preserve"><value>Запускать FileSorter в трее при входе в систему</value></data>
+  <data name="Auto.Title" xml:space="preserve"><value>Авто-разбор</value></data>
+  <data name="Auto.ToggleTip" xml:space="preserve"><value>Раскладывать файлы из корня этой папки автоматически, по её текущим настройкам</value></data>
+  <data name="Auto.Undone" xml:space="preserve"><value> (отменён)</value></data>
+  <data name="Chart.More" xml:space="preserve"><value>+{0} ещё</value></data>
+  <data name="Chart.RulesOn" xml:space="preserve"><value>ЕСТЬ ПРАВИЛА</value></data>
+  <data name="Chart.Tip" xml:space="preserve"><value>Щёлкните сегмент, чтобы показать в предпросмотре только эту группу</value></data>
+  <data name="Chart.TotalItems" xml:space="preserve"><value>ВСЕГО ФАЙЛОВ</value></data>
+  <data name="Conflict.DestinationInside" xml:space="preserve"><value>Папка назначения находится внутри папки с авто-разбором «{0}» — файлы могут быть разложены повторно.</value></data>
+  <data name="Conflict.Incoming" xml:space="preserve"><value>Папка с авто-разбором «{0}» отправляет файлы в эту папку — они могут быть разложены повторно.</value></data>
+  <data name="Conflict.Nested" xml:space="preserve"><value>Эта папка и папка с авто-разбором «{0}» вложены друг в друга.</value></data>
+  <data name="Conflict.RuleInside" xml:space="preserve"><value>Папка правила «{0}» находится внутри папки с авто-разбором «{1}» — файлы могут быть разложены повторно.</value></data>
+  <data name="Dest.CopyTo" xml:space="preserve"><value>Копировать</value></data>
+  <data name="Dest.DefaultFolder" xml:space="preserve"><value>Папка</value></data>
+  <data name="Dest.Files" xml:space="preserve"><value>Файлы</value></data>
+  <data name="Dest.FilesTip" xml:space="preserve"><value>Перемещать или копировать файлы (и по правилам тоже)</value></data>
+  <data name="Dest.FolderNames" xml:space="preserve"><value>Имена папок</value></data>
+  <data name="Dest.FolderNamesTip" xml:space="preserve"><value>Язык папок, которые создаёт FileSorter (Документы, Изображения, Неизвестная камера…). Уже созданные папки не переименовываются</value></data>
+  <data name="Dest.Hint" xml:space="preserve"><value>Для всех файлов этой папки; короткие папки правил создаются внутри</value></data>
+  <data name="Dest.MoveTo" xml:space="preserve"><value>Перенести</value></data>
+  <data name="Dest.Subfolders" xml:space="preserve"><value>Подпапки</value></data>
+  <data name="Dest.TemplatePlaceholder" xml:space="preserve"><value>Способом выше или по шаблону, например #type/#ext</value></data>
+  <data name="Dest.TemplateTip" xml:space="preserve"><value>Шаблон для файлов, которым не подошло ни одно правило: #type #ext #year #month #date #datetaken #alpha #size #prefix, фото: #camera #country #city (например #type/#ext, #country/#city). Заменяет кнопки способов.</value></data>
+  <data name="Dest.Title" xml:space="preserve"><value>Куда</value></data>
+  <data name="Dialog.Error" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="Dialog.SelectDestination" xml:space="preserve"><value>Папка назначения</value></data>
+  <data name="Dialog.SelectRuleDestination" xml:space="preserve"><value>Папка для правила</value></data>
+  <data name="Dialog.SelectSource" xml:space="preserve"><value>Выберите папку</value></data>
+  <data name="Drop.AddFolderFirst" xml:space="preserve"><value>Сначала добавьте папку в FileSorter</value></data>
+  <data name="Drop.Failed" xml:space="preserve"><value>{0}: не удалось разложить — {1}</value></data>
+  <data name="Drop.Hint" xml:space="preserve"><value>Сброшенные на неё файлы раскладываются как</value></data>
+  <data name="Drop.MenuHide" xml:space="preserve"><value>Скрыть зону</value></data>
+  <data name="Drop.MenuLock" xml:space="preserve"><value>Закрепить на месте</value></data>
+  <data name="Drop.MenuNoFolders" xml:space="preserve"><value>Папок пока нет — добавьте в FileSorter</value></data>
+  <data name="Drop.MenuOpen" xml:space="preserve"><value>Открыть FileSorter</value></data>
+  <data name="Drop.NoFolder" xml:space="preserve"><value>Нет папки</value></data>
+  <data name="Drop.NoFolders" xml:space="preserve"><value>Сначала добавьте папку в FileSorter: сброшенные файлы раскладываются по её настройкам</value></data>
+  <data name="Drop.Nothing" xml:space="preserve"><value>{0}: раскладывать нечего</value></data>
+  <data name="Drop.SendToDescription" xml:space="preserve"><value>Разложить с FileSorter (по папке зоны)</value></data>
+  <data name="Drop.Tip" xml:space="preserve"><value>Бросьте сюда файлы: они разложатся как {0}</value></data>
+  <data name="Drop.TipInto" xml:space="preserve"><value> в {0}</value></data>
+  <data name="Drop.TipMenu" xml:space="preserve"><value>Правый клик — выбрать другую папку</value></data>
+  <data name="Drop.Title" xml:space="preserve"><value>Зона для файлов</value></data>
+  <data name="Drop.ToggleTip" xml:space="preserve"><value>Маленькое окно поверх остальных: файлы, сброшенные на него откуда угодно, сразу раскладываются по настройкам выбранной папки. Также добавляет FileSorter в меню «Отправить» Проводника</value></data>
+  <data name="Enum.RuleField.Camera" xml:space="preserve"><value>Камера</value></data>
+  <data name="Enum.RuleField.City" xml:space="preserve"><value>Город</value></data>
+  <data name="Enum.RuleField.Content" xml:space="preserve"><value>Содержимое</value></data>
+  <data name="Enum.RuleField.Country" xml:space="preserve"><value>Страна</value></data>
+  <data name="Enum.RuleField.DateCreated" xml:space="preserve"><value>Создан</value></data>
+  <data name="Enum.RuleField.DateModified" xml:space="preserve"><value>Изменён</value></data>
+  <data name="Enum.RuleField.Extension" xml:space="preserve"><value>Расширение</value></data>
+  <data name="Enum.RuleField.Keywords" xml:space="preserve"><value>Ключевые слова</value></data>
+  <data name="Enum.RuleField.Name" xml:space="preserve"><value>Имя</value></data>
+  <data name="Enum.RuleField.Size" xml:space="preserve"><value>Размер</value></data>
+  <data name="Enum.RuleOperator.Contains" xml:space="preserve"><value>содержит</value></data>
+  <data name="Enum.RuleOperator.EndsWith" xml:space="preserve"><value>заканчивается на</value></data>
+  <data name="Enum.RuleOperator.GreaterThan" xml:space="preserve"><value>больше (МБ)</value></data>
+  <data name="Enum.RuleOperator.Is" xml:space="preserve"><value>равно</value></data>
+  <data name="Enum.RuleOperator.LastDays" xml:space="preserve"><value>за N дней</value></data>
+  <data name="Enum.RuleOperator.LessThan" xml:space="preserve"><value>меньше (МБ)</value></data>
+  <data name="Enum.RuleOperator.StartsWith" xml:space="preserve"><value>начинается с</value></data>
+  <data name="Files.Few" xml:space="preserve"><value>{0} файла</value></data>
+  <data name="Files.Many" xml:space="preserve"><value>{0} файлов</value></data>
+  <data name="Files.One" xml:space="preserve"><value>{0} файл</value></data>
+  <data name="Folder.Archives" xml:space="preserve"><value>Архивы</value></data>
+  <data name="Folder.Code" xml:space="preserve"><value>Код</value></data>
+  <data name="Folder.Documents" xml:space="preserve"><value>Документы</value></data>
+  <data name="Folder.Executables" xml:space="preserve"><value>Программы</value></data>
+  <data name="Folder.Fonts" xml:space="preserve"><value>Шрифты</value></data>
+  <data name="Folder.Images" xml:space="preserve"><value>Изображения</value></data>
+  <data name="Folder.Music" xml:space="preserve"><value>Музыка</value></data>
+  <data name="Folder.NoExtension" xml:space="preserve"><value>Без расширения</value></data>
+  <data name="Folder.NoLocation" xml:space="preserve"><value>Без места</value></data>
+  <data name="Folder.Other" xml:space="preserve"><value>Другое</value></data>
+  <data name="Folder.SizeHuge" xml:space="preserve"><value>Огромные (больше 1 ГБ)</value></data>
+  <data name="Folder.SizeKeyHuge" xml:space="preserve"><value>Огромные</value></data>
+  <data name="Folder.SizeKeyLarge" xml:space="preserve"><value>Большие</value></data>
+  <data name="Folder.SizeKeyMedium" xml:space="preserve"><value>Средние</value></data>
+  <data name="Folder.SizeKeySmall" xml:space="preserve"><value>Маленькие</value></data>
+  <data name="Folder.SizeKeyTiny" xml:space="preserve"><value>Крошечные</value></data>
+  <data name="Folder.SizeKeyVeryLarge" xml:space="preserve"><value>Очень большие</value></data>
+  <data name="Folder.SizeLarge" xml:space="preserve"><value>Большие (10 МБ - 100 МБ)</value></data>
+  <data name="Folder.SizeMedium" xml:space="preserve"><value>Средние (1 МБ - 10 МБ)</value></data>
+  <data name="Folder.SizeSmall" xml:space="preserve"><value>Маленькие (1 КБ - 1 МБ)</value></data>
+  <data name="Folder.SizeTiny" xml:space="preserve"><value>Крошечные (до 1 КБ)</value></data>
+  <data name="Folder.SizeVeryLarge" xml:space="preserve"><value>Очень большие (100 МБ - 1 ГБ)</value></data>
+  <data name="Folder.UnknownCamera" xml:space="preserve"><value>Неизвестная камера</value></data>
+  <data name="Folder.UnknownCity" xml:space="preserve"><value>Неизвестный город</value></data>
+  <data name="Folder.UnknownCountry" xml:space="preserve"><value>Неизвестная страна</value></data>
+  <data name="Folder.UnknownDate" xml:space="preserve"><value>Без даты</value></data>
+  <data name="Folder.Videos" xml:space="preserve"><value>Видео</value></data>
+  <data name="Folders.Add" xml:space="preserve"><value>ДОБАВИТЬ ПАПКУ</value></data>
+  <data name="Folders.AutoOn" xml:space="preserve"><value>Авто-разбор включён</value></data>
+  <data name="Folders.AutoPaused" xml:space="preserve"><value>Авто-разбор на паузе</value></data>
+  <data name="Folders.CheckTip" xml:space="preserve"><value>Раскладывать вместе с другими отмеченными папками</value></data>
+  <data name="Folders.DropFolderTip" xml:space="preserve"><value>Файлы, сброшенные на зону, раскладываются по настройкам этой папки</value></data>
+  <data name="Folders.Empty" xml:space="preserve"><value>Папок пока нет</value></data>
+  <data name="Folders.Remove" xml:space="preserve"><value>Убрать из списка</value></data>
+  <data name="Folders.Title" xml:space="preserve"><value>Папки</value></data>
+  <data name="Granularity.Day" xml:space="preserve"><value>День</value></data>
+  <data name="Granularity.Month" xml:space="preserve"><value>Месяц</value></data>
+  <data name="Granularity.Year" xml:space="preserve"><value>Год</value></data>
+  <data name="Groups.Batch" xml:space="preserve"><value>Пачек: {0}</value></data>
+  <data name="Groups.ByAlphabet" xml:space="preserve"><value>Букв: {0}</value></data>
+  <data name="Groups.ByDate" xml:space="preserve"><value>Дат: {0}</value></data>
+  <data name="Groups.ByDateTaken" xml:space="preserve"><value>Дат: {0}</value></data>
+  <data name="Groups.ByExtension" xml:space="preserve"><value>Расширений: {0}</value></data>
+  <data name="Groups.ByName" xml:space="preserve"><value>Имён: {0}</value></data>
+  <data name="Groups.BySize" xml:space="preserve"><value>Размеров: {0}</value></data>
+  <data name="Groups.ByType" xml:space="preserve"><value>Типов: {0}</value></data>
+  <data name="Groups.Other" xml:space="preserve"><value>Групп: {0}</value></data>
+  <data name="Hist.AutoPrefix" xml:space="preserve"><value>Авто · </value></data>
+  <data name="Hist.Copied" xml:space="preserve"><value>скопировано</value></data>
+  <data name="Hist.Desc" xml:space="preserve"><value>{0}{1}: {2} файлов: {3} ({4})</value></data>
+  <data name="Hist.DropPrefix" xml:space="preserve"><value>Зона · </value></data>
+  <data name="Hist.Method.Batch" xml:space="preserve"><value>пачками</value></data>
+  <data name="Hist.Method.ByAlphabet" xml:space="preserve"><value>по алфавиту</value></data>
+  <data name="Hist.Method.ByDate" xml:space="preserve"><value>по дате</value></data>
+  <data name="Hist.Method.ByDateTaken" xml:space="preserve"><value>по дате съёмки</value></data>
+  <data name="Hist.Method.ByExtension" xml:space="preserve"><value>по расширению</value></data>
+  <data name="Hist.Method.ByName" xml:space="preserve"><value>по имени</value></data>
+  <data name="Hist.Method.BySize" xml:space="preserve"><value>по размеру</value></data>
+  <data name="Hist.Method.ByType" xml:space="preserve"><value>по типу</value></data>
+  <data name="Hist.Moved" xml:space="preserve"><value>перемещено</value></data>
+  <data name="Hist.Template" xml:space="preserve"><value>шаблон</value></data>
+  <data name="History.Button" xml:space="preserve"><value>История</value></data>
+  <data name="History.Clear" xml:space="preserve"><value>Очистить историю</value></data>
+  <data name="History.Empty" xml:space="preserve"><value>История пока пуста</value></data>
+  <data name="History.Title" xml:space="preserve"><value>История раскладки</value></data>
+  <data name="History.UndoTip" xml:space="preserve"><value>Отменить эту операцию</value></data>
+  <data name="Lang.en" xml:space="preserve"><value>English</value></data>
+  <data name="Lang.ru" xml:space="preserve"><value>Русский</value></data>
+  <data name="Method.Batch" xml:space="preserve"><value>Пачки</value></data>
+  <data name="Method.BatchTip" xml:space="preserve"><value>Разложить по папкам из 10 / 100 / 1000 файлов (1-100, 101-200, …)</value></data>
+  <data name="Method.ByAlphabet" xml:space="preserve"><value>А–Я</value></data>
+  <data name="Method.ByDate" xml:space="preserve"><value>Дата</value></data>
+  <data name="Method.ByDateTaken" xml:space="preserve"><value>Фото</value></data>
+  <data name="Method.ByExtension" xml:space="preserve"><value>Расширение</value></data>
+  <data name="Method.ByName" xml:space="preserve"><value>Имя</value></data>
+  <data name="Method.BySize" xml:space="preserve"><value>Размер</value></data>
+  <data name="Method.ByType" xml:space="preserve"><value>Тип</value></data>
+  <data name="Notify.Organized" xml:space="preserve"><value>{0}: разложено — {1}</value></data>
+  <data name="Option.Copy" xml:space="preserve"><value>копия</value></data>
+  <data name="Option.Filters" xml:space="preserve"><value>фильтры</value></data>
+  <data name="Option.Move" xml:space="preserve"><value>перенос</value></data>
+  <data name="Option.SkipDupes" xml:space="preserve"><value>без дублей</value></data>
+  <data name="Option.SkipDupesTip" xml:space="preserve"><value>Файлы с одинаковым содержимым: при копировании пропускаются, при переносе уходят в _duplicates (можно отменить)</value></data>
+  <data name="Option.Subfolders" xml:space="preserve"><value>подпапки</value></data>
+  <data name="Organize.Button" xml:space="preserve"><value>РАЗЛОЖИТЬ</value></data>
+  <data name="Organize.ButtonFolders" xml:space="preserve"><value>РАЗЛОЖИТЬ ПАПКИ ({0})</value></data>
+  <data name="Preview.Destination" xml:space="preserve"><value>Куда</value></data>
+  <data name="Preview.DestinationCaps" xml:space="preserve"><value>КУДА</value></data>
+  <data name="Rel.Hours" xml:space="preserve"><value>{0} ч назад</value></data>
+  <data name="Rel.JustNow" xml:space="preserve"><value>только что</value></data>
+  <data name="Rel.Minutes" xml:space="preserve"><value>{0} мин назад</value></data>
+  <data name="Rule.AddCondition" xml:space="preserve"><value>+ условие</value></data>
+  <data name="Rule.AddFolder" xml:space="preserve"><value>+ папка</value></data>
+  <data name="Rule.AddFolderTip" xml:space="preserve"><value>Отправлять подходящие файлы в отдельную папку; без неё они раскладываются как остальные (способом или шаблоном)</value></data>
+  <data name="Rule.AddRename" xml:space="preserve"><value>+ имя</value></data>
+  <data name="Rule.AddRenameTip" xml:space="preserve"><value>Переименовывать подходящие файлы при раскладке (шаблон имени)</value></data>
+  <data name="Rule.All" xml:space="preserve"><value>все</value></data>
+  <data name="Rule.Any" xml:space="preserve"><value>любое</value></data>
+  <data name="Rule.Browse" xml:space="preserve"><value>Выбрать папку</value></data>
+  <data name="Rule.DestinationPlaceholder" xml:space="preserve"><value>Имя подпапки или полный путь</value></data>
+  <data name="Rule.DestinationTip" xml:space="preserve"><value>Имя (Фильмы) — подпапка папки назначения, полный путь (D:\Video) используется как есть. Пусто: подходящие файлы попадают в саму папку назначения</value></data>
+  <data name="Rule.EnabledTip" xml:space="preserve"><value>Правило включено</value></data>
+  <data name="Rule.FileNamePlaceholder" xml:space="preserve"><value>Имя файла, например #datetaken_#n</value></data>
+  <data name="Rule.FileNameTip" xml:space="preserve"><value>Имя подходящих файлов без расширения (расширение сохраняется). Токены: #name исходное имя, #date дата изменения, #datetaken дата съёмки (фото), #n номер 001, 002… в папке, #folder папка, где лежит файл, #type, #ext, #year, #month; фото: #camera, #country, #city (по GPS). Пример: #datetaken_#n → 2026-10-15_001.jpg. Занятое имя получает (2); файлы, уже лежащие в своей папке, не переименовываются. Пусто: имена не меняются.</value></data>
+  <data name="Rule.GoTo" xml:space="preserve"><value>подходящие файлы идут в</value></data>
+  <data name="Rule.Match" xml:space="preserve"><value>Условия:</value></data>
+  <data name="Rule.MoveDown" xml:space="preserve"><value>Ниже</value></data>
+  <data name="Rule.MoveUp" xml:space="preserve"><value>Выше</value></data>
+  <data name="Rule.Remove" xml:space="preserve"><value>Удалить правило</value></data>
+  <data name="Rule.RemoveCondition" xml:space="preserve"><value>Удалить условие</value></data>
+  <data name="Rule.RemoveFileNameTip" xml:space="preserve"><value>Не переименовывать: подходящие файлы сохранят имена</value></data>
+  <data name="Rule.RemoveFolderTip" xml:space="preserve"><value>Убрать папку: подходящие файлы раскладываются как остальные (способом или шаблоном)</value></data>
+  <data name="Rule.RenamedTo" xml:space="preserve"><value>с именем</value></data>
+  <data name="Rule.Title" xml:space="preserve"><value>Правило</value></data>
+  <data name="Rules.Add" xml:space="preserve"><value>Добавить правило</value></data>
+  <data name="Rules.OtherFiles" xml:space="preserve"><value>Остальные файлы:</value></data>
+  <data name="Rules.OtherFilesTip" xml:space="preserve"><value>Что делать с файлами, которым не подошло ни одно правило</value></data>
+  <data name="Rules.Title" xml:space="preserve"><value>Правила</value></data>
+  <data name="Rules.TitleTip" xml:space="preserve"><value>Проверяются сверху вниз; куда пойдёт файл, решает первое подходящее правило</value></data>
+  <data name="Status.AnotherRunning" xml:space="preserve"><value>Идёт другая операция — отмените эту из истории, когда она закончится</value></data>
+  <data name="Status.Busy" xml:space="preserve"><value>Папка занята (идёт авто-разбор), попробуйте ещё раз</value></data>
+  <data name="Status.BusySkipped" xml:space="preserve"><value>{0}: занята, пропущена</value></data>
+  <data name="Status.CheckFolder" xml:space="preserve"><value>Отметьте папку, чтобы разложить её</value></data>
+  <data name="Status.Done" xml:space="preserve"><value>Готово! Файлов: {0} — {1}</value></data>
+  <data name="Status.DoneFolder" xml:space="preserve"><value>{0}: {1} — {2}</value></data>
+  <data name="Status.Error" xml:space="preserve"><value>Ошибка: {0}</value></data>
+  <data name="Status.FilesFound" xml:space="preserve"><value>Найдено файлов: {0}</value></data>
+  <data name="Status.FocusOnly" xml:space="preserve"><value>Показана только группа {0} — РАЗЛОЖИТЬ всё равно обработает все файлы ({1})</value></data>
+  <data name="Status.FolderError" xml:space="preserve"><value>{0}: ошибка: {1}</value></data>
+  <data name="Status.FolderNotFound" xml:space="preserve"><value>папка не найдена</value></data>
+  <data name="Status.Organizing" xml:space="preserve"><value>Раскладываю файлы…</value></data>
+  <data name="Status.Scanning" xml:space="preserve"><value>Сканирование… найдено файлов: {0}</value></data>
+  <data name="Status.Showing" xml:space="preserve"><value>Показано: {0}</value></data>
+  <data name="Status.UndoBusy" xml:space="preserve"><value>; пропущено (папка занята): {0}, попробуйте ещё раз</value></data>
+  <data name="Status.UndoDone" xml:space="preserve"><value>Отмена выполнена! Возвращено файлов: {0}</value></data>
+  <data name="Status.UndoError" xml:space="preserve"><value>Ошибка отмены: {0}</value></data>
+  <data name="Status.UndoPartial" xml:space="preserve"><value>Отмена выполнена частично: возвращено файлов: {0}, не удалось вернуть: {1}</value></data>
+  <data name="Status.Undoing" xml:space="preserve"><value>Отменяю операцию…</value></data>
+  <data name="Status.WillOrganize" xml:space="preserve"><value>Будет разложено файлов: {0} из {1}</value></data>
+  <data name="Summary.Copied" xml:space="preserve"><value>скопировано</value></data>
+  <data name="Summary.DupesMoved" xml:space="preserve"><value>, дублей перенесено в {1}: {0}</value></data>
+  <data name="Summary.DupesSkipped" xml:space="preserve"><value>, пропущено дублей: {0}</value></data>
+  <data name="Summary.Failed" xml:space="preserve"><value>, с ошибкой: {0}</value></data>
+  <data name="Summary.Moved" xml:space="preserve"><value>перемещено</value></data>
+  <data name="Toast.Undo" xml:space="preserve"><value>Отменить</value></data>
+  <data name="Tray.DropZone" xml:space="preserve"><value>Зона для файлов</value></data>
+  <data name="Tray.Exit" xml:space="preserve"><value>Выход</value></data>
+  <data name="Tray.Hint" xml:space="preserve"><value>FileSorter продолжает работать в трее</value></data>
+  <data name="Tray.Open" xml:space="preserve"><value>Открыть</value></data>
+  <data name="Tray.PauseAll" xml:space="preserve"><value>Приостановить всё</value></data>
+  <data name="Tray.Resume" xml:space="preserve"><value>Продолжить</value></data>
+  <data name="Undo" xml:space="preserve"><value>Отменить</value></data>
+  <data name="Unit.Days" xml:space="preserve"><value>дн.</value></data>
+  <data name="Unit.Hours" xml:space="preserve"><value>ч.</value></data>
+  <data name="Unit.Minutes" xml:space="preserve"><value>мин.</value></data>
+  <data name="Unmatched.LeaveInPlace" xml:space="preserve"><value>Оставить на месте</value></data>
+  <data name="Unmatched.OrganizeNormally" xml:space="preserve"><value>Раскладывать</value></data>
+  <data name="View.CollapseAll" xml:space="preserve"><value>Свернуть всё</value></data>
+  <data name="View.Details" xml:space="preserve"><value>Таблица</value></data>
+  <data name="View.ExpandAll" xml:space="preserve"><value>Развернуть всё</value></data>
+  <data name="View.Icons" xml:space="preserve"><value>Значки</value></data>
+  <data name="View.List" xml:space="preserve"><value>Список</value></data>
+  <data name="View.ShowAll" xml:space="preserve"><value>Показать все группы</value></data>
+  <data name="View.Tree" xml:space="preserve"><value>Дерево</value></data>
+  <data name="When.Tomorrow" xml:space="preserve"><value>завтра {0}</value></data>
+  <data name="When.Yesterday" xml:space="preserve"><value>вчера {0}</value></data>
+  <data name="Window.Close" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="Window.Maximize" xml:space="preserve"><value>Развернуть</value></data>
+  <data name="Window.Minimize" xml:space="preserve"><value>Свернуть</value></data>
+  <data name="Window.ToggleLanguage" xml:space="preserve"><value>Язык: English / Русский</value></data>
+  <data name="Window.ToggleTheme" xml:space="preserve"><value>Сменить тему</value></data>
+</root>

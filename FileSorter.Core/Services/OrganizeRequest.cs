@@ -18,7 +18,8 @@ public sealed record OrganizeRequest(
     UnmatchedFilesMode Unmatched,
     bool CopyMode,
     bool SkipDuplicates,
-    int BatchSize = FolderProfile.DefaultBatchSize)
+    int BatchSize = FolderProfile.DefaultBatchSize,
+    string FolderLanguage = Localization.Strings.English)
 {
     /// <summary>Where groups are created: the destination folder if set, else the source folder.</summary>
     public string TargetFolder => string.IsNullOrEmpty(DestinationFolder) ? SourceFolder : DestinationFolder;
@@ -42,7 +43,8 @@ public sealed record OrganizeRequest(
         p.Unmatched,
         p.CopyMode,
         p.SkipDuplicates,
-        p.BatchSize);
+        p.BatchSize,
+        p.FolderLanguage ?? Localization.Strings.English);
 
     public static string GetDateFormat(DateGranularity granularity) => granularity switch
     {

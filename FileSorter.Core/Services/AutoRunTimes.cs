@@ -1,3 +1,4 @@
+using FileSorter.Localization;
 using System.Globalization;
 using FileSorter.Models;
 
@@ -10,28 +11,29 @@ public static class AutoRunTimes
     public static string FormatWhen(DateTime when, DateTime now)
     {
         var time = when.ToString("HH:mm", CultureInfo.InvariantCulture);
+        var culture = Strings.Culture;
         var days = (when.Date - now.Date).Days;
         return days switch
         {
             0 => time,
-            -1 => $"yesterday {time}",
-            1 => $"tomorrow {time}",
-            _ => when.ToString(when.Year == now.Year ? "d MMM" : "d MMM yyyy", CultureInfo.InvariantCulture) + " " + time
+            -1 => Strings.Format("When.Yesterday", time),
+            1 => Strings.Format("When.Tomorrow", time),
+            _ => when.ToString(when.Year == now.Year ? "d MMM" : "d MMM yyyy", culture) + " " + time
         };
     }
 
     /// <summary>"Last run 14:05 · 3 files" (files moved or copied, not duplicates), "Not run yet" without one.</summary>
     public static string LastRunText(OrganizeOperation? lastRun, DateTime now)
     {
-        if (lastRun == null) return "Not run yet";
+        if (lastRun == null) return Strings.Get("Auto.NotRunYet");
         var count = lastRun.Moves.Count(m => !m.WasDuplicate);
-        var text = $"Last run {FormatWhen(lastRun.Timestamp, now)} · {count} {(count == 1 ? "file" : "files")}";
-        return lastRun.IsUndone ? text + " (undone)" : text;
+        var text = Strings.Format("Auto.LastRun", FormatWhen(lastRun.Timestamp, now), Strings.Count(count, "Files"));
+        return lastRun.IsUndone ? text + Strings.Get("Auto.Undone") : text;
     }
 
     /// <summary>"Next run 16:05", or null when nothing is scheduled.</summary>
     public static string? NextRunText(DateTime? nextRun, DateTime now) =>
-        nextRun is { } next ? $"Next run {FormatWhen(next, now)}" : null;
+        nextRun is { } next ? Strings.Format("Auto.NextRun", FormatWhen(next, now)) : null;
 
     /// <summary>The folder's latest auto operation in <paramref name="history"/> (oldest first).</summary>
     public static OrganizeOperation? LastAutoRun(IEnumerable<OrganizeOperation> history, string folder) =>

@@ -12,6 +12,8 @@ public class AppSettings
     public bool PauseAll { get; set; }
     public bool TrayHintShown { get; set; }
     public DropZoneSettings DropZone { get; set; } = new();
+    /// <summary>UI language ("en", "ru"); null follows the Windows language.</summary>
+    public string? Language { get; set; }
 
     public FolderProfile? FindProfile(string path) =>
         Folders.FirstOrDefault(f => PathKey.Equal(f.FullPath, path));
@@ -132,6 +134,7 @@ public static class SettingsService
                 continue;
 
             var profile = FolderProfile.CreateDefault(recent.FullPath);
+            profile.FolderLanguage = null; // its folders were made in English
             if (!string.IsNullOrEmpty(recent.Name))
                 profile.Name = recent.Name;
             profile.FileCount = recent.FileCount;

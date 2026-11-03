@@ -1,3 +1,4 @@
+using FileSorter.Localization;
 using System.Windows.Threading;
 using FileSorter.Abstractions;
 using Microsoft.Toolkit.Uwp.Notifications;
@@ -81,7 +82,7 @@ public sealed class ToastNotificationService : INotificationService, IDisposable
                 .AddText(title)
                 .AddText(message)
                 .AddButton(new ToastButton()
-                    .SetContent("Undo")
+                    .SetContent(Strings.Get("Toast.Undo"))
                     .AddArgument(ActionKey, UndoAction)
                     .AddArgument(IdKey, id))
                 .Show();

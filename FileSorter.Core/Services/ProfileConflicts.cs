@@ -1,3 +1,4 @@
+using FileSorter.Localization;
 using FileSorter.Models;
 
 namespace FileSorter.Services;
@@ -24,14 +25,14 @@ public static class ProfileConflicts
         foreach (var other in others)
         {
             if (destination != null && IsSameOrInside(destination, other.FullPath))
-                warnings.Add($"Destination folder is inside auto-organized folder \"{other.Name}\" — files sent there may be organized again.");
+                warnings.Add(Strings.Format("Conflict.DestinationInside", other.Name));
 
             foreach (var folder in ruleFolders.Where(f => IsSameOrInside(f, other.FullPath)))
-                warnings.Add($"Rule destination \"{folder}\" is inside auto-organized folder \"{other.Name}\" — files sent there may be organized again.");
+                warnings.Add(Strings.Format("Conflict.RuleInside", folder, other.Name));
 
             if (profile.Auto.Enabled
                 && (IsSameOrInside(profile.FullPath, other.FullPath) || IsSameOrInside(other.FullPath, profile.FullPath)))
-                warnings.Add($"This folder and auto-organized folder \"{other.Name}\" are nested in each other.");
+                warnings.Add(Strings.Format("Conflict.Nested", other.Name));
         }
 
         return warnings;
@@ -54,7 +55,7 @@ public static class ProfileConflicts
                             && IsSameOrInside(other.DestinationFolder, target.FullPath);
             sendsHere |= RuleFolders(other).Any(f => IsSameOrInside(f, target.FullPath));
             if (sendsHere)
-                warnings.Add($"Auto-organized folder \"{other.Name}\" sends files into this folder — they may be organized again.");
+                warnings.Add(Strings.Format("Conflict.Incoming", other.Name));
         }
 
         return warnings;

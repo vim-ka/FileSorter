@@ -1,3 +1,4 @@
+using FileSorter.Localization;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
@@ -46,20 +47,7 @@ public class BoolToIndexConverter : IValueConverter
 public class OrganizeMethodToStringConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
-        value is OrganizeMethod method
-            ? method switch
-            {
-                OrganizeMethod.ByType => "Type",
-                OrganizeMethod.ByExtension => "Extension",
-                OrganizeMethod.ByDate => "Date",
-                OrganizeMethod.ByAlphabet => "Alphabet",
-                OrganizeMethod.BySize => "Size",
-                OrganizeMethod.ByDateTaken => "Photo",
-                OrganizeMethod.ByName => "Name",
-                OrganizeMethod.Batch => "Batch",
-                _ => value.ToString()!
-            }
-            : value?.ToString() ?? string.Empty;
+        value is OrganizeMethod method ? Strings.Get($"Method.{method}") : value?.ToString() ?? string.Empty;
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();
@@ -111,10 +99,10 @@ public class TimestampToRelativeConverter : IValueConverter
         var diff = DateTime.Now - ts;
         return diff.TotalMinutes switch
         {
-            < 1 => "just now",
-            < 60 => $"{(int)diff.TotalMinutes}m ago",
-            < 1440 => $"{(int)diff.TotalHours}h ago",
-            _ => ts.ToString("MMM dd, HH:mm")
+            < 1 => Strings.Get("Rel.JustNow"),
+            < 60 => Strings.Format("Rel.Minutes", (int)diff.TotalMinutes),
+            < 1440 => Strings.Format("Rel.Hours", (int)diff.TotalHours),
+            _ => ts.ToString("MMM dd, HH:mm", Strings.Culture)
         };
     }
 

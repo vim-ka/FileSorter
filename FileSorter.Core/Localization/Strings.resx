@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App.Header" xml:space="preserve"><value>Easy File Organizer</value></data>
+  <data name="App.Title" xml:space="preserve"><value>FileSorter - Easy File Organizer</value></data>
+  <data name="Auto.AllPaused" xml:space="preserve"><value>All auto-organize paused</value></data>
+  <data name="Auto.LastRun" xml:space="preserve"><value>Last run {0} · {1}</value></data>
+  <data name="Auto.NeedsTrigger" xml:space="preserve"><value>Tick at least one: new files or a schedule</value></data>
+  <data name="Auto.NextRun" xml:space="preserve"><value>Next run {0}</value></data>
+  <data name="Auto.NotRunYet" xml:space="preserve"><value>Not run yet</value></data>
+  <data name="Auto.Off" xml:space="preserve"><value>Off — organize with the ORGANIZE button</value></data>
+  <data name="Auto.On" xml:space="preserve"><value>This folder is organized by itself</value></data>
+  <data name="Auto.OnNewFiles" xml:space="preserve"><value>When new files appear</value></data>
+  <data name="Auto.OnNewFilesHint" xml:space="preserve"><value>about 30 s after they stop changing</value></data>
+  <data name="Auto.Paused" xml:space="preserve"><value>Paused after an undo</value></data>
+  <data name="Auto.PausedTip" xml:space="preserve"><value>Undoing one of this folder's operations paused it, so it isn't redone at once</value></data>
+  <data name="Auto.Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Auto.ResumeAll" xml:space="preserve"><value>Resume all</value></data>
+  <data name="Auto.Run" xml:space="preserve"><value>Run</value></data>
+  <data name="Auto.Schedule" xml:space="preserve"><value>On a schedule, every</value></data>
+  <data name="Auto.StartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="Auto.StartWithWindowsTip" xml:space="preserve"><value>Start FileSorter in the tray when you sign in</value></data>
+  <data name="Auto.Title" xml:space="preserve"><value>Auto-organize</value></data>
+  <data name="Auto.ToggleTip" xml:space="preserve"><value>Organize this folder's root automatically with its current settings</value></data>
+  <data name="Auto.Undone" xml:space="preserve"><value> (undone)</value></data>
+  <data name="Chart.More" xml:space="preserve"><value>+{0} more</value></data>
+  <data name="Chart.RulesOn" xml:space="preserve"><value>RULES ON</value></data>
+  <data name="Chart.Tip" xml:space="preserve"><value>Click a segment to show only that group in the preview</value></data>
+  <data name="Chart.TotalItems" xml:space="preserve"><value>TOTAL ITEMS</value></data>
+  <data name="Conflict.DestinationInside" xml:space="preserve"><value>Destination folder is inside auto-organized folder "{0}" — files sent there may be organized again.</value></data>
+  <data name="Conflict.Incoming" xml:space="preserve"><value>Auto-organized folder "{0}" sends files into this folder — they may be organized again.</value></data>
+  <data name="Conflict.Nested" xml:space="preserve"><value>This folder and auto-organized folder "{0}" are nested in each other.</value></data>
+  <data name="Conflict.RuleInside" xml:space="preserve"><value>Rule destination "{0}" is inside auto-organized folder "{1}" — files sent there may be organized again.</value></data>
+  <data name="Dest.CopyTo" xml:space="preserve"><value>Copy to</value></data>
+  <data name="Dest.DefaultFolder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Dest.Files" xml:space="preserve"><value>Files</value></data>
+  <data name="Dest.FilesTip" xml:space="preserve"><value>Move or copy files (rules included)</value></data>
+  <data name="Dest.FolderNames" xml:space="preserve"><value>Folder names</value></data>
+  <data name="Dest.FolderNamesTip" xml:space="preserve"><value>Language of the folders FileSorter creates (Documents, Images, Unknown camera…). Changing it doesn't rename folders already made</value></data>
+  <data name="Dest.Hint" xml:space="preserve"><value>For all files of this folder; short rule folders go inside it</value></data>
+  <data name="Dest.MoveTo" xml:space="preserve"><value>Move to</value></data>
+  <data name="Dest.Subfolders" xml:space="preserve"><value>Subfolders</value></data>
+  <data name="Dest.TemplatePlaceholder" xml:space="preserve"><value>By method above, or a template like #type/#ext</value></data>
+  <data name="Dest.TemplateTip" xml:space="preserve"><value>Template for files no rule matched: #type #ext #year #month #date #datetaken #alpha #size #prefix, photos: #camera #country #city (e.g. #type/#ext, #country/#city). Overrides the method buttons.</value></data>
+  <data name="Dest.Title" xml:space="preserve"><value>Destination</value></data>
+  <data name="Dialog.Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Dialog.SelectDestination" xml:space="preserve"><value>Select Destination Folder</value></data>
+  <data name="Dialog.SelectRuleDestination" xml:space="preserve"><value>Select Rule Destination</value></data>
+  <data name="Dialog.SelectSource" xml:space="preserve"><value>Select Source Folder</value></data>
+  <data name="Drop.AddFolderFirst" xml:space="preserve"><value>Add a folder in FileSorter first</value></data>
+  <data name="Drop.Failed" xml:space="preserve"><value>{0}: {1} could not be organized</value></data>
+  <data name="Drop.Hint" xml:space="preserve"><value>Drop files on it to organize them like</value></data>
+  <data name="Drop.MenuHide" xml:space="preserve"><value>Hide drop zone</value></data>
+  <data name="Drop.MenuLock" xml:space="preserve"><value>Lock position</value></data>
+  <data name="Drop.MenuNoFolders" xml:space="preserve"><value>No folders yet — add one in FileSorter</value></data>
+  <data name="Drop.MenuOpen" xml:space="preserve"><value>Open FileSorter</value></data>
+  <data name="Drop.NoFolder" xml:space="preserve"><value>No folder</value></data>
+  <data name="Drop.NoFolders" xml:space="preserve"><value>Add a folder in FileSorter first: dropped files are organized with its settings</value></data>
+  <data name="Drop.Nothing" xml:space="preserve"><value>{0}: nothing to organize</value></data>
+  <data name="Drop.SendToDescription" xml:space="preserve"><value>Organize with FileSorter (the drop zone's folder)</value></data>
+  <data name="Drop.Tip" xml:space="preserve"><value>Drop files here: they are organized like {0}</value></data>
+  <data name="Drop.TipInto" xml:space="preserve"><value> into {0}</value></data>
+  <data name="Drop.TipMenu" xml:space="preserve"><value>Right click to choose another folder</value></data>
+  <data name="Drop.Title" xml:space="preserve"><value>Drop zone</value></data>
+  <data name="Drop.ToggleTip" xml:space="preserve"><value>A small window on top of the others: files dropped on it from anywhere are organized right away with the chosen folder's settings. Also adds FileSorter to Explorer's "Send to" menu</value></data>
+  <data name="Enum.RuleField.Camera" xml:space="preserve"><value>Camera</value></data>
+  <data name="Enum.RuleField.City" xml:space="preserve"><value>City</value></data>
+  <data name="Enum.RuleField.Content" xml:space="preserve"><value>Content</value></data>
+  <data name="Enum.RuleField.Country" xml:space="preserve"><value>Country</value></data>
+  <data name="Enum.RuleField.DateCreated" xml:space="preserve"><value>Created</value></data>
+  <data name="Enum.RuleField.DateModified" xml:space="preserve"><value>Modified</value></data>
+  <data name="Enum.RuleField.Extension" xml:space="preserve"><value>Extension</value></data>
+  <data name="Enum.RuleField.Keywords" xml:space="preserve"><value>Keywords</value></data>
+  <data name="Enum.RuleField.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Enum.RuleField.Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Enum.RuleOperator.Contains" xml:space="preserve"><value>contains</value></data>
+  <data name="Enum.RuleOperator.EndsWith" xml:space="preserve"><value>ends with</value></data>
+  <data name="Enum.RuleOperator.GreaterThan" xml:space="preserve"><value>more than (MB)</value></data>
+  <data name="Enum.RuleOperator.Is" xml:space="preserve"><value>is</value></data>
+  <data name="Enum.RuleOperator.LastDays" xml:space="preserve"><value>last N days</value></data>
+  <data name="Enum.RuleOperator.LessThan" xml:space="preserve"><value>less than (MB)</value></data>
+  <data name="Enum.RuleOperator.StartsWith" xml:space="preserve"><value>starts with</value></data>
+  <data name="Files.Few" xml:space="preserve"><value>{0} files</value></data>
+  <data name="Files.Many" xml:space="preserve"><value>{0} files</value></data>
+  <data name="Files.One" xml:space="preserve"><value>{0} file</value></data>
+  <data name="Folder.Archives" xml:space="preserve"><value>Archives</value></data>
+  <data name="Folder.Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Folder.Documents" xml:space="preserve"><value>Documents</value></data>
+  <data name="Folder.Executables" xml:space="preserve"><value>Executables</value></data>
+  <data name="Folder.Fonts" xml:space="preserve"><value>Fonts</value></data>
+  <data name="Folder.Images" xml:space="preserve"><value>Images</value></data>
+  <data name="Folder.Music" xml:space="preserve"><value>Music</value></data>
+  <data name="Folder.NoExtension" xml:space="preserve"><value>No Extension</value></data>
+  <data name="Folder.NoLocation" xml:space="preserve"><value>No location</value></data>
+  <data name="Folder.Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Folder.SizeHuge" xml:space="preserve"><value>Huge (&gt; 1 GB)</value></data>
+  <data name="Folder.SizeKeyHuge" xml:space="preserve"><value>Huge</value></data>
+  <data name="Folder.SizeKeyLarge" xml:space="preserve"><value>Large</value></data>
+  <data name="Folder.SizeKeyMedium" xml:space="preserve"><value>Medium</value></data>
+  <data name="Folder.SizeKeySmall" xml:space="preserve"><value>Small</value></data>
+  <data name="Folder.SizeKeyTiny" xml:space="preserve"><value>Tiny</value></data>
+  <data name="Folder.SizeKeyVeryLarge" xml:space="preserve"><value>Very Large</value></data>
+  <data name="Folder.SizeLarge" xml:space="preserve"><value>Large (10 MB - 100 MB)</value></data>
+  <data name="Folder.SizeMedium" xml:space="preserve"><value>Medium (1 MB - 10 MB)</value></data>
+  <data name="Folder.SizeSmall" xml:space="preserve"><value>Small (1 KB - 1 MB)</value></data>
+  <data name="Folder.SizeTiny" xml:space="preserve"><value>Tiny (&lt; 1 KB)</value></data>
+  <data name="Folder.SizeVeryLarge" xml:space="preserve"><value>Very Large (100 MB - 1 GB)</value></data>
+  <data name="Folder.UnknownCamera" xml:space="preserve"><value>Unknown camera</value></data>
+  <data name="Folder.UnknownCity" xml:space="preserve"><value>Unknown city</value></data>
+  <data name="Folder.UnknownCountry" xml:space="preserve"><value>Unknown country</value></data>
+  <data name="Folder.UnknownDate" xml:space="preserve"><value>Unknown Date</value></data>
+  <data name="Folder.Videos" xml:space="preserve"><value>Videos</value></data>
+  <data name="Folders.Add" xml:space="preserve"><value>ADD FOLDER</value></data>
+  <data name="Folders.AutoOn" xml:space="preserve"><value>Auto-organize on</value></data>
+  <data name="Folders.AutoPaused" xml:space="preserve"><value>Auto-organize paused</value></data>
+  <data name="Folders.CheckTip" xml:space="preserve"><value>Include in multi-folder organize</value></data>
+  <data name="Folders.DropFolderTip" xml:space="preserve"><value>Files dropped on the drop zone go by this folder's settings</value></data>
+  <data name="Folders.Empty" xml:space="preserve"><value>No folders yet</value></data>
+  <data name="Folders.Remove" xml:space="preserve"><value>Remove from list</value></data>
+  <data name="Folders.Title" xml:space="preserve"><value>Folders</value></data>
+  <data name="Granularity.Day" xml:space="preserve"><value>Date</value></data>
+  <data name="Granularity.Month" xml:space="preserve"><value>Month</value></data>
+  <data name="Granularity.Year" xml:space="preserve"><value>Year</value></data>
+  <data name="Groups.Batch" xml:space="preserve"><value>{0} Batches</value></data>
+  <data name="Groups.ByAlphabet" xml:space="preserve"><value>{0} Letters</value></data>
+  <data name="Groups.ByDate" xml:space="preserve"><value>{0} Dates</value></data>
+  <data name="Groups.ByDateTaken" xml:space="preserve"><value>{0} Dates</value></data>
+  <data name="Groups.ByExtension" xml:space="preserve"><value>{0} Extensions</value></data>
+  <data name="Groups.ByName" xml:space="preserve"><value>{0} Names</value></data>
+  <data name="Groups.BySize" xml:space="preserve"><value>{0} Sizes</value></data>
+  <data name="Groups.ByType" xml:space="preserve"><value>{0} Types</value></data>
+  <data name="Groups.Other" xml:space="preserve"><value>{0} Groups</value></data>
+  <data name="Hist.AutoPrefix" xml:space="preserve"><value>Auto · </value></data>
+  <data name="Hist.Copied" xml:space="preserve"><value>Copied</value></data>
+  <data name="Hist.Desc" xml:space="preserve"><value>{0}{1}: {2} {3} files by {4}</value></data>
+  <data name="Hist.DropPrefix" xml:space="preserve"><value>Drop · </value></data>
+  <data name="Hist.Method.Batch" xml:space="preserve"><value>Batch</value></data>
+  <data name="Hist.Method.ByAlphabet" xml:space="preserve"><value>ByAlphabet</value></data>
+  <data name="Hist.Method.ByDate" xml:space="preserve"><value>ByDate</value></data>
+  <data name="Hist.Method.ByDateTaken" xml:space="preserve"><value>ByDateTaken</value></data>
+  <data name="Hist.Method.ByExtension" xml:space="preserve"><value>ByExtension</value></data>
+  <data name="Hist.Method.ByName" xml:space="preserve"><value>ByName</value></data>
+  <data name="Hist.Method.BySize" xml:space="preserve"><value>BySize</value></data>
+  <data name="Hist.Method.ByType" xml:space="preserve"><value>ByType</value></data>
+  <data name="Hist.Moved" xml:space="preserve"><value>Moved</value></data>
+  <data name="Hist.Template" xml:space="preserve"><value>template</value></data>
+  <data name="History.Button" xml:space="preserve"><value>History</value></data>
+  <data name="History.Clear" xml:space="preserve"><value>Clear History</value></data>
+  <data name="History.Empty" xml:space="preserve"><value>No history yet</value></data>
+  <data name="History.Title" xml:space="preserve"><value>Organizing History</value></data>
+  <data name="History.UndoTip" xml:space="preserve"><value>Undo this operation</value></data>
+  <data name="Lang.en" xml:space="preserve"><value>English</value></data>
+  <data name="Lang.ru" xml:space="preserve"><value>Русский</value></data>
+  <data name="Method.Batch" xml:space="preserve"><value>Batch</value></data>
+  <data name="Method.BatchTip" xml:space="preserve"><value>Split into folders of 10 / 100 / 1000 files (1-100, 101-200, …)</value></data>
+  <data name="Method.ByAlphabet" xml:space="preserve"><value>Alphabet</value></data>
+  <data name="Method.ByDate" xml:space="preserve"><value>Date</value></data>
+  <data name="Method.ByDateTaken" xml:space="preserve"><value>Photo</value></data>
+  <data name="Method.ByExtension" xml:space="preserve"><value>Extension</value></data>
+  <data name="Method.ByName" xml:space="preserve"><value>Name</value></data>
+  <data name="Method.BySize" xml:space="preserve"><value>Size</value></data>
+  <data name="Method.ByType" xml:space="preserve"><value>Type</value></data>
+  <data name="Notify.Organized" xml:space="preserve"><value>{0}: {1} organized</value></data>
+  <data name="Option.Copy" xml:space="preserve"><value>copy</value></data>
+  <data name="Option.Filters" xml:space="preserve"><value>filters</value></data>
+  <data name="Option.Move" xml:space="preserve"><value>move</value></data>
+  <data name="Option.SkipDupes" xml:space="preserve"><value>skip dupes</value></data>
+  <data name="Option.SkipDupesTip" xml:space="preserve"><value>Files with identical content: skipped in copy mode, moved to _duplicates in move mode (undoable)</value></data>
+  <data name="Option.Subfolders" xml:space="preserve"><value>subfolders</value></data>
+  <data name="Organize.Button" xml:space="preserve"><value>ORGANIZE</value></data>
+  <data name="Organize.ButtonFolders" xml:space="preserve"><value>ORGANIZE {0} FOLDERS</value></data>
+  <data name="Preview.Destination" xml:space="preserve"><value>Destination</value></data>
+  <data name="Preview.DestinationCaps" xml:space="preserve"><value>DESTINATION</value></data>
+  <data name="Rel.Hours" xml:space="preserve"><value>{0}h ago</value></data>
+  <data name="Rel.JustNow" xml:space="preserve"><value>just now</value></data>
+  <data name="Rel.Minutes" xml:space="preserve"><value>{0}m ago</value></data>
+  <data name="Rule.AddCondition" xml:space="preserve"><value>+ condition</value></data>
+  <data name="Rule.AddFolder" xml:space="preserve"><value>+ folder</value></data>
+  <data name="Rule.AddFolderTip" xml:space="preserve"><value>Send matching files to their own folder; without one they are organized like the others (method or template)</value></data>
+  <data name="Rule.AddRename" xml:space="preserve"><value>+ rename</value></data>
+  <data name="Rule.AddRenameTip" xml:space="preserve"><value>Rename matching files while organizing (a file-name template)</value></data>
+  <data name="Rule.All" xml:space="preserve"><value>All</value></data>
+  <data name="Rule.Any" xml:space="preserve"><value>Any</value></data>
+  <data name="Rule.Browse" xml:space="preserve"><value>Browse for destination folder</value></data>
+  <data name="Rule.DestinationPlaceholder" xml:space="preserve"><value>Subfolder name or full path</value></data>
+  <data name="Rule.DestinationTip" xml:space="preserve"><value>A name (Movies) is a subfolder of the destination folder, a full path (D:\Video) is used as is. Empty: matching files are organized like the others (method or template).</value></data>
+  <data name="Rule.EnabledTip" xml:space="preserve"><value>Rule enabled</value></data>
+  <data name="Rule.FileNamePlaceholder" xml:space="preserve"><value>File name, e.g. #datetaken_#n</value></data>
+  <data name="Rule.FileNameTip" xml:space="preserve"><value>Name of matching files, without extension (the extension is kept). Tokens: #name original name, #date date modified, #datetaken date taken (photos), #n number 001, 002… within the folder, #folder folder the file is in, #type, #ext, #year, #month; photos: #camera, #country, #city (from GPS). Example: #datetaken_#n → 2026-10-15_001.jpg. A taken name gets (2); files already in their folder keep their names. Empty: keep names.</value></data>
+  <data name="Rule.GoTo" xml:space="preserve"><value>matching files go to</value></data>
+  <data name="Rule.Match" xml:space="preserve"><value>Match</value></data>
+  <data name="Rule.MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="Rule.MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="Rule.Remove" xml:space="preserve"><value>Remove rule</value></data>
+  <data name="Rule.RemoveCondition" xml:space="preserve"><value>Remove condition</value></data>
+  <data name="Rule.RemoveFileNameTip" xml:space="preserve"><value>Don't rename: matching files keep their names</value></data>
+  <data name="Rule.RemoveFolderTip" xml:space="preserve"><value>Remove folder: matching files are organized like the others (method or template)</value></data>
+  <data name="Rule.RenamedTo" xml:space="preserve"><value>renamed to</value></data>
+  <data name="Rule.Title" xml:space="preserve"><value>Rule</value></data>
+  <data name="Rules.Add" xml:space="preserve"><value>Add Rule</value></data>
+  <data name="Rules.OtherFiles" xml:space="preserve"><value>Other files:</value></data>
+  <data name="Rules.OtherFilesTip" xml:space="preserve"><value>What happens to files that no rule matched</value></data>
+  <data name="Rules.Title" xml:space="preserve"><value>Rules</value></data>
+  <data name="Rules.TitleTip" xml:space="preserve"><value>Checked top to bottom; the first matching rule decides where a file goes</value></data>
+  <data name="Status.AnotherRunning" xml:space="preserve"><value>Another operation is running — undo it from History when it finishes</value></data>
+  <data name="Status.Busy" xml:space="preserve"><value>Folder is busy (auto-organize is running), try again</value></data>
+  <data name="Status.BusySkipped" xml:space="preserve"><value>{0}: busy, skipped</value></data>
+  <data name="Status.CheckFolder" xml:space="preserve"><value>Check a folder to organize it</value></data>
+  <data name="Status.Done" xml:space="preserve"><value>Done! {0} files {1}</value></data>
+  <data name="Status.DoneFolder" xml:space="preserve"><value>{0}: {1} {2}</value></data>
+  <data name="Status.Error" xml:space="preserve"><value>Error: {0}</value></data>
+  <data name="Status.FilesFound" xml:space="preserve"><value>{0} files found</value></data>
+  <data name="Status.FocusOnly" xml:space="preserve"><value>Showing {0} only — ORGANIZE still applies to all {1} files</value></data>
+  <data name="Status.FolderError" xml:space="preserve"><value>{0}: error: {1}</value></data>
+  <data name="Status.FolderNotFound" xml:space="preserve"><value>folder not found</value></data>
+  <data name="Status.Organizing" xml:space="preserve"><value>Organizing files...</value></data>
+  <data name="Status.Scanning" xml:space="preserve"><value>Scanning... {0} files found</value></data>
+  <data name="Status.Showing" xml:space="preserve"><value>Showing: {0}</value></data>
+  <data name="Status.UndoBusy" xml:space="preserve"><value>; {0} skipped (folder busy), try again</value></data>
+  <data name="Status.UndoDone" xml:space="preserve"><value>Undo complete! {0} files restored</value></data>
+  <data name="Status.UndoError" xml:space="preserve"><value>Undo error: {0}</value></data>
+  <data name="Status.UndoPartial" xml:space="preserve"><value>Undo partially complete: {0} files restored, {1} could not be restored</value></data>
+  <data name="Status.Undoing" xml:space="preserve"><value>Undoing operation...</value></data>
+  <data name="Status.WillOrganize" xml:space="preserve"><value>{0} of {1} files will be organized</value></data>
+  <data name="Summary.Copied" xml:space="preserve"><value>copied</value></data>
+  <data name="Summary.DupesMoved" xml:space="preserve"><value>, {0} duplicates moved to {1}</value></data>
+  <data name="Summary.DupesSkipped" xml:space="preserve"><value>, {0} duplicates skipped</value></data>
+  <data name="Summary.Failed" xml:space="preserve"><value>, {0} failed</value></data>
+  <data name="Summary.Moved" xml:space="preserve"><value>moved</value></data>
+  <data name="Toast.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Tray.DropZone" xml:space="preserve"><value>Drop zone</value></data>
+  <data name="Tray.Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="Tray.Hint" xml:space="preserve"><value>FileSorter keeps running in the tray</value></data>
+  <data name="Tray.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Tray.PauseAll" xml:space="preserve"><value>Pause all</value></data>
+  <data name="Tray.Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Unit.Days" xml:space="preserve"><value>Days</value></data>
+  <data name="Unit.Hours" xml:space="preserve"><value>Hours</value></data>
+  <data name="Unit.Minutes" xml:space="preserve"><value>Minutes</value></data>
+  <data name="Unmatched.LeaveInPlace" xml:space="preserve"><value>Leave in place</value></data>
+  <data name="Unmatched.OrganizeNormally" xml:space="preserve"><value>Organize normally</value></data>
+  <data name="View.CollapseAll" xml:space="preserve"><value>Collapse All</value></data>
+  <data name="View.Details" xml:space="preserve"><value>Details</value></data>
+  <data name="View.ExpandAll" xml:space="preserve"><value>Expand All</value></data>
+  <data name="View.Icons" xml:space="preserve"><value>Icons</value></data>
+  <data name="View.List" xml:space="preserve"><value>List</value></data>
+  <data name="View.ShowAll" xml:space="preserve"><value>Show all groups</value></data>
+  <data name="View.Tree" xml:space="preserve"><value>Tree</value></data>
+  <data name="When.Tomorrow" xml:space="preserve"><value>tomorrow {0}</value></data>
+  <data name="When.Yesterday" xml:space="preserve"><value>yesterday {0}</value></data>
+  <data name="Window.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Window.Maximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="Window.Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="Window.ToggleLanguage" xml:space="preserve"><value>Language: English / Русский</value></data>
+  <data name="Window.ToggleTheme" xml:space="preserve"><value>Toggle Theme</value></data>
+</root>

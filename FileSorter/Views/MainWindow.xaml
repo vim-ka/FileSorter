@@ -5,7 +5,8 @@
         xmlns:conv="clr-namespace:FileSorter.Converters"
         xmlns:controls="clr-namespace:FileSorter.Controls"
         xmlns:models="clr-namespace:FileSorter.Models;assembly=FileSorter.Core"
-        Title="FileSorter - Easy File Organizer"
+        xmlns:l="clr-namespace:FileSorter.Localization"
+        Title="{l:Loc App.Title}"
         Icon="pack://application:,,,/app.ico"
         Width="1200" Height="750"
         MinWidth="1000" MinHeight="650"
@@ -33,6 +34,15 @@
         <conv:ColorToBrushConverter x:Key="ColorToBrush" />
         <conv:MethodMatchConverter x:Key="MethodMatch" />
         <conv:TimestampToRelativeConverter x:Key="TimestampToRelative" />
+        <l:EnumNameConverter x:Key="EnumName" />
+        <l:FileCountConverter x:Key="FileCount" />
+        <l:LanguageNameConverter x:Key="LanguageName" />
+        <DataTemplate x:Key="EnumItem">
+            <TextBlock Text="{Binding Converter={StaticResource EnumName}}" />
+        </DataTemplate>
+        <DataTemplate x:Key="LanguageItem">
+            <TextBlock Text="{Binding Converter={StaticResource LanguageName}}" />
+        </DataTemplate>
     </Window.Resources>
 
     <Grid>
@@ -46,7 +56,7 @@
         <Border Grid.Row="0" Background="{StaticResource AccentBrush}" Padding="0,14"
                 MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
             <Grid>
-                <TextBlock Text="Easy File Organizer"
+                <TextBlock Text="{l:Loc App.Header}"
                            FontSize="15" FontWeight="SemiBold"
                            Foreground="White" HorizontalAlignment="Center"
                            VerticalAlignment="Center" />
@@ -57,24 +67,30 @@
                             VerticalAlignment="Top"
                             Margin="0,-6,4,0">
                     <Button Style="{StaticResource IconButton}"
+                            Command="{Binding ToggleLanguageCommand}"
+                            Content="{Binding LanguageButtonText}" FontFamily="Segoe UI" FontWeight="SemiBold"
+                            FontSize="11" Foreground="White" Padding="8,6"
+                            AutomationProperties.Name="Language"
+                            ToolTip="{l:Loc Window.ToggleLanguage}" />
+                    <Button Style="{StaticResource IconButton}"
                             Command="{Binding ToggleThemeCommand}"
                             Content="&#xE706;" FontFamily="Segoe MDL2 Assets"
                             FontSize="12" Foreground="White" Padding="10,6"
-                            ToolTip="Toggle Theme" />
+                            ToolTip="{l:Loc Window.ToggleTheme}" />
                     <Button Style="{StaticResource IconButton}"
                             Click="MinimizeButton_Click"
                             Content="&#xE949;" FontFamily="Segoe MDL2 Assets"
                             FontSize="10" Foreground="White" Padding="10,6"
-                            ToolTip="Minimize" />
+                            ToolTip="{l:Loc Window.Minimize}" />
                     <Button Style="{StaticResource IconButton}"
                             Click="MaximizeButton_Click"
                             Content="&#xE739;" FontFamily="Segoe MDL2 Assets"
                             FontSize="10" Foreground="White" Padding="10,6"
-                            ToolTip="Maximize" />
+                            ToolTip="{l:Loc Window.Maximize}" />
                     <Button Click="CloseButton_Click"
                             Content="&#xE106;" FontFamily="Segoe MDL2 Assets"
                             FontSize="10" Foreground="White" Padding="10,6"
-                            ToolTip="Close">
+                            ToolTip="{l:Loc Window.Close}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
                                 <Style.Triggers>
@@ -135,14 +151,14 @@
                                     <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets"
                                                FontSize="14" VerticalAlignment="Center"
                                                Margin="0,0,6,0" />
-                                    <TextBlock Text="ADD FOLDER" FontFamily="Segoe UI"
+                                    <TextBlock Text="{l:Loc Folders.Add}" FontFamily="Segoe UI"
                                                FontSize="13" FontWeight="SemiBold"
                                                VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
 
                             <!-- Folders (each has its own profile; removed only manually) -->
-                            <TextBlock Text="Folders"
+                            <TextBlock Text="{l:Loc Folders.Title}"
                                        Foreground="{StaticResource SecondaryTextBrush}"
                                        FontSize="12" FontWeight="SemiBold"
                                        Margin="0,0,0,6" />
@@ -188,7 +204,7 @@
                                                           IsChecked="{Binding IsChecked}"
                                                           IsEnabled="{Binding DataContext.IsOrganizing, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InverseBool}}"
                                                           VerticalAlignment="Center" Margin="0,0,6,0"
-                                                          ToolTip="Include in multi-folder organize" />
+                                                          ToolTip="{l:Loc Folders.CheckTip}" />
                                                 <!-- The folder's color: the same frame color on the drop zone -->
                                                 <TextBlock Grid.Column="1"
                                                            Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets"
@@ -199,7 +215,7 @@
                                                         <Style TargetType="TextBlock">
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding IsDropFolder}" Value="True">
-                                                                    <Setter Property="ToolTip" Value="Files dropped on the drop zone go by this folder's settings" />
+                                                                    <Setter Property="ToolTip" Value="{l:Loc Folders.DropFolderTip}" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
@@ -232,12 +248,12 @@
                                                                 <DataTrigger Binding="{Binding AutoStatus}" Value="On">
                                                                     <Setter Property="Visibility" Value="Visible" />
                                                                     <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
-                                                                    <Setter Property="ToolTip" Value="Auto-organize on" />
+                                                                    <Setter Property="ToolTip" Value="{l:Loc Folders.AutoOn}" />
                                                                 </DataTrigger>
                                                                 <DataTrigger Binding="{Binding AutoStatus}" Value="Paused">
                                                                     <Setter Property="Visibility" Value="Visible" />
                                                                     <Setter Property="Fill" Value="{StaticResource WarningBrush}" />
-                                                                    <Setter Property="ToolTip" Value="Auto-organize paused" />
+                                                                    <Setter Property="ToolTip" Value="{l:Loc Folders.AutoPaused}" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
@@ -256,7 +272,7 @@
                                                         FontFamily="Segoe MDL2 Assets"
                                                         FontSize="10" Padding="4"
                                                         Margin="4,0,0,0"
-                                                        ToolTip="Remove from list">
+                                                        ToolTip="{l:Loc Folders.Remove}">
                                                     <Button.Style>
                                                         <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
                                                             <Setter Property="Visibility" Value="Hidden" />
@@ -274,7 +290,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
 
-                            <TextBlock Text="No folders yet"
+                            <TextBlock Text="{l:Loc Folders.Empty}"
                                        Foreground="{StaticResource BorderBrush}"
                                        FontSize="11" FontStyle="Italic"
                                        Margin="4,4,0,0">
@@ -304,17 +320,17 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Auto-organize"
+                                    <TextBlock Text="{l:Loc Auto.Title}"
                                                Foreground="{StaticResource SecondaryTextBrush}"
                                                FontSize="12" FontWeight="SemiBold" />
                                     <TextBlock FontSize="11" Margin="0,2,0,0" TextWrapping="Wrap"
                                                Foreground="{StaticResource SecondaryTextBrush}">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
-                                                <Setter Property="Text" Value="Off — organize with the ORGANIZE button" />
+                                                <Setter Property="Text" Value="{l:Loc Auto.Off}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding AutoEnabled}" Value="True">
-                                                        <Setter Property="Text" Value="This folder is organized by itself" />
+                                                        <Setter Property="Text" Value="{l:Loc Auto.On}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -325,7 +341,7 @@
                                           VerticalAlignment="Center" Margin="8,0,0,0"
                                           IsChecked="{Binding AutoEnabled}"
                                           AutomationProperties.Name="Auto-organize"
-                                          ToolTip="Organize this folder's root automatically with its current settings" />
+                                          ToolTip="{l:Loc Auto.ToggleTip}" />
                             </Grid>
 
                             <!-- When it runs + status (same look as a rule card) -->
@@ -334,15 +350,15 @@
                                     BorderBrush="{StaticResource AccentBrush}" BorderThickness="3,0,0,0"
                                     CornerRadius="6" Padding="8" Margin="0,8,0,0">
                                 <StackPanel>
-                                    <TextBlock Text="Run"
+                                    <TextBlock Text="{l:Loc Auto.Run}"
                                                Foreground="{StaticResource PrimaryTextBrush}"
                                                FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6" />
                                     <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,0,0,8" />
 
                                     <CheckBox Style="{StaticResource ModernCheckBox}"
-                                              Content="When new files appear" FontSize="12"
+                                              Content="{l:Loc Auto.OnNewFiles}" FontSize="12"
                                               IsChecked="{Binding AutoOnNewFiles}" />
-                                    <TextBlock Text="about 30 s after they stop changing"
+                                    <TextBlock Text="{l:Loc Auto.OnNewFilesHint}"
                                                Foreground="{StaticResource SecondaryTextBrush}"
                                                FontSize="11" Margin="28,1,0,8" />
 
@@ -353,7 +369,7 @@
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <CheckBox Grid.Column="0" Style="{StaticResource ModernCheckBox}"
-                                                  Content="On a schedule, every" FontSize="12"
+                                                  Content="{l:Loc Auto.Schedule}" FontSize="12"
                                                   IsChecked="{Binding AutoScheduleEnabled}"
                                                   VerticalAlignment="Center" Margin="0,0,6,0" />
                                         <TextBox Grid.Column="1"
@@ -371,9 +387,9 @@
                                                   SelectedValuePath="Tag"
                                                   SelectedValue="{Binding AutoScheduleUnit}"
                                                   AutomationProperties.Name="Schedule unit">
-                                            <ComboBoxItem Content="Minutes" Tag="{x:Static models:ScheduleUnit.Minutes}" />
-                                            <ComboBoxItem Content="Hours" Tag="{x:Static models:ScheduleUnit.Hours}" />
-                                            <ComboBoxItem Content="Days" Tag="{x:Static models:ScheduleUnit.Days}" />
+                                            <ComboBoxItem Content="{l:Loc Unit.Minutes}" Tag="{x:Static models:ScheduleUnit.Minutes}" />
+                                            <ComboBoxItem Content="{l:Loc Unit.Hours}" Tag="{x:Static models:ScheduleUnit.Hours}" />
+                                            <ComboBoxItem Content="{l:Loc Unit.Days}" Tag="{x:Static models:ScheduleUnit.Days}" />
                                         </ComboBox>
                                     </Grid>
 
@@ -407,7 +423,7 @@
                                         </StackPanel>
                                     </Grid>
 
-                                    <TextBlock Text="Tick at least one: new files or a schedule"
+                                    <TextBlock Text="{l:Loc Auto.NeedsTrigger}"
                                                Foreground="{StaticResource WarningBrush}"
                                                FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
                                                Visibility="{Binding AutoNeedsTrigger, Converter={StaticResource BoolToVis}}" />
@@ -421,15 +437,15 @@
                                         </Grid.ColumnDefinitions>
                                         <Ellipse Width="8" Height="8" Fill="{StaticResource WarningBrush}"
                                                  VerticalAlignment="Center" Margin="0,0,8,0" />
-                                        <TextBlock Grid.Column="1" Text="Paused after an undo"
-                                                   ToolTip="Undoing one of this folder's operations paused it, so it isn't redone at once"
+                                        <TextBlock Grid.Column="1" Text="{l:Loc Auto.Paused}"
+                                                   ToolTip="{l:Loc Auto.PausedTip}"
                                                    Foreground="{StaticResource WarningBrush}"
                                                    FontSize="12" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
                                         <Button Grid.Column="2" Style="{StaticResource SecondaryButton}"
                                                 Command="{Binding ResumeAutoCommand}"
                                                 Padding="8,3">
-                                            <TextBlock Text="Resume" FontFamily="Segoe UI" FontSize="11" />
+                                            <TextBlock Text="{l:Loc Auto.Resume}" FontFamily="Segoe UI" FontSize="11" />
                                         </Button>
                                     </Grid>
 
@@ -460,14 +476,14 @@
                             </Grid.ColumnDefinitions>
                             <Ellipse Width="8" Height="8" Fill="{StaticResource WarningBrush}"
                                      VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <TextBlock Grid.Column="1" Text="All auto-organize paused"
+                            <TextBlock Grid.Column="1" Text="{l:Loc Auto.AllPaused}"
                                        Foreground="{StaticResource WarningBrush}"
                                        FontSize="12" VerticalAlignment="Center"
                                        TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
                             <Button Grid.Column="2" Style="{StaticResource SecondaryButton}"
                                     Command="{Binding TogglePauseAllCommand}"
                                     Padding="8,3">
-                                <TextBlock Text="Resume all" FontFamily="Segoe UI" FontSize="11" />
+                                <TextBlock Text="{l:Loc Auto.ResumeAll}" FontFamily="Segoe UI" FontSize="11" />
                             </Button>
                         </Grid>
 
@@ -476,15 +492,15 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Start with Windows"
+                            <TextBlock Text="{l:Loc Auto.StartWithWindows}"
                                        Foreground="{StaticResource PrimaryTextBrush}"
                                        FontSize="12" VerticalAlignment="Center"
-                                       ToolTip="Start FileSorter in the tray when you sign in" />
+                                       ToolTip="{l:Loc Auto.StartWithWindowsTip}" />
                             <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}"
                                       VerticalAlignment="Center" Margin="8,0,0,0"
                                       IsChecked="{Binding StartWithWindows}"
                                       AutomationProperties.Name="Start with Windows"
-                                      ToolTip="Start FileSorter in the tray when you sign in" />
+                                      ToolTip="{l:Loc Auto.StartWithWindowsTip}" />
                         </Grid>
 
                         <!-- Floating drop target; its folder is chosen from its right-click menu -->
@@ -494,13 +510,13 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="Drop zone"
+                                <TextBlock Text="{l:Loc Drop.Title}"
                                            Foreground="{StaticResource PrimaryTextBrush}"
                                            FontSize="12" />
                                 <TextBlock Foreground="{StaticResource SecondaryTextBrush}" FontSize="11"
                                            TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
                                            Visibility="{Binding DropZoneEnabled, Converter={StaticResource BoolToVis}}">
-                                    <Run Text="Drop files on it to organize them like" />
+                                    <Run Text="{l:Loc Drop.Hint}" />
                                     <Run Text="{Binding DropFolder.Name, Mode=OneWay}" FontWeight="SemiBold" />
                                 </TextBlock>
                             </StackPanel>
@@ -508,7 +524,7 @@
                                       VerticalAlignment="Center" Margin="8,0,0,0"
                                       IsChecked="{Binding DropZoneEnabled}"
                                       AutomationProperties.Name="Drop zone"
-                                      ToolTip="A small window on top of the others: files dropped on it from anywhere are organized right away with the chosen folder's settings. Also adds FileSorter to Explorer's &quot;Send to&quot; menu" />
+                                      ToolTip="{l:Loc Drop.ToggleTip}" />
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -518,11 +534,11 @@
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel>
                             <!-- Routing rules: checked top to bottom, the first match wins -->
-                            <TextBlock Text="Rules"
+                            <TextBlock Text="{l:Loc Rules.Title}"
                                        Foreground="{StaticResource SecondaryTextBrush}"
                                        FontSize="12" FontWeight="SemiBold"
                                        Margin="0,0,0,6"
-                                       ToolTip="Checked top to bottom; the first matching rule decides where a file goes" />
+                                       ToolTip="{l:Loc Rules.TitleTip}" />
 
                             <ItemsControl ItemsSource="{Binding Rules}">
                                 <ItemsControl.ItemTemplate>
@@ -546,9 +562,9 @@
                                                               Style="{StaticResource ModernCheckBox}"
                                                               IsChecked="{Binding IsEnabled}"
                                                               VerticalAlignment="Center"
-                                                              ToolTip="Rule enabled" />
+                                                              ToolTip="{l:Loc Rule.EnabledTip}" />
 
-                                                    <TextBlock Grid.Column="1" Text="Rule"
+                                                    <TextBlock Grid.Column="1" Text="{l:Loc Rule.Title}"
                                                                Foreground="{StaticResource PrimaryTextBrush}"
                                                                FontSize="13" FontWeight="SemiBold"
                                                                VerticalAlignment="Center" Margin="2,0,0,0" />
@@ -559,7 +575,7 @@
                                                             CommandParameter="{Binding}"
                                                             Content="&#xE74A;"
                                                             FontSize="11" Padding="4"
-                                                            ToolTip="Move up" />
+                                                            ToolTip="{l:Loc Rule.MoveUp}" />
 
                                                     <Button Grid.Column="3"
                                                             Style="{StaticResource IconButton}"
@@ -567,7 +583,7 @@
                                                             CommandParameter="{Binding}"
                                                             Content="&#xE74B;"
                                                             FontSize="11" Padding="4"
-                                                            ToolTip="Move down" />
+                                                            ToolTip="{l:Loc Rule.MoveDown}" />
 
                                                     <Button Grid.Column="4"
                                                             Style="{StaticResource IconButton}"
@@ -575,22 +591,22 @@
                                                             CommandParameter="{Binding}"
                                                             Content="&#xE711;"
                                                             FontSize="11" Padding="4"
-                                                            ToolTip="Remove rule" />
+                                                            ToolTip="{l:Loc Rule.Remove}" />
                                                 </Grid>
                                                 <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,0,0,8" />
 
                                                 <!-- All / Any (the pair is grouped by its own panel) -->
                                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                                    <TextBlock Text="Match"
+                                                    <TextBlock Text="{l:Loc Rule.Match}"
                                                                Foreground="{StaticResource SecondaryTextBrush}"
                                                                FontSize="12" VerticalAlignment="Center"
                                                                Margin="0,0,8,0" />
-                                                    <RadioButton Content="All"
+                                                    <RadioButton Content="{l:Loc Rule.All}"
                                                                  IsChecked="{Binding MatchAll}"
                                                                  Foreground="{StaticResource PrimaryTextBrush}"
                                                                  FontSize="12" VerticalAlignment="Center"
                                                                  Margin="0,0,10,0" />
-                                                    <RadioButton Content="Any"
+                                                    <RadioButton Content="{l:Loc Rule.Any}"
                                                                  IsChecked="{Binding MatchAny}"
                                                                  Foreground="{StaticResource PrimaryTextBrush}"
                                                                  FontSize="12" VerticalAlignment="Center" />
@@ -610,6 +626,7 @@
 
                                                                 <ComboBox Grid.Column="0"
                                                                           ItemsSource="{Binding AvailableFields}"
+                                                                          ItemTemplate="{StaticResource EnumItem}"
                                                                           SelectedItem="{Binding Field}"
                                                                           FontSize="11" Padding="4,3"
                                                                           Margin="0,0,4,0"
@@ -617,6 +634,7 @@
 
                                                                 <ComboBox Grid.Column="1"
                                                                           ItemsSource="{Binding AvailableOperators}"
+                                                                          ItemTemplate="{StaticResource EnumItem}"
                                                                           SelectedItem="{Binding Operator}"
                                                                           FontSize="11" Padding="4,3"
                                                                           Margin="0,0,4,0"
@@ -637,7 +655,7 @@
                                                                         Content="&#xE711;"
                                                                         FontFamily="Segoe MDL2 Assets"
                                                                         FontSize="11" Padding="4"
-                                                                        ToolTip="Remove condition" />
+                                                                        ToolTip="{l:Loc Rule.RemoveCondition}" />
                                                             </Grid>
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
@@ -647,22 +665,22 @@
                                                     <Button Style="{StaticResource SecondaryButton}"
                                                             Command="{Binding AddConditionCommand}"
                                                             Padding="8,3">
-                                                        <TextBlock Text="+ condition" FontFamily="Segoe UI" FontSize="11" />
+                                                        <TextBlock Text="{l:Loc Rule.AddCondition}" FontFamily="Segoe UI" FontSize="11" />
                                                     </Button>
                                                     <!-- Without a folder, matching files go to the destination folder itself -->
                                                     <Button Style="{StaticResource SecondaryButton}"
                                                             Command="{Binding AddFolderCommand}"
                                                             Padding="8,3" Margin="6,0,0,0"
                                                             Visibility="{Binding HasFolder, Converter={StaticResource InvBoolToVis}}"
-                                                            ToolTip="Send matching files to their own folder; without one they are organized like the others (method or template)">
-                                                        <TextBlock Text="+ folder" FontFamily="Segoe UI" FontSize="11" />
+                                                            ToolTip="{l:Loc Rule.AddFolderTip}">
+                                                        <TextBlock Text="{l:Loc Rule.AddFolder}" FontFamily="Segoe UI" FontSize="11" />
                                                     </Button>
                                                     <Button Style="{StaticResource SecondaryButton}"
                                                             Command="{Binding AddFileNameCommand}"
                                                             Padding="8,3" Margin="6,0,0,0"
                                                             Visibility="{Binding HasFileName, Converter={StaticResource InvBoolToVis}}"
-                                                            ToolTip="Rename matching files while organizing (a file-name template)">
-                                                        <TextBlock Text="+ rename" FontFamily="Segoe UI" FontSize="11" />
+                                                            ToolTip="{l:Loc Rule.AddRenameTip}">
+                                                        <TextBlock Text="{l:Loc Rule.AddRename}" FontFamily="Segoe UI" FontSize="11" />
                                                     </Button>
                                                 </StackPanel>
 
@@ -674,7 +692,7 @@
                                                           StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                                           StrokeLineJoin="Round"
                                                           Width="16" Height="20" VerticalAlignment="Center" />
-                                                    <TextBlock Text="matching files go to"
+                                                    <TextBlock Text="{l:Loc Rule.GoTo}"
                                                                Foreground="{StaticResource SecondaryTextBrush}"
                                                                FontSize="11" FontStyle="Italic"
                                                                VerticalAlignment="Center" Margin="8,0,0,0" />
@@ -706,10 +724,10 @@
                                                                  CaretBrush="{StaticResource PrimaryTextBrush}"
                                                                  BorderThickness="0"
                                                                  VerticalContentAlignment="Center"
-                                                                 ToolTip="A name (Movies) is a subfolder of the destination folder, a full path (D:\Video) is used as is. Empty: matching files are organized like the others (method or template)." />
+                                                                 ToolTip="{l:Loc Rule.DestinationTip}" />
 
                                                         <!-- Placeholder while the destination is empty -->
-                                                        <TextBlock Grid.Column="1" Text="Subfolder name or full path"
+                                                        <TextBlock Grid.Column="1" Text="{l:Loc Rule.DestinationPlaceholder}"
                                                                    IsHitTestVisible="False"
                                                                    Foreground="{StaticResource SecondaryTextBrush}"
                                                                    FontSize="12" Opacity="0.7"
@@ -732,21 +750,21 @@
                                                                 CommandParameter="{Binding}"
                                                                 Content="&#xE712;"
                                                                 FontSize="11" Padding="6,4"
-                                                                ToolTip="Browse for destination folder" />
+                                                                ToolTip="{l:Loc Rule.Browse}" />
 
                                                         <Button Grid.Column="3"
                                                                 Style="{StaticResource IconButton}"
                                                                 Command="{Binding RemoveFolderCommand}"
                                                                 Content="&#xE711;"
                                                                 FontSize="11" Padding="6,4"
-                                                                ToolTip="Remove folder: matching files are organized like the others (method or template)" />
+                                                                ToolTip="{l:Loc Rule.RemoveFolderTip}" />
                                                     </Grid>
                                                 </Border>
 
                                                 <!-- File-name template of the rule (rename while organizing) -->
                                                 <StackPanel Visibility="{Binding HasFileName, Converter={StaticResource BoolToVis}}"
                                                             Margin="0,8,0,0">
-                                                    <TextBlock Text="renamed to"
+                                                    <TextBlock Text="{l:Loc Rule.RenamedTo}"
                                                                Foreground="{StaticResource SecondaryTextBrush}"
                                                                FontSize="11" FontStyle="Italic" Margin="2,0,0,4" />
                                                     <Border BorderBrush="{StaticResource AccentBrush}" BorderThickness="1"
@@ -773,10 +791,10 @@
                                                                      BorderThickness="0"
                                                                      VerticalContentAlignment="Center"
                                                                      AutomationProperties.Name="File name template"
-                                                                     ToolTip="Name of matching files, without extension (the extension is kept). Tokens: #name original name, #date date modified, #datetaken date taken (photos), #n number 001, 002… within the folder, #folder folder the file is in, #type, #ext, #year, #month; photos: #camera, #country, #city (from GPS). Example: #datetaken_#n → 2026-10-15_001.jpg. A taken name gets (2); files already in their folder keep their names. Empty: keep names." />
+                                                                     ToolTip="{l:Loc Rule.FileNameTip}" />
 
                                                             <!-- Placeholder while the template is empty -->
-                                                            <TextBlock Grid.Column="1" Text="File name, e.g. #datetaken_#n"
+                                                            <TextBlock Grid.Column="1" Text="{l:Loc Rule.FileNamePlaceholder}"
                                                                        IsHitTestVisible="False"
                                                                        Foreground="{StaticResource SecondaryTextBrush}"
                                                                        FontSize="12" Opacity="0.7"
@@ -798,7 +816,7 @@
                                                                     Command="{Binding RemoveFileNameCommand}"
                                                                     Content="&#xE711;"
                                                                     FontSize="11" Padding="6,4"
-                                                                    ToolTip="Don't rename: matching files keep their names" />
+                                                                    ToolTip="{l:Loc Rule.RemoveFileNameTip}" />
                                                         </Grid>
                                                     </Border>
                                                 </StackPanel>
@@ -816,7 +834,7 @@
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="+" FontSize="16" FontWeight="Bold"
                                                VerticalAlignment="Center" Margin="0,0,6,0" />
-                                    <TextBlock Text="Add Rule" FontFamily="Segoe UI"
+                                    <TextBlock Text="{l:Loc Rules.Add}" FontFamily="Segoe UI"
                                                VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
@@ -827,17 +845,17 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Other files:"
+                                <TextBlock Grid.Column="0" Text="{l:Loc Rules.OtherFiles}"
                                            Foreground="{StaticResource SecondaryTextBrush}"
                                            FontSize="12" VerticalAlignment="Center"
                                            Margin="0,0,8,0" />
                                 <ComboBox Grid.Column="1" FontSize="12" Padding="6,4"
                                           SelectedValuePath="Tag"
                                           SelectedValue="{Binding Unmatched}"
-                                          ToolTip="What happens to files that no rule matched">
-                                    <ComboBoxItem Content="Organize normally"
+                                          ToolTip="{l:Loc Rules.OtherFilesTip}">
+                                    <ComboBoxItem Content="{l:Loc Unmatched.OrganizeNormally}"
                                                   Tag="{x:Static models:UnmatchedFilesMode.OrganizeNormally}" />
-                                    <ComboBoxItem Content="Leave in place"
+                                    <ComboBoxItem Content="{l:Loc Unmatched.LeaveInPlace}"
                                                   Tag="{x:Static models:UnmatchedFilesMode.LeaveInPlace}" />
                                 </ComboBox>
                             </Grid>
@@ -846,11 +864,11 @@
                             <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,10,0,10" />
 
                             <!-- Destination of this folder: copy/move, target folder, subfolder template -->
-                            <TextBlock Text="Destination"
+                            <TextBlock Text="{l:Loc Dest.Title}"
                                        Foreground="{StaticResource SecondaryTextBrush}"
                                        FontSize="12" FontWeight="SemiBold"
                                        Margin="0,0,0,2" />
-                            <TextBlock Text="For all files of this folder; short rule folders go inside it"
+                            <TextBlock Text="{l:Loc Dest.Hint}"
                                        Foreground="{StaticResource SecondaryTextBrush}"
                                        FontSize="11" FontStyle="Italic" Opacity="0.8"
                                        TextWrapping="Wrap" Margin="0,0,0,8" />
@@ -864,9 +882,10 @@
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
 
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Files"
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{l:Loc Dest.Files}"
                                            Foreground="{StaticResource SecondaryTextBrush}"
                                            FontSize="12" VerticalAlignment="Center"
                                            Margin="0,0,10,6" />
@@ -874,9 +893,9 @@
                                 <ComboBox Grid.Row="0" Grid.Column="1" FontSize="12" Padding="6,4"
                                           Margin="0,0,6,6" MinWidth="80"
                                           SelectedIndex="{Binding CopyMode, Converter={StaticResource BoolToIndex}}"
-                                          ToolTip="Move or copy files (rules included)">
-                                    <ComboBoxItem Content="Move to" />
-                                    <ComboBoxItem Content="Copy to" />
+                                          ToolTip="{l:Loc Dest.FilesTip}">
+                                    <ComboBoxItem Content="{l:Loc Dest.MoveTo}" />
+                                    <ComboBoxItem Content="{l:Loc Dest.CopyTo}" />
                                 </ComboBox>
 
                                 <Button Grid.Row="0" Grid.Column="2"
@@ -897,7 +916,7 @@
                                     </StackPanel>
                                 </Button>
 
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Subfolders"
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{l:Loc Dest.Subfolders}"
                                            Foreground="{StaticResource SecondaryTextBrush}"
                                            FontSize="12" VerticalAlignment="Center"
                                            Margin="0,0,10,0" />
@@ -910,11 +929,11 @@
                                          CaretBrush="{StaticResource PrimaryTextBrush}"
                                          BorderBrush="{StaticResource BorderBrush}"
                                          BorderThickness="1"
-                                         ToolTip="Template for files no rule matched: #type #ext #year #month #date #datetaken #alpha #size #prefix, photos: #camera #country #city (e.g. #type/#ext, #country/#city). Overrides the method buttons." />
+                                         ToolTip="{l:Loc Dest.TemplateTip}" />
 
                                 <!-- Placeholder while the template is empty -->
                                 <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
-                                           Text="By method above, or a template like #type/#ext"
+                                           Text="{l:Loc Dest.TemplatePlaceholder}"
                                            IsHitTestVisible="False"
                                            Foreground="{StaticResource SecondaryTextBrush}"
                                            FontSize="12" Opacity="0.7"
@@ -931,6 +950,19 @@
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
+
+                                <!-- Language of the folders organize creates; already made folders keep their names -->
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="{l:Loc Dest.FolderNames}"
+                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                           FontSize="12" VerticalAlignment="Center"
+                                           Margin="0,6,10,0" />
+                                <ComboBox Grid.Row="2" Grid.Column="1" FontSize="12" Padding="6,4"
+                                          Margin="0,6,6,0" MinWidth="80"
+                                          ItemsSource="{Binding FolderLanguages}"
+                                          ItemTemplate="{StaticResource LanguageItem}"
+                                          SelectedItem="{Binding FolderLanguage}"
+                                          AutomationProperties.Name="Folder names"
+                                          ToolTip="{l:Loc Dest.FolderNamesTip}" />
                             </Grid>
                         </StackPanel>
                     </ScrollViewer>
@@ -953,7 +985,7 @@
                 <Border Grid.Row="0" HorizontalAlignment="Center" Margin="0,0,0,4">
                     <!-- Wraps to a second line when the center column is narrow -->
                     <WrapPanel Orientation="Horizontal">
-                        <Button Content="Type" Margin="2" Padding="12,8"
+                        <Button Content="{l:Loc Method.ByType}" Margin="2" Padding="10,8"
                                 Command="{Binding SetMethodCommand}"
                                 CommandParameter="{x:Static models:OrganizeMethod.ByType}">
                             <Button.Style>
@@ -970,7 +1002,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Extension" Margin="2" Padding="12,8"
+                        <Button Content="{l:Loc Method.ByExtension}" Margin="2" Padding="10,8"
                                 Command="{Binding SetMethodCommand}"
                                 CommandParameter="{x:Static models:OrganizeMethod.ByExtension}">
                             <Button.Style>
@@ -987,7 +1019,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Alphabet" Margin="2" Padding="12,8"
+                        <Button Content="{l:Loc Method.ByAlphabet}" Margin="2" Padding="10,8"
                                 Command="{Binding SetMethodCommand}"
                                 CommandParameter="{x:Static models:OrganizeMethod.ByAlphabet}">
                             <Button.Style>
@@ -1004,7 +1036,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Size" Margin="2" Padding="12,8"
+                        <Button Content="{l:Loc Method.BySize}" Margin="2" Padding="10,8"
                                 Command="{Binding SetMethodCommand}"
                                 CommandParameter="{x:Static models:OrganizeMethod.BySize}">
                             <Button.Style>
@@ -1021,7 +1053,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Date" Margin="2" Padding="12,8"
+                        <Button Content="{l:Loc Method.ByDate}" Margin="2" Padding="10,8"
                                 Command="{Binding SetMethodCommand}"
                                 CommandParameter="{x:Static models:OrganizeMethod.ByDate}">
                             <Button.Style>
@@ -1038,7 +1070,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Photo" Margin="2" Padding="12,8"
+                        <Button Content="{l:Loc Method.ByDateTaken}" Margin="2" Padding="10,8"
                                 Command="{Binding SetMethodCommand}"
                                 CommandParameter="{x:Static models:OrganizeMethod.ByDateTaken}">
                             <Button.Style>
@@ -1055,7 +1087,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Name" Margin="2" Padding="12,8"
+                        <Button Content="{l:Loc Method.ByName}" Margin="2" Padding="10,8"
                                 Command="{Binding SetMethodCommand}"
                                 CommandParameter="{x:Static models:OrganizeMethod.ByName}">
                             <Button.Style>
@@ -1072,8 +1104,8 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Batch" Margin="2" Padding="12,8"
-                                ToolTip="Split into folders of 10 / 100 / 1000 files (1-100, 101-200, …)"
+                        <Button Content="{l:Loc Method.Batch}" Margin="2" Padding="10,8"
+                                ToolTip="{l:Loc Method.BatchTip}"
                                 Command="{Binding SetMethodCommand}"
                                 CommandParameter="{x:Static models:OrganizeMethod.Batch}">
                             <Button.Style>
@@ -1097,7 +1129,7 @@
                 <Border Grid.Row="1" HorizontalAlignment="Center" Margin="0,2,0,2"
                         Visibility="{Binding ShowDatePanel, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal">
-                        <Button Content="Year" Margin="2,0"
+                        <Button Content="{l:Loc Granularity.Year}" Margin="2,0"
                                 Command="{Binding SetDateGranularityCommand}"
                                 CommandParameter="{x:Static models:DateGranularity.Year}">
                             <Button.Style>
@@ -1113,7 +1145,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Month" Margin="2,0"
+                        <Button Content="{l:Loc Granularity.Month}" Margin="2,0"
                                 Command="{Binding SetDateGranularityCommand}"
                                 CommandParameter="{x:Static models:DateGranularity.Month}">
                             <Button.Style>
@@ -1129,7 +1161,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Date" Margin="2,0"
+                        <Button Content="{l:Loc Granularity.Day}" Margin="2,0"
                                 Command="{Binding SetDateGranularityCommand}"
                                 CommandParameter="{x:Static models:DateGranularity.Day}">
                             <Button.Style>
@@ -1221,7 +1253,7 @@
                                      RulesActiveText="{Binding RulesActiveText}"
                                      FocusedName="{Binding FocusedGroup}"
                                      SegmentClickCommand="{Binding FocusGroupCommand}"
-                                     ToolTip="Click a segment to show only that group in the preview"
+                                     ToolTip="{l:Loc Chart.Tip}"
                                      Margin="20"
                                      MinHeight="200" />
 
@@ -1230,20 +1262,20 @@
                             HorizontalAlignment="Center" Margin="0,4,0,8">
                     <CheckBox Style="{StaticResource ModernCheckBox}"
                               IsChecked="{Binding IncludeSubfolders}"
-                              Content="subfolders" FontSize="11" Margin="0,0,12,0" />
+                              Content="{l:Loc Option.Subfolders}" FontSize="11" Margin="0,0,12,0" />
                     <CheckBox Style="{StaticResource ModernCheckBox}"
                               IsChecked="{Binding ApplyFilters}"
-                              Content="filters" FontSize="11" Margin="0,0,12,0" />
+                              Content="{l:Loc Option.Filters}" FontSize="11" Margin="0,0,12,0" />
                     <CheckBox Style="{StaticResource ModernCheckBox}"
                               IsChecked="{Binding MoveMode}"
-                              Content="move" FontSize="11" Margin="0,0,12,0" />
+                              Content="{l:Loc Option.Move}" FontSize="11" Margin="0,0,12,0" />
                     <CheckBox Style="{StaticResource ModernCheckBox}"
                               IsChecked="{Binding CopyMode}"
-                              Content="copy" FontSize="11" Margin="0,0,12,0" />
+                              Content="{l:Loc Option.Copy}" FontSize="11" Margin="0,0,12,0" />
                     <CheckBox Style="{StaticResource ModernCheckBox}"
                               IsChecked="{Binding SkipDuplicates}"
-                              Content="skip dupes" FontSize="11"
-                              ToolTip="Files with identical content: skipped in copy mode, moved to _duplicates in move mode (undoable)" />
+                              Content="{l:Loc Option.SkipDupes}" FontSize="11"
+                              ToolTip="{l:Loc Option.SkipDupesTip}" />
                 </StackPanel>
 
                 <!-- Organize / Undo / History Buttons -->
@@ -1269,7 +1301,7 @@
                                 <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
                             </Style>
                         </Button.Style>
-                        <TextBlock Text="Undo" FontSize="14" />
+                        <TextBlock Text="{l:Loc Undo}" FontSize="14" />
                     </Button>
 
                     <Button Grid.Column="2" x:Name="HistoryButton"
@@ -1283,7 +1315,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE81C;" FontFamily="Segoe MDL2 Assets"
                                        FontSize="12" VerticalAlignment="Center" Margin="0,0,4,0" />
-                            <TextBlock Text="History" FontSize="14" />
+                            <TextBlock Text="{l:Loc History.Button}" FontSize="14" />
                         </StackPanel>
                     </Button>
                 </Grid>
@@ -1304,7 +1336,7 @@
                             </Grid.RowDefinitions>
 
                             <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-                                <TextBlock Text="Organizing History"
+                                <TextBlock Text="{l:Loc History.Title}"
                                            Foreground="{StaticResource PrimaryTextBrush}"
                                            FontSize="14" FontWeight="SemiBold"
                                            VerticalAlignment="Center" />
@@ -1312,7 +1344,7 @@
                                         Command="{Binding ClearHistoryCommand}"
                                         Content="&#xE74D;" FontFamily="Segoe MDL2 Assets"
                                         FontSize="12" Padding="6" Margin="8,0,0,0"
-                                        ToolTip="Clear History" />
+                                        ToolTip="{l:Loc History.Clear}" />
                             </StackPanel>
 
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="240">
@@ -1347,8 +1379,7 @@
                                                                            FontSize="11" />
                                                                 <TextBlock Foreground="{StaticResource SecondaryTextBrush}"
                                                                            FontSize="11" Margin="8,0,0,0">
-                                                                    <Run Text="{Binding Moves.Count, Mode=OneWay}" />
-                                                                    <Run Text="files" />
+                                                                    <Run Text="{Binding Moves.Count, Mode=OneWay, Converter={StaticResource FileCount}}" />
                                                                 </TextBlock>
                                                             </StackPanel>
                                                         </StackPanel>
@@ -1358,7 +1389,7 @@
                                                                 Content="&#xE7A7;" FontFamily="Segoe MDL2 Assets"
                                                                 FontSize="14" Padding="6" Cursor="Hand"
                                                                 VerticalAlignment="Center"
-                                                                ToolTip="Undo this operation"
+                                                                ToolTip="{l:Loc History.UndoTip}"
                                                                 Background="Transparent" BorderThickness="0"
                                                                 Foreground="{DynamicResource PrimaryTextBrush}">
                                                             <Button.Style>
@@ -1378,7 +1409,7 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
 
-                                    <TextBlock Text="No history yet"
+                                    <TextBlock Text="{l:Loc History.Empty}"
                                                Foreground="{StaticResource SecondaryTextBrush}"
                                                FontSize="12" FontStyle="Italic"
                                                HorizontalAlignment="Center" Margin="0,8">
@@ -1404,7 +1435,7 @@
                            HorizontalAlignment="Center"
                            FontSize="12" Margin="0,0,0,6"
                            Foreground="{StaticResource SecondaryTextBrush}">
-                    <Run Text="Destination" />
+                    <Run Text="{l:Loc Preview.Destination}" />
                     <Run Text=" &#x2192; " />
                     <Run Text="{Binding DestinationDisplay, Mode=OneWay}" />
                 </TextBlock>
@@ -1428,7 +1459,7 @@
                                 <Border.InputBindings>
                                     <MouseBinding MouseAction="LeftClick"
                                                   Command="{Binding DataContext.ToggleCategoryCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                  CommandParameter="{Binding Name}" />
+                                                  CommandParameter="{Binding CategoryKey}" />
                                 </Border.InputBindings>
                                 <Border.Style>
                                     <Style TargetType="Border">
@@ -1503,7 +1534,7 @@
                                 <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets"
                                            FontSize="12" VerticalAlignment="Center"
                                            Margin="0,0,4,0" Foreground="{StaticResource WarningBrush}" />
-                                <TextBlock Text="DESTINATION" FontFamily="Segoe UI"
+                                <TextBlock Text="{l:Loc Preview.DestinationCaps}" FontFamily="Segoe UI"
                                            FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
@@ -1522,7 +1553,7 @@
                         <!-- Tree view -->
                         <Button Command="{Binding SetViewModeCommand}"
                                 CommandParameter="{x:Static models:FileViewMode.Tree}"
-                                ToolTip="Tree" Padding="8,5" Margin="2,0">
+                                ToolTip="{l:Loc View.Tree}" Padding="8,5" Margin="2,0">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
                                     <Style.Triggers>
@@ -1538,7 +1569,7 @@
                         <!-- Icons view -->
                         <Button Command="{Binding SetViewModeCommand}"
                                 CommandParameter="{x:Static models:FileViewMode.Icons}"
-                                ToolTip="Icons" Padding="8,5" Margin="2,0">
+                                ToolTip="{l:Loc View.Icons}" Padding="8,5" Margin="2,0">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
                                     <Style.Triggers>
@@ -1554,7 +1585,7 @@
                         <!-- List view -->
                         <Button Command="{Binding SetViewModeCommand}"
                                 CommandParameter="{x:Static models:FileViewMode.List}"
-                                ToolTip="List" Padding="8,5" Margin="2,0">
+                                ToolTip="{l:Loc View.List}" Padding="8,5" Margin="2,0">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
                                     <Style.Triggers>
@@ -1570,7 +1601,7 @@
                         <!-- Details view -->
                         <Button Command="{Binding SetViewModeCommand}"
                                 CommandParameter="{x:Static models:FileViewMode.Details}"
-                                ToolTip="Details" Padding="8,5" Margin="2,0">
+                                ToolTip="{l:Loc View.Details}" Padding="8,5" Margin="2,0">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
                                     <Style.Triggers>
@@ -1587,7 +1618,7 @@
                         <Border Width="1" Background="{StaticResource BorderBrush}" Margin="8,2" />
 
                         <!-- Expand all -->
-                        <Button ToolTip="Expand All" Padding="8,5" Margin="2,0">
+                        <Button ToolTip="{l:Loc View.ExpandAll}" Padding="8,5" Margin="2,0">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
                                     <Setter Property="Command" Value="{Binding ExpandAllViewCommand}" />
@@ -1602,7 +1633,7 @@
                                        Foreground="{StaticResource PrimaryTextBrush}" />
                         </Button>
                         <!-- Collapse all -->
-                        <Button ToolTip="Collapse All" Padding="8,5" Margin="2,0">
+                        <Button ToolTip="{l:Loc View.CollapseAll}" Padding="8,5" Margin="2,0">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
                                     <Setter Property="Command" Value="{Binding CollapseAllViewCommand}" />
@@ -1627,7 +1658,7 @@
                             <TextBlock Text="{Binding FocusText}" VerticalAlignment="Center"
                                        Foreground="{StaticResource AccentBrush}"
                                        FontSize="12" FontWeight="SemiBold" />
-                            <Button Command="{Binding ClearFocusCommand}" ToolTip="Show all groups"
+                            <Button Command="{Binding ClearFocusCommand}" ToolTip="{l:Loc View.ShowAll}"
                                     Style="{StaticResource IconButton}" Padding="6,2" Margin="4,0,0,0">
                                 <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10"
                                            Foreground="{StaticResource PrimaryTextBrush}" />

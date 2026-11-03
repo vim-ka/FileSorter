@@ -1,3 +1,4 @@
+using FileSorter.Localization;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -13,6 +14,8 @@ public sealed class TrayIcon : IDisposable
     private readonly Icon _icon;
     private readonly ToolStripMenuItem _pauseItem;
     private readonly ToolStripMenuItem _dropZoneItem;
+    private readonly ToolStripMenuItem _openItem;
+    private readonly ToolStripMenuItem _exitItem;
     private bool _pausedAll;
 
     public event Action? OpenRequested;
@@ -25,15 +28,17 @@ public sealed class TrayIcon : IDisposable
         _icon = LoadIcon();
 
         var menu = new ContextMenuStrip();
-        var openItem = new ToolStripMenuItem("Open", null, (_, _) => OpenRequested?.Invoke());
-        openItem.Font = new Font(openItem.Font, System.Drawing.FontStyle.Bold); // the double-click action
-        _pauseItem = new ToolStripMenuItem("Pause all", null, (_, _) => PauseAllToggled?.Invoke());
-        menu.Items.Add(openItem);
+        _openItem = new ToolStripMenuItem("", null, (_, _) => OpenRequested?.Invoke());
+        _openItem.Font = new Font(_openItem.Font, System.Drawing.FontStyle.Bold); // the double-click action
+        _pauseItem = new ToolStripMenuItem("", null, (_, _) => PauseAllToggled?.Invoke());
+        menu.Items.Add(_openItem);
         menu.Items.Add(_pauseItem);
-        _dropZoneItem = new ToolStripMenuItem("Drop zone", null, (_, _) => DropZoneToggled?.Invoke());
+        _dropZoneItem = new ToolStripMenuItem("", null, (_, _) => DropZoneToggled?.Invoke());
         menu.Items.Add(_dropZoneItem);
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(new ToolStripMenuItem("Exit", null, (_, _) => ExitRequested?.Invoke()));
+        _exitItem = new ToolStripMenuItem("", null, (_, _) => ExitRequested?.Invoke());
+        menu.Items.Add(_exitItem);
+        ApplyTexts();
 
         _notifyIcon = new NotifyIcon
         {
@@ -62,8 +67,17 @@ public sealed class TrayIcon : IDisposable
         set
         {
             _pausedAll = value;
-            _pauseItem.Text = value ? "Resume" : "Pause all";
+            _pauseItem.Text = Strings.Get(value ? "Tray.Resume" : "Tray.PauseAll");
         }
+    }
+
+    /// <summary>Menu texts in the current UI language (again after a language switch).</summary>
+    public void ApplyTexts()
+    {
+        _openItem.Text = Strings.Get("Tray.Open");
+        _pauseItem.Text = Strings.Get(_pausedAll ? "Tray.Resume" : "Tray.PauseAll");
+        _dropZoneItem.Text = Strings.Get("Tray.DropZone");
+        _exitItem.Text = Strings.Get("Tray.Exit");
     }
 
     /// <summary>The drop zone is shown: its menu item is checked.</summary>

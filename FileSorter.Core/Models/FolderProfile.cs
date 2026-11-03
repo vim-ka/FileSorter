@@ -22,6 +22,11 @@ public class FolderProfile
     public List<RoutingRule> Rules { get; set; } = [];
     public UnmatchedFilesMode Unmatched { get; set; } = UnmatchedFilesMode.OrganizeNormally;
     public AutoOrganizeSettings Auto { get; set; } = new();
+    /// <summary>
+    /// Language of the folder names FileSorter creates; set to the UI language when the folder is
+    /// added. Null (profiles from before localization) means English, what those folders already use.
+    /// </summary>
+    public string? FolderLanguage { get; set; }
 
     public static FolderProfile CreateDefault(string fullPath)
     {
@@ -30,7 +35,8 @@ public class FolderProfile
         return new FolderProfile
         {
             FullPath = fullPath,
-            Name = string.IsNullOrEmpty(name) ? fullPath : name
+            Name = string.IsNullOrEmpty(name) ? fullPath : name,
+            FolderLanguage = Localization.Strings.Language
         };
     }
 }

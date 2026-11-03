@@ -1,3 +1,4 @@
+using FileSorter.Localization;
 using System.Windows.Input;
 using FileSorter.Abstractions;
 using FileSorter.Models;
@@ -131,7 +132,7 @@ public partial class MainViewModel
             : Folders.FirstOrDefault(f => PathKey.Equal(f.FullPath, profilePath));
         if (profilePath == null && folder == null)
         {
-            _notifications.ShowInfo(NotificationTitle, "Add a folder in FileSorter first: dropped files are organized with its settings");
+            _notifications.ShowInfo(NotificationTitle, Strings.Get("Drop.NoFolders"));
             return null;
         }
         var profile = folder?.Profile ?? FolderProfile.CreateDefault(profilePath!);
@@ -151,7 +152,7 @@ public partial class MainViewModel
                 var files = await Task.Run(() => DroppedFiles.Collect(paths, includeSubfolders));
                 if (files.Count == 0 || _isShutDown)
                 {
-                    if (!_isShutDown) _notifications.ShowInfo(NotificationTitle, $"{name}: nothing to organize");
+                    if (!_isShutDown) _notifications.ShowInfo(NotificationTitle, Strings.Format("Drop.Nothing", name));
                     return null;
                 }
 
@@ -197,7 +198,7 @@ public partial class MainViewModel
         {
             var failed = operation?.FailedFiles ?? 0;
             _notifications.ShowInfo(NotificationTitle,
-                failed > 0 ? $"{name}: {failed} {(failed == 1 ? "file" : "files")} could not be organized" : $"{name}: nothing to organize");
+                failed > 0 ? Strings.Format("Drop.Failed", name, Strings.Count(failed, "Files")) : Strings.Format("Drop.Nothing", name));
             return null;
         }
 
@@ -207,7 +208,7 @@ public partial class MainViewModel
             {
                 if (_isShutDown) return;
                 if (IsOrganizing)
-                    PinStatus("Another operation is running — undo it from History when it finishes");
+                    PinStatus(Strings.Get("Status.AnotherRunning"));
                 else
                     _ = UndoOperationsAsync(() => ops.Where(_organizer.CanUndoOperation).ToList());
             }));

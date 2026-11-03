@@ -20,11 +20,6 @@ public sealed record PhotoMetadata(DateTime? DateTaken, string? Camera, double? 
 /// </summary>
 public static class PhotoMetadataService
 {
-    public const string NoLocation = "No location";
-    public const string UnknownCountry = "Unknown country";
-    public const string UnknownCity = "Unknown city";
-    public const string UnknownCamera = "Unknown camera";
-
     private static readonly HashSet<string> ExifExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".jpg", ".jpeg", ".tiff", ".tif", ".heic", ".heif", ".webp",
@@ -59,25 +54,27 @@ public static class PhotoMetadataService
         return file.Place;
     }
 
-    /// <summary>Template value of <c>#camera</c>.</summary>
-    public static string CameraText(FileItem file)
+    /// <summary>Template value of <c>#camera</c>; fallbacks in the folder language.</summary>
+    public static string CameraText(FileItem file, string language)
     {
         EnsureLoaded(file);
-        return file.Camera ?? UnknownCamera;
+        return file.Camera ?? FolderNames.UnknownCamera(language);
     }
 
-    /// <summary>Template value of <c>#country</c>.</summary>
-    public static string CountryText(FileItem file)
+    /// <summary>Template value of <c>#country</c>: the Russian name for Russian folder names.</summary>
+    public static string CountryText(FileItem file, string language)
     {
         var place = Place(file);
-        return file.Latitude == null ? NoLocation : place?.Country ?? UnknownCountry;
+        if (file.Latitude == null) return FolderNames.NoLocation(language);
+        if (language == Localization.Strings.Russian && place?.CountryRu is { Length: > 0 } ru) return ru;
+        return place?.Country ?? FolderNames.UnknownCountry(language);
     }
 
-    /// <summary>Template value of <c>#city</c>.</summary>
-    public static string CityText(FileItem file)
+    /// <summary>Template value of <c>#city</c> (GeoNames names, not translated).</summary>
+    public static string CityText(FileItem file, string language)
     {
         var place = Place(file);
-        return file.Latitude == null ? NoLocation : place?.City ?? UnknownCity;
+        return file.Latitude == null ? FolderNames.NoLocation(language) : place?.City ?? FolderNames.UnknownCity(language);
     }
 
     public static PhotoMetadata Read(string path)

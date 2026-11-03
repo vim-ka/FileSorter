@@ -2,7 +2,10 @@ namespace FileSorter.Models;
 
 public class CategoryStats
 {
+    /// <summary>Shown name: the folder name (in the folder's language) or a group name.</summary>
     public string Name { get; set; } = string.Empty;
+    /// <summary>The file category (English key) of a ByType entry, for the legend's filter toggle; null otherwise.</summary>
+    public string? CategoryKey { get; set; }
     public int Count { get; set; }
     public RgbColor Color { get; set; }
     public double Percentage { get; set; }

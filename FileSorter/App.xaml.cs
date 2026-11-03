@@ -1,3 +1,4 @@
+using FileSorter.Localization;
 using System.ComponentModel;
 using System.Windows;
 using FileSorter.Platform;
@@ -10,7 +11,6 @@ namespace FileSorter;
 public partial class App : Application
 {
     private const string TrayHintTitle = "FileSorter";
-    private const string TrayHintText = "FileSorter keeps running in the tray";
 
     private MainViewModel? _viewModel;
     private TrayIcon? _tray;
@@ -45,6 +45,7 @@ public partial class App : Application
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
         var settings = SettingsService.Load();
+        Strings.SetLanguage(settings.Language); // before any window or view model text is made
         ApplyTheme(settings.IsDarkTheme);
 
         var autostart = new RegistryAutostartService();
@@ -71,6 +72,7 @@ public partial class App : Application
         _tray.Visible = _viewModel.KeepRunningInBackground;
         _tray.PausedAll = _viewModel.PauseAll;
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        _viewModel.LanguageChanged += OnLanguageChanged;
 
         // Autostart (--tray) or a click on a toast from an earlier run: stay in the tray when there
         // is something to run in the background; otherwise a tray-less start would be invisible
@@ -107,6 +109,19 @@ public partial class App : Application
         // Nothing keeps the program in the tray: don't leave it running invisibly
         if (!IsExiting && !_viewModel.KeepRunningInBackground && MainWindow is not { IsVisible: true })
             ShowMainWindow();
+    }
+
+    /// <summary>New UI language: windows are recreated (texts are read when XAML loads), the tray menu relabeled.</summary>
+    private void OnLanguageChanged()
+    {
+        _tray?.ApplyTexts();
+        if (_dropZone != null)
+        {
+            _dropZone.Close();
+            UpdateDropZone();
+        }
+        if (MainWindow is MainWindow { IsVisible: true })
+            RecreateMainWindow();
     }
 
     /// <summary>Shows or closes the floating drop target to match the setting.</summary>
@@ -146,7 +161,7 @@ public partial class App : Application
     internal void OnHiddenToTray()
     {
         if (_viewModel == null || _viewModel.TrayHintShown) return;
-        _tray?.ShowHint(TrayHintTitle, TrayHintText);
+        _tray?.ShowHint(TrayHintTitle, Strings.Get("Tray.Hint"));
         _viewModel.TrayHintShown = true;
     }
 
@@ -220,7 +235,12 @@ public partial class App : Application
     public static void SwitchTheme(bool isDark)
     {
         ApplyTheme(isDark);
+        RecreateMainWindow();
+    }
 
+    /// <summary>Replaces the main window by a new one with the same view model, place and layout.</summary>
+    private static void RecreateMainWindow()
+    {
         var oldWindow = Current.MainWindow;
         var newWindow = new MainWindow { DataContext = oldWindow?.DataContext };
         if (oldWindow != null)

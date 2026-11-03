@@ -1,3 +1,4 @@
+using FileSorter.Localization;
 using FileSorter.Models;
 using FileSorter.ViewModels;
 
@@ -47,7 +48,7 @@ public static class PreviewBuilder
             var preview = FileOrganizerService.GeneratePreview(source.Files, source.Request);
             var root = new PreviewItem
             {
-                Name = $"{(multi ? source.FolderName : "Destination")} → {DestinationDisplay(source.Request)}",
+                Name = $"{(multi ? source.FolderName : Strings.Get("Preview.Destination"))} → {DestinationDisplay(source.Request)}",
                 IsFolder = true,
                 Icon = ""
             };
@@ -88,7 +89,7 @@ public static class PreviewBuilder
 
     private static string DestinationDisplay(OrganizeRequest request) =>
         string.IsNullOrEmpty(request.DestinationFolder)
-            ? "Folder"
+            ? Strings.Get("Dest.DefaultFolder")
             : Path.GetFileName(request.DestinationFolder) is { Length: > 0 } name ? name : request.DestinationFolder;
 
     /// <summary>Every category of the scanned files; categories filtered out show as unselected with no sweep.</summary>
@@ -130,7 +131,8 @@ public static class PreviewBuilder
             // filtered out: every file of the category, i.e. what checking it would add
             stats.Add(new CategoryStats
             {
-                Name = kv.Key, GroupNames = [kv.Key],
+                Name = FolderNames.Category(kv.Key, source.Request.FolderLanguage), CategoryKey = kv.Key,
+                GroupNames = [FolderNames.Category(kv.Key, source.Request.FolderLanguage)],
                 Count = isSelected ? groupCount : kv.Value, Color = colors[colorIndex % colors.Count],
                 Percentage = pct * 100, StartAngle = angle,
                 SweepAngle = sweep, IsSelected = isSelected
@@ -163,7 +165,7 @@ public static class PreviewBuilder
         if (restGroups > 0)
         {
             var shownNames = shown.Select(g => g.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            entries.Add(($"+{restGroups} more", restCount, all.Select(g => g.Name).Where(n => !shownNames.Contains(n)).ToList(), true));
+            entries.Add((Strings.Format("Chart.More", restGroups), restCount, all.Select(g => g.Name).Where(n => !shownNames.Contains(n)).ToList(), true));
         }
         foreach (var (name, count, names, isRest) in entries)
         {

@@ -1,3 +1,4 @@
+using FileSorter.Localization;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -46,7 +47,7 @@ public partial class MainViewModel : ObservableObject
     private bool _applyingProfile;
     private bool _isOrganizing;
     private int _progress;
-    private string _statusText = "Check a folder to organize it";
+    private string _statusText = Strings.Get("Status.CheckFolder");
     private int _totalFiles;
     private bool _isDarkTheme = true;
     private bool _showHistory;
@@ -90,7 +91,7 @@ public partial class MainViewModel : ObservableObject
     public IReadOnlyList<FolderViewModel> OrganizeTargets => Folders.Where(f => f.IsChecked).ToList();
 
     public string OrganizeButtonText =>
-        OrganizeTargets.Count is var n && n > 1 ? $"ORGANIZE {n} FOLDERS" : "ORGANIZE";
+        OrganizeTargets.Count is var n && n > 1 ? Strings.Format("Organize.ButtonFolders", n) : Strings.Get("Organize.Button");
 
     /// <summary>Writes a per-folder option into the selected profile; true if it changed.</summary>
     private bool SetProfileValue<T>(T current, T value, Action<FolderProfile, T> assign,
@@ -142,7 +143,8 @@ public partial class MainViewModel : ObservableObject
     }
 
     public string DestinationDisplay =>
-        string.IsNullOrEmpty(DestinationFolder) ? "Folder" : Path.GetFileName(DestinationFolder) ?? "Folder";
+        string.IsNullOrEmpty(DestinationFolder) ? Strings.Get("Dest.DefaultFolder")
+            : Path.GetFileName(DestinationFolder) ?? Strings.Get("Dest.DefaultFolder");
 
     public string DestinationSubfolderPattern
     {
@@ -272,27 +274,23 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Name of the focused chart segment, or null when the whole preview is shown.</summary>
     public string? FocusedGroup => _focus?.Name;
     public bool HasFocus => _focus != null;
-    public string FocusText => _focus == null ? "" : $"Showing: {_focus.Name}";
+    public string FocusText => _focus == null ? "" : Strings.Format("Status.Showing", _focus.Name);
     public string ChartTotalText => (_focus == null ? TotalFiles : _focusedFileCount).ToString();
-    public string ChartSubText => _focus == null ? "TOTAL ITEMS" : _focus.Name.ToUpperInvariant();
+    public string ChartSubText => _focus == null ? Strings.Get("Chart.TotalItems") : _focus.Name.ToUpper(Strings.Culture);
 
     /// <summary>"RULES ON" while at least one rule is effective (enabled, complete, with a destination).</summary>
-    public string RulesActiveText => _profile.Rules.Any(r => r.Snapshot() != null) ? "RULES ON" : "";
+    public string RulesActiveText => _profile.Rules.Any(r => r.Snapshot() != null) ? Strings.Get("Chart.RulesOn") : "";
 
     /// <summary>Groups in the last preview; the chart shows at most <see cref="PreviewBuilder.MaxStatsGroups"/>.</summary>
     private int _groupCount;
 
     public string TypeCountText => SelectedMethod switch
     {
-        OrganizeMethod.ByType => $"{CategoryStatsItems.Count} Types",
-        OrganizeMethod.ByExtension => $"{_groupCount} Extensions",
-        OrganizeMethod.ByDate => $"{_groupCount} Dates",
-        OrganizeMethod.ByAlphabet => $"{_groupCount} Letters",
-        OrganizeMethod.BySize => $"{_groupCount} Sizes",
-        OrganizeMethod.ByDateTaken => $"{_groupCount} Dates",
-        OrganizeMethod.ByName => $"{_groupCount} Names",
-        OrganizeMethod.Batch => $"{_groupCount} Batches",
-        _ => $"{_groupCount} Groups"
+        OrganizeMethod.ByType => Strings.Format("Groups.ByType", CategoryStatsItems.Count),
+        OrganizeMethod.ByExtension or OrganizeMethod.ByDate or OrganizeMethod.ByAlphabet or OrganizeMethod.BySize
+            or OrganizeMethod.ByDateTaken or OrganizeMethod.ByName or OrganizeMethod.Batch
+            => Strings.Format($"Groups.{SelectedMethod}", _groupCount),
+        _ => Strings.Format("Groups.Other", _groupCount)
     };
 
     public bool CanUndo => _organizer.LastUndoableRun.Count > 0;
@@ -455,7 +453,7 @@ public partial class MainViewModel : ObservableObject
         };
         BrowseRuleDestinationCommand = new RelayCommand(p =>
         {
-            if (p is RoutingRuleViewModel r && _dialogs.PickFolder("Select Rule Destination") is { } path)
+            if (p is RoutingRuleViewModel r && _dialogs.PickFolder(Strings.Get("Dialog.SelectRuleDestination")) is { } path)
                 r.Destination = path;
         });
         SetMethodCommand = new RelayCommand(p =>
@@ -727,7 +725,7 @@ public partial class MainViewModel : ObservableObject
     private void AddFolder()
     {
         if (IsOrganizing) return;
-        var path = _dialogs.PickFolder("Select Source Folder");
+        var path = _dialogs.PickFolder(Strings.Get("Dialog.SelectSource"));
         if (path == null) return;
 
         var folder = Folders.FirstOrDefault(f => PathKey.Equal(f.FullPath, path));
@@ -775,7 +773,7 @@ public partial class MainViewModel : ObservableObject
         nameof(SelectedBatchSize), nameof(DestinationSubfolderPattern),
         nameof(SelectedDateGranularity), nameof(ApplyFilters), nameof(DestinationFolder),
         nameof(DestinationDisplay), nameof(CopyMode), nameof(MoveMode), nameof(IncludeSubfolders),
-        nameof(SkipDuplicates), nameof(Unmatched), nameof(RulesActiveText)
+        nameof(SkipDuplicates), nameof(Unmatched), nameof(RulesActiveText), nameof(FolderLanguage)
     ];
 
     /// <summary>
@@ -813,7 +811,7 @@ public partial class MainViewModel : ObservableObject
 
     private void SelectDestinationFolder()
     {
-        var folder = _dialogs.PickFolder("Select Destination Folder");
+        var folder = _dialogs.PickFolder(Strings.Get("Dialog.SelectDestination"));
         if (folder != null)
             DestinationFolder = folder;
     }
@@ -871,7 +869,7 @@ public partial class MainViewModel : ObservableObject
             IsScanning = false;
             OrganizeCommand.RaiseCanExecuteChanged();
             await RefreshPreviewAsync();
-            StatusText = _pinnedStatus ?? "Check a folder to organize it";
+            StatusText = _pinnedStatus ?? Strings.Get("Status.CheckFolder");
             return;
         }
 
@@ -933,7 +931,7 @@ public partial class MainViewModel : ObservableObject
 
                     files.AddRange(batch);
                     OnFolderScanned(folder, files);
-                    if (_pinnedStatus == null) StatusText = $"Scanning... {ScannedCount} files found";
+                    if (_pinnedStatus == null) StatusText = Strings.Format("Status.Scanning", ScannedCount);
                     RefreshPreviewThrottled();
                 });
             }, 50, ct);
@@ -955,7 +953,7 @@ public partial class MainViewModel : ObservableObject
                 OnFolderScanned(folder, files);
                 if (_scanCts.Count == 0)
                 {
-                    if (_pinnedStatus == null) StatusText = $"{ScannedCount} files found";
+                    if (_pinnedStatus == null) StatusText = Strings.Format("Status.FilesFound", ScannedCount);
                     IsScanning = false;
                     // A throttled refresh queued by the last batch will run within 200ms anyway —
                     // don't do the full recomputation twice. (Not RefreshPreviewDeferred: this
@@ -1120,7 +1118,7 @@ public partial class MainViewModel : ObservableObject
 
         IsOrganizing = true;
         Progress = 0;
-        StatusText = "Organizing files...";
+        StatusText = Strings.Get("Status.Organizing");
 
         try
         {
@@ -1133,28 +1131,29 @@ public partial class MainViewModel : ObservableObject
                 // Auto-organize may have started on this folder since the command was enabled
                 if (!_gate.TryEnter(request.SourceFolder))
                 {
-                    parts.Add(jobs.Count == 1 ? "Folder is busy (auto-organize is running), try again" : $"{name}: busy, skipped");
+                    parts.Add(jobs.Count == 1 ? Strings.Get("Status.Busy") : Strings.Format("Status.BusySkipped", name));
                     continue;
                 }
                 try
                 {
                     if (!Directory.Exists(request.SourceFolder))
-                        throw new DirectoryNotFoundException("folder not found");
+                        throw new DirectoryNotFoundException(Strings.Get("Status.FolderNotFound"));
 
                     var result = await _organizer.OrganizeAsync(files, request, run, progressReporter, _organizeCts.Token);
                     var summary = Summary(result, request.CopyMode);
-                    parts.Add(jobs.Count == 1 ? $"Done! {summary.Moved} files {summary.Details}" : $"{name}: {summary.Moved} {summary.Details}");
+                    parts.Add(jobs.Count == 1 ? Strings.Format("Status.Done", summary.Moved, summary.Details)
+                        : Strings.Format("Status.DoneFolder", name, summary.Moved, summary.Details));
                 }
                 catch (Exception ex)
                 {
                     if (jobs.Count == 1)
                     {
-                        parts.Add($"Error: {ex.Message}");
-                        _dialogs.ShowError("Error", ex.Message);
+                        parts.Add(Strings.Format("Status.Error", ex.Message));
+                        _dialogs.ShowError(Strings.Get("Dialog.Error"), ex.Message);
                     }
                     else
                     {
-                        parts.Add($"{name}: error: {ex.Message}");
+                        parts.Add(Strings.Format("Status.FolderError", name, ex.Message));
                     }
                 }
                 finally
@@ -1170,8 +1169,8 @@ public partial class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = $"Error: {ex.Message}";
-            _dialogs.ShowError("Error", ex.Message);
+            StatusText = Strings.Format("Status.Error", ex.Message);
+            _dialogs.ShowError(Strings.Get("Dialog.Error"), ex.Message);
         }
         finally
         {
@@ -1183,13 +1182,13 @@ public partial class MainViewModel : ObservableObject
     /// <summary>"12" and "moved, 2 duplicates skipped, 1 failed" for the status bar.</summary>
     private static (int Moved, string Details) Summary(OrganizeOperation result, bool copyMode)
     {
-        var action = copyMode ? "copied" : "moved";
+        var action = Strings.Get(copyMode ? "Summary.Copied" : "Summary.Moved");
         var dupeInfo = result.SkippedDuplicates > 0
             ? copyMode
-                ? $", {result.SkippedDuplicates} duplicates skipped"
-                : $", {result.SkippedDuplicates} duplicates moved to {FileOrganizerService.DuplicatesFolderName}"
+                ? Strings.Format("Summary.DupesSkipped", result.SkippedDuplicates)
+                : Strings.Format("Summary.DupesMoved", result.SkippedDuplicates, FileOrganizerService.DuplicatesFolderName)
             : "";
-        var failInfo = result.FailedFiles > 0 ? $", {result.FailedFiles} failed" : "";
+        var failInfo = result.FailedFiles > 0 ? Strings.Format("Summary.Failed", result.FailedFiles) : "";
         return (result.Moves.Count(m => !m.WasDuplicate), $"{action}{dupeInfo}{failInfo}");
     }
 
@@ -1225,7 +1224,7 @@ public partial class MainViewModel : ObservableObject
         if (first.Count == 0 || !_organizer.CanUndoOperation(first[0])) return;
 
         IsOrganizing = true;
-        StatusText = "Undoing operation...";
+        StatusText = Strings.Get("Status.Undoing");
         Progress = 0;
 
         var undone = new List<OrganizeOperation>();
@@ -1266,17 +1265,17 @@ public partial class MainViewModel : ObservableObject
                 }
             }
 
-            var busyInfo = busy > 0 ? $"; {busy} skipped (folder busy), try again" : "";
+            var busyInfo = busy > 0 ? Strings.Format("Status.UndoBusy", busy) : "";
             PinStatus((failed == 0
-                ? $"Undo complete! {restored} files restored"
-                : $"Undo partially complete: {restored} files restored, {failed} could not be restored") + busyInfo);
+                ? Strings.Format("Status.UndoDone", restored)
+                : Strings.Format("Status.UndoPartial", restored, failed)) + busyInfo);
             OnPropertyChanged(nameof(CanUndo));
             RefreshHistory();
             await SyncScansAsync(keepStatus: true, rescanAll: true);
         }
         catch (Exception ex)
         {
-            StatusText = $"Undo error: {ex.Message}";
+            StatusText = Strings.Format("Status.UndoError", ex.Message);
         }
         finally
         {
@@ -1398,8 +1397,8 @@ public partial class MainViewModel : ObservableObject
         _focusedFileCount = shown.FileCount;
         OnPropertyChanged(nameof(ChartTotalText));
         StatusText = _pinnedStatus ?? (_focus == null
-            ? $"{full.FileCount} of {_lastScanned} files will be organized"
-            : $"Showing {_focus.Name} only — ORGANIZE still applies to all {full.FileCount} files");
+            ? Strings.Format("Status.WillOrganize", full.FileCount, _lastScanned)
+            : Strings.Format("Status.FocusOnly", _focus.Name, full.FileCount));
     }
 
     private void RefreshHistory()

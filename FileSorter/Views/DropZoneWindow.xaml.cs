@@ -1,3 +1,4 @@
+using FileSorter.Localization;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -66,12 +67,12 @@ public partial class DropZoneWindow : Window
         Glyph.Foreground = brush;
         Progress.Foreground = brush;
         DragTint.Background = new SolidColorBrush(Color.FromArgb(0x40, color.R, color.G, color.B));
-        FolderName.Text = folder?.Name ?? "No folder";
+        FolderName.Text = folder?.Name ?? Strings.Get("Drop.NoFolder");
         ToolTip = folder == null
-            ? "Add a folder in FileSorter first"
-            : $"Drop files here: they are organized like {folder.Name}"
-              + $"{(string.IsNullOrEmpty(folder.Profile.DestinationFolder) ? "" : $" into {folder.Profile.DestinationFolder}")}"
-              + "\nRight click to choose another folder";
+            ? Strings.Get("Drop.AddFolderFirst")
+            : Strings.Format("Drop.Tip", folder.Name)
+              + (string.IsNullOrEmpty(folder.Profile.DestinationFolder) ? "" : Strings.Format("Drop.TipInto", folder.Profile.DestinationFolder))
+              + "\n" + Strings.Get("Drop.TipMenu");
         Progress.Visibility = _vm.IsDropRunning ? Visibility.Visible : Visibility.Collapsed;
         Progress.Value = _vm.DropProgress;
         Cursor = _vm.DropZoneLocked ? Cursors.Arrow : Cursors.SizeAll;
@@ -130,7 +131,7 @@ public partial class DropZoneWindow : Window
     {
         var menu = new ContextMenu();
         if (_vm.Folders.Count == 0)
-            menu.Items.Add(new MenuItem { Header = "No folders yet — add one in FileSorter", IsEnabled = false });
+            menu.Items.Add(new MenuItem { Header = Strings.Get("Drop.MenuNoFolders"), IsEnabled = false });
         foreach (var folder in _vm.Folders)
         {
             var item = new MenuItem
@@ -149,13 +150,13 @@ public partial class DropZoneWindow : Window
             menu.Items.Add(item);
         }
         menu.Items.Add(new Separator());
-        var lockItem = new MenuItem { Header = "Lock position", IsCheckable = true, IsChecked = _vm.DropZoneLocked };
+        var lockItem = new MenuItem { Header = Strings.Get("Drop.MenuLock"), IsCheckable = true, IsChecked = _vm.DropZoneLocked };
         lockItem.Click += (_, _) => _vm.DropZoneLocked = !_vm.DropZoneLocked;
         menu.Items.Add(lockItem);
-        var open = new MenuItem { Header = "Open FileSorter" };
+        var open = new MenuItem { Header = Strings.Get("Drop.MenuOpen") };
         open.Click += (_, _) => (Application.Current as App)?.ShowMainWindow();
         menu.Items.Add(open);
-        var hide = new MenuItem { Header = "Hide drop zone" };
+        var hide = new MenuItem { Header = Strings.Get("Drop.MenuHide") };
         hide.Click += (_, _) => _vm.DropZoneEnabled = false;
         menu.Items.Add(hide);
         return menu;

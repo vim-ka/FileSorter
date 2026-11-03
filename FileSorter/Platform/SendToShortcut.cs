@@ -1,3 +1,4 @@
+using FileSorter.Localization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
@@ -32,7 +33,7 @@ public sealed class SendToShortcut : ISendToShortcut
             }
             if (!RegistryAutostartService.IsAppExecutable(Environment.ProcessPath)) return;
             Write(ShortcutPath, Environment.ProcessPath!, DropCommand.DropArgument,
-                "Organize with FileSorter (the drop zone's folder)");
+                Strings.Get("Drop.SendToDescription"));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or COMException)
         {
