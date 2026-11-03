@@ -34,11 +34,15 @@ public sealed record RoutingRuleSnapshot(
     /// <summary>No folder: matching files are organized by the method/template like unmatched ones.</summary>
     public bool OrganizesNormally => Destination.Length == 0;
 
-    /// <summary>A rule without conditions matches every file.</summary>
+    /// <summary>
+    /// A rule without conditions matches every file. Conditions that read the file (content)
+    /// are checked last, so a cheaper condition can decide first.
+    /// </summary>
     public bool Matches(FileItem file)
     {
         if (Conditions.Count == 0) return true;
-        return MatchAll ? Conditions.All(c => c.Matches(file)) : Conditions.Any(c => c.Matches(file));
+        var ordered = Conditions.OrderBy(c => c.IsExpensive); // stable: keeps the user's order otherwise
+        return MatchAll ? ordered.All(c => c.Matches(file)) : ordered.Any(c => c.Matches(file));
     }
 
     /// <summary>

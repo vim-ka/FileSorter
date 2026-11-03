@@ -1,4 +1,5 @@
 using System.Globalization;
+using FileSorter.Services;
 
 namespace FileSorter.Models;
 
@@ -46,6 +47,7 @@ public record FilterRuleSnapshot(RuleField Field, RuleOperator Operator, string 
     {
         RuleField.DateCreated or RuleField.DateModified => [RuleOperator.LastDays],
         RuleField.Size => [RuleOperator.GreaterThan, RuleOperator.LessThan],
+        RuleField.Content => [RuleOperator.Contains],
         _ => [RuleOperator.Contains, RuleOperator.Is, RuleOperator.StartsWith, RuleOperator.EndsWith]
     };
 
@@ -70,6 +72,9 @@ public record FilterRuleSnapshot(RuleField Field, RuleOperator Operator, string 
                 | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out megabytes)
         && double.IsFinite(megabytes);
 
+    /// <summary>Reads the file (see <see cref="FileContent"/>) — rules check such conditions last.</summary>
+    public bool IsExpensive => Field == RuleField.Content;
+
     /// <summary>A condition that can't be evaluated never matches (its rule is inert anyway).</summary>
     public bool Matches(FileItem file)
     {
@@ -78,7 +83,7 @@ public record FilterRuleSnapshot(RuleField Field, RuleOperator Operator, string 
         {
             RuleField.Name => MatchString(file.FileName),
             RuleField.Extension => MatchString(file.Extension.TrimStart('.')),
-            RuleField.Content => MatchString(file.FileName),
+            RuleField.Content => FileContent.Contains(file, Value),
             RuleField.DateCreated => MatchDate(file.DateCreated),
             RuleField.DateModified => MatchDate(file.DateModified),
             RuleField.Size => MatchSize(file.Size),

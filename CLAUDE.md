@@ -26,6 +26,7 @@ MVVM (no framework, hand-rolled). Solution file at root: `FileSorter.sln`, three
 - **Services:**
   - `FileOrganizerService` — scans folders (async with per-file batching), `Plan` groups files into `PlannedGroup`s from an `OrganizeRequest` (routing rules first, then method or template), `GeneratePreview` renders them, `OrganizeAsync`/`UndoOperationAsync` perform move/copy and undo, maintains operation history
   - `FileCategoryService` — static file-extension-to-category mapping (Documents, Images, Videos, etc.)
+  - `FileContent` — text for `Content contains` rule conditions: plain text (BOM, else UTF-8, else the ANSI code page), docx/xlsx/pptx (`<t>` elements only), odt, PDF text layer via PdfPig. Files > 50 MB are skipped, whitespace collapsed, first 1M chars kept; LRU cache by path+size+mtime (32M chars). Rules check content conditions last (`FilterRuleSnapshot.IsExpensive`)
   - `PhotoMetadataService` — reads EXIF DateTaken via the MetadataExtractor package; loaded lazily on demand (only when ByDateTaken or `#datetaken` template is used), not during scanning
   - `PreviewBuilder` — multi-folder preview (one `OrganizeRequest` per checked folder, merged); `PathKey` — normalized, case-insensitive path comparison
   - `CopyJournal` — persistent record (`copy-journal.json`) of source files already copied (path+size+mtime) so repeated copy runs skip unchanged files

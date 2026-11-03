@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="MetadataExtractor" Version="2.8.1" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
   </ItemGroup>
 
   <ItemGroup>

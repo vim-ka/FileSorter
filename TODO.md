@@ -13,7 +13,7 @@ Gap analysis vs. Easy File Organizer (Qiplex). New logic goes into `FileSorter.C
 ## Backlog
 
 - [x] **5. Batch method** — split into chunks of 10/100/1000 (`1-100`, `101-200`, …); folders are named by their full range and existing ones are filled up first
-- [ ] **6. Organize by file content** — rule field `Content` is currently a stub that matches the file name; implement or remove
+- [x] **6. Organize by file content** — rule field `Content` ("contains" only) searches text inside plain-text files, docx/xlsx/pptx/odt and PDF text layers (PdfPig); no OCR
 - [ ] **7. Photo tags** — beyond date taken: camera, location/country, keywords
 - [x] **8. Click on a donut chart segment** shows only that group (display only; click again, the center or the chip's ✕ shows all)
 - [ ] **9. Localization** (at least RU/EN)
