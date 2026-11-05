@@ -14,9 +14,17 @@ internal sealed class FakeDialogs : IDialogService
 {
     public Queue<string?> Folders { get; } = new();
     public List<string> Errors { get; } = [];
+    /// <summary>Answers of <see cref="Confirm"/>; none queued = "No".</summary>
+    public Queue<bool> Answers { get; } = new();
+    public List<string> Questions { get; } = [];
 
     public string? PickFolder(string title) => Folders.Count > 0 ? Folders.Dequeue() : null;
     public void ShowError(string title, string message) => Errors.Add(message);
+    public bool Confirm(string title, string message)
+    {
+        Questions.Add(message);
+        return Answers.Count > 0 && Answers.Dequeue();
+    }
 }
 
 internal sealed class NullThumbnails : IThumbnailProvider

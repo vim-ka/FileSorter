@@ -67,16 +67,11 @@
                             VerticalAlignment="Top"
                             Margin="0,-6,4,0">
                     <Button Style="{StaticResource IconButton}"
-                            Command="{Binding ToggleLanguageCommand}"
-                            Content="{Binding LanguageButtonText}" FontFamily="Segoe UI" FontWeight="SemiBold"
-                            FontSize="11" Foreground="White" Padding="8,6"
-                            AutomationProperties.Name="Language"
-                            ToolTip="{l:Loc Window.ToggleLanguage}" />
-                    <Button Style="{StaticResource IconButton}"
-                            Command="{Binding ToggleThemeCommand}"
-                            Content="&#xE706;" FontFamily="Segoe MDL2 Assets"
+                            Click="SettingsButton_Click"
+                            Content="&#xE713;" FontFamily="Segoe MDL2 Assets"
                             FontSize="12" Foreground="White" Padding="10,6"
-                            ToolTip="{l:Loc Window.ToggleTheme}" />
+                            AutomationProperties.Name="Settings"
+                            ToolTip="{l:Loc Window.Settings}" />
                     <Button Style="{StaticResource IconButton}"
                             Click="MinimizeButton_Click"
                             Content="&#xE949;" FontFamily="Segoe MDL2 Assets"
@@ -309,8 +304,21 @@
                     </ScrollViewer>
                 </Border>
 
-                <!-- ===== AUTO-ORGANIZE (selected folder) + global options ===== -->
-                <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,0,0,8">
+                <!-- ===== AUTO-ORGANIZE (selected folder) + "all paused" banner; app-wide options are in Settings ===== -->
+                <Border Grid.Row="2" Margin="0,0,0,8">
+                    <Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding HasSourceFolder}" Value="False" />
+                                        <Condition Binding="{Binding PauseAll}" Value="False" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
                     <StackPanel>
                         <StackPanel Visibility="{Binding HasSourceFolder, Converter={StaticResource BoolToVis}}">
                             <!-- Title + on/off switch -->
@@ -463,12 +471,12 @@
                                 </StackPanel>
                             </Border>
 
-                            <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,8,0,6" />
+                            <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,8,0,6"
+                                    Visibility="{Binding PauseAll, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
 
-                        <!-- Global pause (also in the tray menu) -->
-                        <Grid Margin="0,0,0,6"
-                              Visibility="{Binding PauseAll, Converter={StaticResource BoolToVis}}">
+                        <!-- Global pause (also in the tray menu and Settings) -->
+                        <Grid Visibility="{Binding PauseAll, Converter={StaticResource BoolToVis}}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
@@ -485,46 +493,6 @@
                                     Padding="8,3">
                                 <TextBlock Text="{l:Loc Auto.ResumeAll}" FontFamily="Segoe UI" FontSize="11" />
                             </Button>
-                        </Grid>
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{l:Loc Auto.StartWithWindows}"
-                                       Foreground="{StaticResource PrimaryTextBrush}"
-                                       FontSize="12" VerticalAlignment="Center"
-                                       ToolTip="{l:Loc Auto.StartWithWindowsTip}" />
-                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}"
-                                      VerticalAlignment="Center" Margin="8,0,0,0"
-                                      IsChecked="{Binding StartWithWindows}"
-                                      AutomationProperties.Name="Start with Windows"
-                                      ToolTip="{l:Loc Auto.StartWithWindowsTip}" />
-                        </Grid>
-
-                        <!-- Floating drop target; its folder is chosen from its right-click menu -->
-                        <Grid Margin="0,8,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Text="{l:Loc Drop.Title}"
-                                           Foreground="{StaticResource PrimaryTextBrush}"
-                                           FontSize="12" />
-                                <TextBlock Foreground="{StaticResource SecondaryTextBrush}" FontSize="11"
-                                           TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
-                                           Visibility="{Binding DropZoneEnabled, Converter={StaticResource BoolToVis}}">
-                                    <Run Text="{l:Loc Drop.Hint}" />
-                                    <Run Text="{Binding DropFolder.Name, Mode=OneWay}" FontWeight="SemiBold" />
-                                </TextBlock>
-                            </StackPanel>
-                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}"
-                                      VerticalAlignment="Center" Margin="8,0,0,0"
-                                      IsChecked="{Binding DropZoneEnabled}"
-                                      AutomationProperties.Name="Drop zone"
-                                      ToolTip="{l:Loc Drop.ToggleTip}" />
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -993,7 +961,7 @@
                                     <Style.Triggers>
                                         <DataTrigger Value="True">
                                             <DataTrigger.Binding>
-                                                <Binding Path="SelectedMethod" Converter="{StaticResource MethodMatch}" ConverterParameter="ByType" />
+                                                <Binding Path="ActiveMethod" Converter="{StaticResource MethodMatch}" ConverterParameter="ByType" />
                                             </DataTrigger.Binding>
                                             <Setter Property="Background" Value="{StaticResource AccentBrush}" />
                                             <Setter Property="Foreground" Value="White" />
@@ -1010,7 +978,7 @@
                                     <Style.Triggers>
                                         <DataTrigger Value="True">
                                             <DataTrigger.Binding>
-                                                <Binding Path="SelectedMethod" Converter="{StaticResource MethodMatch}" ConverterParameter="ByExtension" />
+                                                <Binding Path="ActiveMethod" Converter="{StaticResource MethodMatch}" ConverterParameter="ByExtension" />
                                             </DataTrigger.Binding>
                                             <Setter Property="Background" Value="{StaticResource AccentBrush}" />
                                             <Setter Property="Foreground" Value="White" />
@@ -1027,7 +995,7 @@
                                     <Style.Triggers>
                                         <DataTrigger Value="True">
                                             <DataTrigger.Binding>
-                                                <Binding Path="SelectedMethod" Converter="{StaticResource MethodMatch}" ConverterParameter="ByAlphabet" />
+                                                <Binding Path="ActiveMethod" Converter="{StaticResource MethodMatch}" ConverterParameter="ByAlphabet" />
                                             </DataTrigger.Binding>
                                             <Setter Property="Background" Value="{StaticResource AccentBrush}" />
                                             <Setter Property="Foreground" Value="White" />
@@ -1044,7 +1012,7 @@
                                     <Style.Triggers>
                                         <DataTrigger Value="True">
                                             <DataTrigger.Binding>
-                                                <Binding Path="SelectedMethod" Converter="{StaticResource MethodMatch}" ConverterParameter="BySize" />
+                                                <Binding Path="ActiveMethod" Converter="{StaticResource MethodMatch}" ConverterParameter="BySize" />
                                             </DataTrigger.Binding>
                                             <Setter Property="Background" Value="{StaticResource AccentBrush}" />
                                             <Setter Property="Foreground" Value="White" />
@@ -1061,7 +1029,7 @@
                                     <Style.Triggers>
                                         <DataTrigger Value="True">
                                             <DataTrigger.Binding>
-                                                <Binding Path="SelectedMethod" Converter="{StaticResource MethodMatch}" ConverterParameter="ByDate" />
+                                                <Binding Path="ActiveMethod" Converter="{StaticResource MethodMatch}" ConverterParameter="ByDate" />
                                             </DataTrigger.Binding>
                                             <Setter Property="Background" Value="{StaticResource AccentBrush}" />
                                             <Setter Property="Foreground" Value="White" />
@@ -1078,7 +1046,7 @@
                                     <Style.Triggers>
                                         <DataTrigger Value="True">
                                             <DataTrigger.Binding>
-                                                <Binding Path="SelectedMethod" Converter="{StaticResource MethodMatch}" ConverterParameter="ByDateTaken" />
+                                                <Binding Path="ActiveMethod" Converter="{StaticResource MethodMatch}" ConverterParameter="ByDateTaken" />
                                             </DataTrigger.Binding>
                                             <Setter Property="Background" Value="{StaticResource AccentBrush}" />
                                             <Setter Property="Foreground" Value="White" />
@@ -1095,7 +1063,7 @@
                                     <Style.Triggers>
                                         <DataTrigger Value="True">
                                             <DataTrigger.Binding>
-                                                <Binding Path="SelectedMethod" Converter="{StaticResource MethodMatch}" ConverterParameter="ByName" />
+                                                <Binding Path="ActiveMethod" Converter="{StaticResource MethodMatch}" ConverterParameter="ByName" />
                                             </DataTrigger.Binding>
                                             <Setter Property="Background" Value="{StaticResource AccentBrush}" />
                                             <Setter Property="Foreground" Value="White" />
@@ -1113,7 +1081,7 @@
                                     <Style.Triggers>
                                         <DataTrigger Value="True">
                                             <DataTrigger.Binding>
-                                                <Binding Path="SelectedMethod" Converter="{StaticResource MethodMatch}" ConverterParameter="Batch" />
+                                                <Binding Path="ActiveMethod" Converter="{StaticResource MethodMatch}" ConverterParameter="Batch" />
                                             </DataTrigger.Binding>
                                             <Setter Property="Background" Value="{StaticResource AccentBrush}" />
                                             <Setter Property="Foreground" Value="White" />
@@ -1241,6 +1209,16 @@
                         CornerRadius="10" Padding="12,4" Margin="0,2,0,6"
                         Visibility="{Binding ShowCountBadge, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="{Binding TypeCountText}"
+                               Foreground="{StaticResource AccentBrush}"
+                               FontSize="12" FontWeight="SemiBold" />
+                </Border>
+
+                <!-- The subfolder template overrides the method buttons; clicking one clears it -->
+                <Border Grid.Row="1" HorizontalAlignment="Center"
+                        Background="{StaticResource TertiaryBackgroundBrush}"
+                        CornerRadius="10" Padding="12,4" Margin="0,2,0,6"
+                        Visibility="{Binding UsesTemplate, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding TemplateBadgeText}"
                                Foreground="{StaticResource AccentBrush}"
                                FontSize="12" FontWeight="SemiBold" />
                 </Border>

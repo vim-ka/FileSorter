@@ -6,4 +6,7 @@ public interface IDialogService
     string? PickFolder(string title);
 
     void ShowError(string title, string message);
+
+    /// <summary>A yes/no question; true = yes.</summary>
+    bool Confirm(string title, string message);
 }

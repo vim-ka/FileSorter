@@ -1,5 +1,5 @@
-using System.Windows.Input;
 using FileSorter.Localization;
+using FileSorter.Services;
 
 namespace FileSorter.ViewModels;
 
@@ -12,20 +12,33 @@ public partial class MainViewModel
     /// <summary>The UI language: "en" or "ru" (<see cref="Strings.Language"/>).</summary>
     public string Language => Strings.Language;
 
-    /// <summary>The title bar button: the current language.</summary>
-    public string LanguageButtonText => Strings.Language.ToUpperInvariant();
+    /// <summary>The language setting meaning "like Windows" (<see cref="AppSettings.Language"/> = null).</summary>
+    public const string SystemLanguage = "system";
 
-    private RelayCommand? _toggleLanguageCommand;
-    public ICommand ToggleLanguageCommand => _toggleLanguageCommand ??= new RelayCommand(_ =>
-        SetLanguage(Strings.Language == Strings.English ? Strings.Russian : Strings.English));
+    /// <summary>Choices of the settings window: like Windows, English, Russian.</summary>
+    public IReadOnlyList<string> LanguageSettings { get; } = [SystemLanguage, Strings.English, Strings.Russian];
 
-    /// <summary>Switches the UI language and remembers it; folder names on disk keep their profiles' languages.</summary>
-    public void SetLanguage(string language)
+    /// <summary>The chosen language: <see cref="SystemLanguage"/>, "en" or "ru".</summary>
+    public string LanguageSetting
     {
-        if (!Strings.Languages.Contains(language)) return;
-        _settings.Language = language;
-        SaveSettingsInBackground();
-        if (language == Strings.Language) return;
+        get => _settings.Language ?? SystemLanguage;
+        set => SetLanguage(value == SystemLanguage ? null : value);
+    }
+
+    /// <summary>
+    /// Switches the UI language (null = like Windows) and remembers it; folder names on disk keep
+    /// their profiles' languages.
+    /// </summary>
+    public void SetLanguage(string? language)
+    {
+        if (language != null && !Strings.Languages.Contains(language)) return;
+        if (_settings.Language != language)
+        {
+            _settings.Language = language;
+            OnPropertyChanged(nameof(LanguageSetting));
+            SaveSettingsInBackground();
+        }
+        if (Strings.Resolve(language) == Strings.Language) return;
 
         Strings.SetLanguage(language);
         if (_pinnedStatus == null && !IsScanning && !IsOrganizing)

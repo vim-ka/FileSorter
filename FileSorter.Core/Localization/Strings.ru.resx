@@ -47,12 +47,14 @@
   <data name="Dest.TemplateTip" xml:space="preserve"><value>Шаблон для файлов, которым не подошло ни одно правило: #type #ext #year #month #date #datetaken #alpha #size #prefix, фото: #camera #country #city (например #type/#ext, #country/#city). Заменяет кнопки способов.</value></data>
   <data name="Dest.Title" xml:space="preserve"><value>Куда</value></data>
   <data name="Dialog.Error" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="Dialog.No" xml:space="preserve"><value>Нет</value></data>
+  <data name="Dialog.Ok" xml:space="preserve"><value>ОК</value></data>
   <data name="Dialog.SelectDestination" xml:space="preserve"><value>Папка назначения</value></data>
   <data name="Dialog.SelectRuleDestination" xml:space="preserve"><value>Папка для правила</value></data>
   <data name="Dialog.SelectSource" xml:space="preserve"><value>Выберите папку</value></data>
+  <data name="Dialog.Yes" xml:space="preserve"><value>Да</value></data>
   <data name="Drop.AddFolderFirst" xml:space="preserve"><value>Сначала добавьте папку в FileSorter</value></data>
   <data name="Drop.Failed" xml:space="preserve"><value>{0}: не удалось разложить — {1}</value></data>
-  <data name="Drop.Hint" xml:space="preserve"><value>Сброшенные на неё файлы раскладываются как</value></data>
   <data name="Drop.MenuHide" xml:space="preserve"><value>Скрыть зону</value></data>
   <data name="Drop.MenuLock" xml:space="preserve"><value>Закрепить на месте</value></data>
   <data name="Drop.MenuNoFolders" xml:space="preserve"><value>Папок пока нет — добавьте в FileSorter</value></data>
@@ -154,6 +156,7 @@
   <data name="History.UndoTip" xml:space="preserve"><value>Отменить эту операцию</value></data>
   <data name="Lang.en" xml:space="preserve"><value>English</value></data>
   <data name="Lang.ru" xml:space="preserve"><value>Русский</value></data>
+  <data name="Lang.system" xml:space="preserve"><value>Как в Windows</value></data>
   <data name="Method.Batch" xml:space="preserve"><value>Пачки</value></data>
   <data name="Method.BatchTip" xml:space="preserve"><value>Разложить по папкам из 10 / 100 / 1000 файлов (1-100, 101-200, …)</value></data>
   <data name="Method.ByAlphabet" xml:space="preserve"><value>А–Я</value></data>
@@ -163,6 +166,11 @@
   <data name="Method.ByName" xml:space="preserve"><value>Имя</value></data>
   <data name="Method.BySize" xml:space="preserve"><value>Размер</value></data>
   <data name="Method.ByType" xml:space="preserve"><value>Тип</value></data>
+  <data name="Method.ClearTemplate" xml:space="preserve"><value>Папки сейчас создаются по шаблону {0}, поэтому кнопки способов не действуют.
+
+Стереть шаблон и раскладывать по способу «{1}»?</value></data>
+  <data name="Method.ClearTemplateTitle" xml:space="preserve"><value>Стереть шаблон?</value></data>
+  <data name="Method.TemplateActive" xml:space="preserve"><value>По шаблону {0} · кнопка способа предложит его стереть</value></data>
   <data name="Notify.Organized" xml:space="preserve"><value>{0}: разложено — {1}</value></data>
   <data name="Option.Copy" xml:space="preserve"><value>копия</value></data>
   <data name="Option.Filters" xml:space="preserve"><value>фильтры</value></data>
@@ -205,6 +213,19 @@
   <data name="Rules.OtherFilesTip" xml:space="preserve"><value>Что делать с файлами, которым не подошло ни одно правило</value></data>
   <data name="Rules.Title" xml:space="preserve"><value>Правила</value></data>
   <data name="Rules.TitleTip" xml:space="preserve"><value>Проверяются сверху вниз; куда пойдёт файл, решает первое подходящее правило</value></data>
+  <data name="Settings.Auto" xml:space="preserve"><value>Авто-сортировка</value></data>
+  <data name="Settings.DropFolder" xml:space="preserve"><value>Сортировать как папку</value></data>
+  <data name="Settings.DropHint" xml:space="preserve"><value>Брошенные файлы сортируются так, будто лежат в этой папке: туда же, по её методу и правилам. Перемещать или копировать — тоже из её настроек. Брошенная папка отдаёт свои файлы (вместе с подпапками — только если у папки отмечено «подпапки»). Каждый сброс можно отменить в истории.</value></data>
+  <data name="Settings.DropLock" xml:space="preserve"><value>Закрепить положение</value></data>
+  <data name="Settings.DropShow" xml:space="preserve"><value>Показывать зону сброса</value></data>
+  <data name="Settings.General" xml:space="preserve"><value>Общие</value></data>
+  <data name="Settings.Language" xml:space="preserve"><value>Язык</value></data>
+  <data name="Settings.PauseAll" xml:space="preserve"><value>Приостановить для всех папок</value></data>
+  <data name="Settings.PauseAllTip" xml:space="preserve"><value>Останавливает авто-сортировку везде; настройки каждой папки сохраняются</value></data>
+  <data name="Settings.Theme" xml:space="preserve"><value>Тема</value></data>
+  <data name="Settings.ThemeDark" xml:space="preserve"><value>Тёмная</value></data>
+  <data name="Settings.ThemeLight" xml:space="preserve"><value>Светлая</value></data>
+  <data name="Settings.Title" xml:space="preserve"><value>Настройки</value></data>
   <data name="Status.AnotherRunning" xml:space="preserve"><value>Идёт другая операция — отмените эту из истории, когда она закончится</value></data>
   <data name="Status.Busy" xml:space="preserve"><value>Папка занята (идёт авто-разбор), попробуйте ещё раз</value></data>
   <data name="Status.BusySkipped" xml:space="preserve"><value>{0}: занята, пропущена</value></data>
@@ -255,6 +276,5 @@
   <data name="Window.Close" xml:space="preserve"><value>Закрыть</value></data>
   <data name="Window.Maximize" xml:space="preserve"><value>Развернуть</value></data>
   <data name="Window.Minimize" xml:space="preserve"><value>Свернуть</value></data>
-  <data name="Window.ToggleLanguage" xml:space="preserve"><value>Язык: English / Русский</value></data>
-  <data name="Window.ToggleTheme" xml:space="preserve"><value>Сменить тему</value></data>
+  <data name="Window.Settings" xml:space="preserve"><value>Настройки</value></data>
 </root>

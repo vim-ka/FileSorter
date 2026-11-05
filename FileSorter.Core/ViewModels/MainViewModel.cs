@@ -152,8 +152,33 @@ public partial class MainViewModel : ObservableObject
         set
         {
             if (SetProfileValue(_profile.Template, value ?? "", (p, v) => p.Template = v))
+            {
+                RaiseMethodDisplayChanged();
                 RefreshPreviewDeferred();
+            }
         }
+    }
+
+    /// <summary>
+    /// The subfolder template has tokens (#ext…), so it decides the folders instead of the method
+    /// buttons (<see cref="FileOrganizerService"/> groups by template then).
+    /// </summary>
+    public bool UsesTemplate => _profile.Template.Contains('#');
+
+    /// <summary>The method button to light up: none while the template decides.</summary>
+    public OrganizeMethod? ActiveMethod => UsesTemplate ? null : SelectedMethod;
+
+    /// <summary>Shown under the method buttons while the template decides: "By template #ext · …".</summary>
+    public string TemplateBadgeText => Strings.Format("Method.TemplateActive", _profile.Template.Trim());
+
+    private void RaiseMethodDisplayChanged()
+    {
+        OnPropertyChanged(nameof(UsesTemplate));
+        OnPropertyChanged(nameof(ActiveMethod));
+        OnPropertyChanged(nameof(TemplateBadgeText));
+        OnPropertyChanged(nameof(ShowDatePanel));
+        OnPropertyChanged(nameof(ShowBatchPanel));
+        OnPropertyChanged(nameof(ShowCountBadge));
     }
 
     public OrganizeMethod SelectedMethod
@@ -163,9 +188,7 @@ public partial class MainViewModel : ObservableObject
         {
             if (SetProfileValue(_profile.Method, value, (p, v) => p.Method = v))
             {
-                OnPropertyChanged(nameof(ShowDatePanel));
-                OnPropertyChanged(nameof(ShowBatchPanel));
-                OnPropertyChanged(nameof(ShowCountBadge));
+                RaiseMethodDisplayChanged();
                 RefreshPreviewDeferred();
             }
         }
@@ -301,7 +324,22 @@ public partial class MainViewModel : ObservableObject
     public bool IsDarkTheme
     {
         get => _isDarkTheme;
-        set => SetProperty(ref _isDarkTheme, value);
+        set
+        {
+            if (SetProperty(ref _isDarkTheme, value))
+                OnPropertyChanged(nameof(UseLightTheme));
+        }
+    }
+
+    /// <summary>The settings window's theme choice (0 = dark, 1 = light); switching recreates the windows.</summary>
+    public bool UseLightTheme
+    {
+        get => !IsDarkTheme;
+        set
+        {
+            if (value != IsDarkTheme) return;
+            ToggleTheme();
+        }
     }
 
     public bool ShowHistory
@@ -320,7 +358,7 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    public bool ShowDatePanel => SelectedMethod is OrganizeMethod.ByDate or OrganizeMethod.ByDateTaken;
+    public bool ShowDatePanel => ActiveMethod is OrganizeMethod.ByDate or OrganizeMethod.ByDateTaken;
 
     /// <summary>Files per folder for the Batch method: one of <see cref="FolderProfile.BatchSizes"/>.</summary>
     public int SelectedBatchSize
@@ -334,10 +372,10 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    public bool ShowBatchPanel => SelectedMethod == OrganizeMethod.Batch;
+    public bool ShowBatchPanel => ActiveMethod == OrganizeMethod.Batch;
 
     /// <summary>The group count badge shares its row with the method's options panel.</summary>
-    public bool ShowCountBadge => !ShowDatePanel && !ShowBatchPanel;
+    public bool ShowCountBadge => !UsesTemplate && !ShowDatePanel && !ShowBatchPanel;
 
     public FileViewMode SelectedViewMode
     {
@@ -389,7 +427,6 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Donut segment click: focuses that group; the focused one again, or null (center), shows all.</summary>
     public ICommand FocusGroupCommand { get; }
     public ICommand ClearFocusCommand { get; }
-    public ICommand ToggleThemeCommand { get; }
     public ICommand ToggleHistoryCommand { get; }
     public AsyncRelayCommand ClearHistoryCommand { get; }
     public ICommand SetViewModeCommand { get; }
@@ -458,8 +495,16 @@ public partial class MainViewModel : ObservableObject
         });
         SetMethodCommand = new RelayCommand(p =>
         {
-            if (p is OrganizeMethod m)
-                SelectedMethod = m;
+            if (p is not OrganizeMethod m) return;
+            // A template keeps overriding the method: it has to go, but only if the user agrees
+            if (UsesTemplate)
+            {
+                if (!_dialogs.Confirm(Strings.Get("Method.ClearTemplateTitle"),
+                        Strings.Format("Method.ClearTemplate", _profile.Template.Trim(), Strings.Get($"Method.{m}"))))
+                    return;
+                DestinationSubfolderPattern = "";
+            }
+            SelectedMethod = m;
         });
         SelectFolderCommand = new RelayCommand(p =>
         {
@@ -496,7 +541,6 @@ public partial class MainViewModel : ObservableObject
                     cat.IsSelected = !cat.IsSelected;
             }
         });
-        ToggleThemeCommand = new RelayCommand(_ => ToggleTheme());
         ToggleHistoryCommand = new RelayCommand(_ => ShowHistory = !ShowHistory);
         ClearHistoryCommand = new AsyncRelayCommand(async _ =>
         {
@@ -769,7 +813,7 @@ public partial class MainViewModel : ObservableObject
     private static readonly string[] ProfileProperties =
     [
         nameof(SelectedFolder), nameof(SourceFolder), nameof(HasSourceFolder), nameof(CurrentFolderFileCount),
-        nameof(SelectedMethod), nameof(ShowDatePanel), nameof(ShowBatchPanel), nameof(ShowCountBadge),
+        nameof(SelectedMethod), nameof(UsesTemplate), nameof(ActiveMethod), nameof(TemplateBadgeText), nameof(ShowDatePanel), nameof(ShowBatchPanel), nameof(ShowCountBadge),
         nameof(SelectedBatchSize), nameof(DestinationSubfolderPattern),
         nameof(SelectedDateGranularity), nameof(ApplyFilters), nameof(DestinationFolder),
         nameof(DestinationDisplay), nameof(CopyMode), nameof(MoveMode), nameof(IncludeSubfolders),

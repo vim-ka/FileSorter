@@ -1,0 +1,222 @@
+<Window x:Class="FileSorter.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:FileSorter.Converters"
+        xmlns:l="clr-namespace:FileSorter.Localization"
+        Title="{l:Loc Settings.Title}"
+        Icon="pack://application:,,,/app.ico"
+        Width="440" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False"
+        Background="{StaticResource PrimaryBackgroundBrush}"
+        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="0"
+                      GlassFrameThickness="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <conv:BoolToIndexConverter x:Key="BoolToIndex" />
+        <l:LanguageNameConverter x:Key="LanguageName" />
+
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="2,14,0,6" />
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <!-- One setting: label on the left, control on the right -->
+        <Style x:Key="SettingRow" TargetType="Grid">
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Title bar (draggable) -->
+        <Border Background="{StaticResource AccentBrush}" Padding="14,8,4,8"
+                MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid>
+                <TextBlock Text="{l:Loc Settings.Title}" Foreground="White"
+                           FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <Button HorizontalAlignment="Right" Click="CloseButton_Click"
+                        Content="&#xE106;" FontFamily="Segoe MDL2 Assets"
+                        FontSize="10" Foreground="White" Padding="10,6"
+                        ToolTip="{l:Loc Window.Close}" IsCancel="True">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background">
+                                        <Setter.Value>
+                                            <SolidColorBrush Color="#E81123" />
+                                        </Setter.Value>
+                                    </Setter>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="1" Margin="14,0,14,14">
+            <!-- ===== General ===== -->
+            <TextBlock Text="{l:Loc Settings.General}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource Card}" Padding="12,12,12,2">
+                <StackPanel>
+                    <Grid Style="{StaticResource SettingRow}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{l:Loc Settings.Language}" Style="{StaticResource Label}" />
+                        <ComboBox Grid.Column="1" MinWidth="150" FontSize="12" Padding="6,4"
+                                  ItemsSource="{Binding LanguageSettings}"
+                                  SelectedItem="{Binding LanguageSetting}"
+                                  AutomationProperties.Name="Language">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Converter={StaticResource LanguageName}}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid Style="{StaticResource SettingRow}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{l:Loc Settings.Theme}" Style="{StaticResource Label}" />
+                        <ComboBox Grid.Column="1" MinWidth="150" FontSize="12" Padding="6,4"
+                                  SelectedIndex="{Binding UseLightTheme, Converter={StaticResource BoolToIndex}}"
+                                  AutomationProperties.Name="Theme">
+                            <ComboBoxItem Content="{l:Loc Settings.ThemeDark}" />
+                            <ComboBoxItem Content="{l:Loc Settings.ThemeLight}" />
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid Style="{StaticResource SettingRow}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{l:Loc Auto.StartWithWindows}" Style="{StaticResource Label}" />
+                            <TextBlock Text="{l:Loc Auto.StartWithWindowsTip}"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                  VerticalAlignment="Center" Margin="12,0,0,0"
+                                  IsChecked="{Binding StartWithWindows}"
+                                  AutomationProperties.Name="Start with Windows" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Auto-organize ===== -->
+            <TextBlock Text="{l:Loc Settings.Auto}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource Card}" Padding="12,12,12,2">
+                <Grid Style="{StaticResource SettingRow}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{l:Loc Settings.PauseAll}" Style="{StaticResource Label}" />
+                        <TextBlock Text="{l:Loc Settings.PauseAllTip}"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                              VerticalAlignment="Center" Margin="12,0,0,0"
+                              IsChecked="{Binding PauseAll}"
+                              AutomationProperties.Name="Pause all" />
+                </Grid>
+            </Border>
+
+            <!-- ===== Drop zone ===== -->
+            <TextBlock Text="{l:Loc Drop.Title}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource Card}" Padding="12,12,12,2">
+                <StackPanel>
+                    <Grid Style="{StaticResource SettingRow}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{l:Loc Settings.DropShow}" Style="{StaticResource Label}"
+                                   ToolTip="{l:Loc Drop.ToggleTip}" />
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                  VerticalAlignment="Center" Margin="12,0,0,0"
+                                  IsChecked="{Binding DropZoneEnabled}"
+                                  ToolTip="{l:Loc Drop.ToggleTip}"
+                                  AutomationProperties.Name="Drop zone" />
+                    </Grid>
+
+                    <Grid Style="{StaticResource SettingRow}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{l:Loc Settings.DropFolder}" Style="{StaticResource Label}" />
+                        <ComboBox Grid.Column="1" MinWidth="150" MaxWidth="200" FontSize="12" Padding="6,4"
+                                  ItemsSource="{Binding Folders}"
+                                  SelectedItem="{Binding DropFolder}"
+                                  DisplayMemberPath="Name"
+                                  AutomationProperties.Name="Drop zone folder">
+                            <ComboBox.Style>
+                                <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Folders.Count}" Value="0">
+                                            <Setter Property="IsEnabled" Value="False" />
+                                            <Setter Property="ToolTip" Value="{l:Loc Drop.MenuNoFolders}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ComboBox.Style>
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid Style="{StaticResource SettingRow}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{l:Loc Settings.DropLock}" Style="{StaticResource Label}" />
+                        <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                  VerticalAlignment="Center" Margin="12,0,0,0"
+                                  IsChecked="{Binding DropZoneLocked}"
+                                  AutomationProperties.Name="Lock drop zone" />
+                    </Grid>
+
+                    <!-- Where dropped files go and whether they are moved or copied -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   Margin="0,1,8,0" VerticalAlignment="Top" />
+                        <TextBlock Grid.Column="1" Text="{l:Loc Settings.DropHint}"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   FontSize="11" TextWrapping="Wrap" LineHeight="16" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -47,12 +47,14 @@
   <data name="Dest.TemplateTip" xml:space="preserve"><value>Template for files no rule matched: #type #ext #year #month #date #datetaken #alpha #size #prefix, photos: #camera #country #city (e.g. #type/#ext, #country/#city). Overrides the method buttons.</value></data>
   <data name="Dest.Title" xml:space="preserve"><value>Destination</value></data>
   <data name="Dialog.Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Dialog.No" xml:space="preserve"><value>No</value></data>
+  <data name="Dialog.Ok" xml:space="preserve"><value>OK</value></data>
   <data name="Dialog.SelectDestination" xml:space="preserve"><value>Select Destination Folder</value></data>
   <data name="Dialog.SelectRuleDestination" xml:space="preserve"><value>Select Rule Destination</value></data>
   <data name="Dialog.SelectSource" xml:space="preserve"><value>Select Source Folder</value></data>
+  <data name="Dialog.Yes" xml:space="preserve"><value>Yes</value></data>
   <data name="Drop.AddFolderFirst" xml:space="preserve"><value>Add a folder in FileSorter first</value></data>
   <data name="Drop.Failed" xml:space="preserve"><value>{0}: {1} could not be organized</value></data>
-  <data name="Drop.Hint" xml:space="preserve"><value>Drop files on it to organize them like</value></data>
   <data name="Drop.MenuHide" xml:space="preserve"><value>Hide drop zone</value></data>
   <data name="Drop.MenuLock" xml:space="preserve"><value>Lock position</value></data>
   <data name="Drop.MenuNoFolders" xml:space="preserve"><value>No folders yet — add one in FileSorter</value></data>
@@ -154,6 +156,7 @@
   <data name="History.UndoTip" xml:space="preserve"><value>Undo this operation</value></data>
   <data name="Lang.en" xml:space="preserve"><value>English</value></data>
   <data name="Lang.ru" xml:space="preserve"><value>Русский</value></data>
+  <data name="Lang.system" xml:space="preserve"><value>Like Windows</value></data>
   <data name="Method.Batch" xml:space="preserve"><value>Batch</value></data>
   <data name="Method.BatchTip" xml:space="preserve"><value>Split into folders of 10 / 100 / 1000 files (1-100, 101-200, …)</value></data>
   <data name="Method.ByAlphabet" xml:space="preserve"><value>Alphabet</value></data>
@@ -163,6 +166,11 @@
   <data name="Method.ByName" xml:space="preserve"><value>Name</value></data>
   <data name="Method.BySize" xml:space="preserve"><value>Size</value></data>
   <data name="Method.ByType" xml:space="preserve"><value>Type</value></data>
+  <data name="Method.ClearTemplate" xml:space="preserve"><value>Folders are made by the template {0}, so the method buttons don't apply.
+
+Clear the template and organize by "{1}"?</value></data>
+  <data name="Method.ClearTemplateTitle" xml:space="preserve"><value>Clear the template?</value></data>
+  <data name="Method.TemplateActive" xml:space="preserve"><value>By template {0} · a method button offers to clear it</value></data>
   <data name="Notify.Organized" xml:space="preserve"><value>{0}: {1} organized</value></data>
   <data name="Option.Copy" xml:space="preserve"><value>copy</value></data>
   <data name="Option.Filters" xml:space="preserve"><value>filters</value></data>
@@ -205,6 +213,19 @@
   <data name="Rules.OtherFilesTip" xml:space="preserve"><value>What happens to files that no rule matched</value></data>
   <data name="Rules.Title" xml:space="preserve"><value>Rules</value></data>
   <data name="Rules.TitleTip" xml:space="preserve"><value>Checked top to bottom; the first matching rule decides where a file goes</value></data>
+  <data name="Settings.Auto" xml:space="preserve"><value>Auto-organize</value></data>
+  <data name="Settings.DropFolder" xml:space="preserve"><value>Organize like folder</value></data>
+  <data name="Settings.DropHint" xml:space="preserve"><value>Dropped files are organized as if they were in this folder: into the same place, by its method and rules. Whether they are moved or copied also comes from its settings. A dropped folder gives its files (with subfolders only if "subfolders" is checked for the folder). Every drop can be undone from History.</value></data>
+  <data name="Settings.DropLock" xml:space="preserve"><value>Lock position</value></data>
+  <data name="Settings.DropShow" xml:space="preserve"><value>Show the drop zone</value></data>
+  <data name="Settings.General" xml:space="preserve"><value>General</value></data>
+  <data name="Settings.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings.PauseAll" xml:space="preserve"><value>Pause all folders</value></data>
+  <data name="Settings.PauseAllTip" xml:space="preserve"><value>Stops auto-organize everywhere; each folder keeps its own settings</value></data>
+  <data name="Settings.Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Settings.ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Settings.ThemeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="Settings.Title" xml:space="preserve"><value>Settings</value></data>
   <data name="Status.AnotherRunning" xml:space="preserve"><value>Another operation is running — undo it from History when it finishes</value></data>
   <data name="Status.Busy" xml:space="preserve"><value>Folder is busy (auto-organize is running), try again</value></data>
   <data name="Status.BusySkipped" xml:space="preserve"><value>{0}: busy, skipped</value></data>
@@ -255,6 +276,5 @@
   <data name="Window.Close" xml:space="preserve"><value>Close</value></data>
   <data name="Window.Maximize" xml:space="preserve"><value>Maximize</value></data>
   <data name="Window.Minimize" xml:space="preserve"><value>Minimize</value></data>
-  <data name="Window.ToggleLanguage" xml:space="preserve"><value>Language: English / Русский</value></data>
-  <data name="Window.ToggleTheme" xml:space="preserve"><value>Toggle Theme</value></data>
+  <data name="Window.Settings" xml:space="preserve"><value>Settings</value></data>
 </root>

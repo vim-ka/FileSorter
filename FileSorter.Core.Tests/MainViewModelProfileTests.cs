@@ -151,6 +151,43 @@ public class MainViewModelProfileTests : TempDataDirTest
     });
 
     [Fact]
+    public Task TemplateWithTokens_OverridesTheMethod_AndAMethodButtonAsksToClearIt() => _host.Run(() =>
+    {
+        var vm = NewVm();
+        AddFolder(vm, TestData.NewTempDir("A"));
+        vm.SelectedMethod = OrganizeMethod.ByAlphabet;
+        Assert.Equal(OrganizeMethod.ByAlphabet, vm.ActiveMethod);
+
+        vm.DestinationSubfolderPattern = "#ext";
+
+        Assert.True(vm.UsesTemplate);
+        Assert.Null(vm.ActiveMethod);          // no method button is lit while the template decides
+        Assert.False(vm.ShowCountBadge);
+
+        // "No": the template stays and still decides
+        vm.SetMethodCommand.Execute(OrganizeMethod.ByType);
+        Assert.Single(_dialogs.Questions);
+        Assert.Contains("#ext", _dialogs.Questions[0]);
+        Assert.Equal("#ext", vm.DestinationSubfolderPattern);
+        Assert.Equal(OrganizeMethod.ByAlphabet, vm.SelectedMethod);
+        Assert.Null(vm.ActiveMethod);
+
+        // "Yes": the template is cleared and the method applies
+        _dialogs.Answers.Enqueue(true);
+        vm.SetMethodCommand.Execute(OrganizeMethod.ByType);
+
+        Assert.Equal("", vm.DestinationSubfolderPattern);
+        Assert.False(vm.UsesTemplate);
+        Assert.Equal(OrganizeMethod.ByType, vm.ActiveMethod);
+
+        vm.DestinationSubfolderPattern = "Sorted";   // plain text, no tokens: the method still applies
+        Assert.False(vm.UsesTemplate);
+        vm.SetMethodCommand.Execute(OrganizeMethod.ByDate);
+        Assert.Equal(OrganizeMethod.ByDate, vm.ActiveMethod);
+        Assert.Equal(2, _dialogs.Questions.Count);  // no question without a template
+    });
+
+    [Fact]
     public Task SaveAndReload_RestoresEveryFolderAndItsValues() => _host.Run(() =>
     {
         var pathA = TestData.NewTempDir("A");

@@ -170,10 +170,10 @@ public sealed class LocalizationTests : TempDataDirTest
             vm.LanguageChanged += () => raised++;
             Assert.Equal("ORGANIZE", vm.OrganizeButtonText);
 
-            vm.ToggleLanguageCommand.Execute(null);
+            vm.LanguageSetting = Strings.Russian;
 
             Assert.Equal("ru", vm.Language);
-            Assert.Equal("RU", vm.LanguageButtonText);
+            Assert.Equal("ru", vm.LanguageSetting);
             Assert.Equal(1, raised);
             Assert.Equal("РАЗЛОЖИТЬ", vm.OrganizeButtonText);
             Assert.Equal("Отметьте папку, чтобы разложить её", vm.StatusText);
@@ -182,10 +182,36 @@ public sealed class LocalizationTests : TempDataDirTest
             vm.SaveSettings();
             Assert.Equal("ru", SettingsService.Load().Language);
 
-            vm.ToggleLanguageCommand.Execute(null);
+            vm.LanguageSetting = Strings.English;
             Assert.Equal("en", vm.Language);
             Assert.Equal("ORGANIZE", vm.OrganizeButtonText);
         });
+    }
+
+    [Fact]
+    public async Task LanguageSetting_LikeWindows_IsStoredAsNull()
+    {
+        SettingsService.Save(new AppSettings { Language = Strings.Russian });
+        Strings.SetLanguage(Strings.Russian);
+        try
+        {
+            await _host.Run(() =>
+            {
+                var vm = _host.NewVm();
+                Assert.Equal("ru", vm.LanguageSetting);
+
+                vm.LanguageSetting = MainViewModel.SystemLanguage;
+
+                Assert.Equal(MainViewModel.SystemLanguage, vm.LanguageSetting);
+                Assert.Equal(Strings.Resolve(null), vm.Language);
+                vm.SaveSettings();
+                Assert.Null(SettingsService.Load().Language);
+            });
+        }
+        finally
+        {
+            Strings.SetLanguage(Strings.English);
+        }
     }
 
     [Fact]

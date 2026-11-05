@@ -1,6 +1,7 @@
 using FileSorter.Localization;
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Threading;
 using FileSorter.Platform;
 using FileSorter.Services;
 using FileSorter.ViewModels;
@@ -16,6 +17,7 @@ public partial class App : Application
     private TrayIcon? _tray;
     private ToastNotificationService? _toasts;
     private DropZoneWindow? _dropZone;
+    private static SettingsWindow? _settingsWindow;
     private bool _ownsInstance;
 
     /// <summary>The old window is being closed by <see cref="SwitchTheme"/>: not a user close.</summary>
@@ -157,6 +159,30 @@ public partial class App : Application
         window.Activate();
     }
 
+    /// <summary>Opens the settings window over the main window, or brings it forward if it is open.</summary>
+    public static void ShowSettings(Point? location = null)
+    {
+        if (_settingsWindow != null)
+        {
+            _settingsWindow.Activate();
+            return;
+        }
+        var owner = Current.MainWindow;
+        var window = new SettingsWindow { DataContext = owner?.DataContext, Owner = owner };
+        if (location is { } at)
+        {
+            window.WindowStartupLocation = WindowStartupLocation.Manual;
+            window.Left = at.X;
+            window.Top = at.Y;
+        }
+        window.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_settingsWindow, window)) _settingsWindow = null;
+        };
+        _settingsWindow = window;
+        window.Show();
+    }
+
     /// <summary>The window was closed into the tray: says so once.</summary>
     internal void OnHiddenToTray()
     {
@@ -238,8 +264,28 @@ public partial class App : Application
         RecreateMainWindow();
     }
 
-    /// <summary>Replaces the main window by a new one with the same view model, place and layout.</summary>
+    /// <summary>
+    /// Replaces the main window by a new one with the same view model, place and layout. An open
+    /// settings window is reopened at its place; when the switch comes from that window, the
+    /// windows are replaced after its input event finishes.
+    /// </summary>
     private static void RecreateMainWindow()
+    {
+        if (_settingsWindow is { } settings)
+        {
+            var at = new Point(settings.Left, settings.Top);
+            Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+            {
+                settings.Close();
+                RecreateMainWindowNow();
+                ShowSettings(at);
+            });
+            return;
+        }
+        RecreateMainWindowNow();
+    }
+
+    private static void RecreateMainWindowNow()
     {
         var oldWindow = Current.MainWindow;
         var newWindow = new MainWindow { DataContext = oldWindow?.DataContext };
