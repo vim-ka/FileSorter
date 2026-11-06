@@ -217,7 +217,7 @@
   <data name="Settings.DropFolder" xml:space="preserve"><value>Сортировать как папку</value></data>
   <data name="Settings.DropHint" xml:space="preserve"><value>Брошенные файлы сортируются так, будто лежат в этой папке: туда же, по её методу и правилам. Перемещать или копировать — тоже из её настроек. Брошенная папка отдаёт свои файлы (вместе с подпапками — только если у папки отмечено «подпапки»). Каждый сброс можно отменить в истории.</value></data>
   <data name="Settings.DropLock" xml:space="preserve"><value>Закрепить положение</value></data>
-  <data name="Settings.DropShow" xml:space="preserve"><value>Показывать зону сброса</value></data>
+  <data name="Settings.DropShow" xml:space="preserve"><value>Показывать зону для файлов</value></data>
   <data name="Settings.General" xml:space="preserve"><value>Общие</value></data>
   <data name="Settings.Language" xml:space="preserve"><value>Язык</value></data>
   <data name="Settings.PauseAll" xml:space="preserve"><value>Приостановить для всех папок</value></data>

@@ -175,8 +175,13 @@
                         <ComboBox Grid.Column="1" MinWidth="150" MaxWidth="200" FontSize="12" Padding="6,4"
                                   ItemsSource="{Binding Folders}"
                                   SelectedItem="{Binding DropFolder}"
-                                  DisplayMemberPath="Name"
                                   AutomationProperties.Name="Drop zone folder">
+                            <!-- Not DisplayMemberPath: the theme's ComboBox template shows SelectionBoxItem through the item template only -->
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
                             <ComboBox.Style>
                                 <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
                                     <Style.Triggers>
