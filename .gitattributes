@@ -1,0 +1,8 @@
+# Line endings are LF in the repository, whatever the working copy uses
+* text=auto
+
+*.png binary
+*.ico binary
+*.gz binary
+*.bin binary
+*.pyc binary
