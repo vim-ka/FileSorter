@@ -222,6 +222,9 @@
                     </Grid>
                 </StackPanel>
             </Border>
+
+            <TextBlock x:Name="VersionText" Margin="2,4,0,0" FontSize="11"
+                       Foreground="{StaticResource SecondaryTextBrush}" />
         </StackPanel>
     </Grid>
 </Window>

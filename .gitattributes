@@ -6,3 +6,5 @@
 *.gz binary
 *.bin binary
 *.pyc binary
+*.cmd text eol=crlf
+*.iss text eol=crlf

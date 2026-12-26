@@ -54,6 +54,7 @@
   <data name="Dialog.SelectSource" xml:space="preserve"><value>Выберите папку</value></data>
   <data name="Dialog.Yes" xml:space="preserve"><value>Да</value></data>
   <data name="Drop.AddFolderFirst" xml:space="preserve"><value>Сначала добавьте папку в FileSorter</value></data>
+  <data name="Drop.ContextMenu" xml:space="preserve"><value>Разложить с FileSorter</value></data>
   <data name="Drop.Failed" xml:space="preserve"><value>{0}: не удалось разложить — {1}</value></data>
   <data name="Drop.MenuHide" xml:space="preserve"><value>Скрыть зону</value></data>
   <data name="Drop.MenuLock" xml:space="preserve"><value>Закрепить на месте</value></data>

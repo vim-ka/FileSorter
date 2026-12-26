@@ -17,6 +17,9 @@ public partial class App : Application
     private TrayIcon? _tray;
     private ToastNotificationService? _toasts;
     private DropZoneWindow? _dropZone;
+    private SendToShortcut? _sendTo;
+    /// <summary>Explorer's context menu starts one launch per selected item: merged into one drop.</summary>
+    private DropBatcher? _drops;
     private static SettingsWindow? _settingsWindow;
     private bool _ownsInstance;
 
@@ -30,6 +33,13 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        if (e.Args.Contains(UninstallCleanupArgument, StringComparer.OrdinalIgnoreCase))
+        {
+            RemoveSystemEntries();
+            Shutdown();
+            return;
+        }
+
         // A second launch asks the running copy to show its window and quits; a drop ("Send to",
         // --drop) is handed over instead, without bringing the window up
         var drop = DropCommand.TryParse(e.Args);
@@ -41,6 +51,7 @@ public partial class App : Application
             return;
         }
         _ownsInstance = true;
+        _drops = new DropBatcher(TimeSpan.FromMilliseconds(700), OrganizeDropAsync);
         CommandPipe.Listen(args => Dispatcher.InvokeAsync(() => OnCommand(args)));
 
         // The window may be hidden in the tray or not created yet; exits go through ExitApplication
@@ -53,7 +64,7 @@ public partial class App : Application
         var autostart = new RegistryAutostartService();
         autostart.RefreshCommandIfEnabled();
         _toasts = new ToastNotificationService(Dispatcher, ShowMainWindow);
-        var sendTo = new SendToShortcut();
+        var sendTo = _sendTo = new SendToShortcut();
         sendTo.RefreshIfEnabled();
 
         _viewModel = new MainViewModel(
@@ -82,9 +93,30 @@ public partial class App : Application
                          || ToastNotificationService.WasProcessToastActivated();
         UpdateDropZone();
         if (drop != null)
-            _ = OrganizeDropAsync(drop); // started for a drop: no window unless nothing else keeps it running
+            _drops.Add(drop); // started for a drop: no window unless nothing else keeps it running
         else if (!(background && _viewModel.KeepRunningInBackground))
             ShowMainWindow();
+    }
+
+    /// <summary>Run by the uninstaller (the program is closed by then): undoes what the app registered.</summary>
+    internal const string UninstallCleanupArgument = "--uninstall-cleanup";
+
+    /// <summary>
+    /// Removes the autostart entry, "Send to" and context menu entries and the toast registration.
+    /// Settings and history in %LocalAppData%\FileSorter are the user's and stay.
+    /// </summary>
+    private static void RemoveSystemEntries()
+    {
+        new RegistryAutostartService().SetEnabled(false);
+        new SendToShortcut().SetEnabled(false);
+        try
+        {
+            Microsoft.Toolkit.Uwp.Notifications.ToastNotificationManagerCompat.Uninstall();
+        }
+        catch (Exception)
+        {
+            // Nothing registered, or it can't be removed: harmless leftovers
+        }
     }
 
     /// <summary>A command line handed over by a later launch (on the UI thread).</summary>
@@ -92,7 +124,7 @@ public partial class App : Application
     {
         if (IsExiting || _viewModel == null) return;
         if (DropCommand.TryParse(args) is { } drop)
-            _ = OrganizeDropAsync(drop);
+            _drops?.Add(drop);
         else
             ShowMainWindow();
     }
@@ -117,6 +149,7 @@ public partial class App : Application
     private void OnLanguageChanged()
     {
         _tray?.ApplyTexts();
+        _sendTo?.RefreshIfEnabled(); // Explorer menu labels
         if (_dropZone != null)
         {
             _dropZone.Close();

@@ -10,7 +10,8 @@ namespace FileSorter.Platform;
 
 /// <summary>
 /// "FileSorter" in Explorer's "Send to" menu: a shortcut <c>"&lt;exe&gt;" --drop</c> in the user's
-/// SendTo folder; Explorer appends the chosen paths. Only ever points at <c>FileSorter.exe</c>.
+/// SendTo folder; Explorer appends the chosen paths. Comes and goes together with the right-click
+/// entry (<see cref="ExplorerContextMenu"/>). Only ever points at <c>FileSorter.exe</c>.
 /// Failures leave the state as it is (never throws).
 /// </summary>
 public sealed class SendToShortcut : ISendToShortcut
@@ -20,10 +21,12 @@ public sealed class SendToShortcut : ISendToShortcut
     private static string ShortcutPath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SendTo), ShortcutName);
 
-    public bool IsEnabled => File.Exists(ShortcutPath);
+    /// <summary>Both entries exist; a missing one is recreated by <see cref="SetEnabled"/>.</summary>
+    public bool IsEnabled => File.Exists(ShortcutPath) && ExplorerContextMenu.IsEnabled;
 
     public void SetEnabled(bool enabled)
     {
+        ExplorerContextMenu.SetEnabled(enabled);
         try
         {
             if (!enabled)
@@ -41,10 +44,13 @@ public sealed class SendToShortcut : ISendToShortcut
         }
     }
 
-    /// <summary>Rewrites an existing shortcut for this executable (the program may have moved).</summary>
+    /// <summary>
+    /// Rewrites the entries for this executable (the program may have moved, or the UI language
+    /// changed their labels) if either exists.
+    /// </summary>
     public void RefreshIfEnabled()
     {
-        if (IsEnabled) SetEnabled(true);
+        if (File.Exists(ShortcutPath) || ExplorerContextMenu.IsEnabled) SetEnabled(true);
     }
 
     private static void Write(string path, string target, string arguments, string description)

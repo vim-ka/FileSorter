@@ -6,3 +6,4 @@ obj/
 *.DotSettings.user
 .geodata-work/
 .superpowers/
+artifacts/
