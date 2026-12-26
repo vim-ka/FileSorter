@@ -10,7 +10,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <AssemblyTitle>FileSorter</AssemblyTitle>
-    <Description>Easy File Organizer - Organize files and folders in one click</Description>
+    <Description>FileSorter - organize files and folders in one click</Description>
   </PropertyGroup>
 
   <ItemGroup>
