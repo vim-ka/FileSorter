@@ -45,7 +45,14 @@ public partial class MainViewModel
     private static readonly string[] AutoScreenProperties =
     [
         nameof(AutoMethod), nameof(AutoTemplate), nameof(AutoDestinationFolder), nameof(AutoDestinationDisplay),
-        nameof(AutoCopyMode), nameof(AutoSkipDuplicates), nameof(AutoUnmatched), nameof(AutoFolderName)
+        nameof(AutoCopyMode), nameof(AutoSkipDuplicates), nameof(AutoUnmatched), nameof(AutoFolderName),
+        nameof(AutoDateGranularity), nameof(AutoBatchSize), nameof(AutoUsesTemplate), nameof(AutoTemplateBadgeText),
+        nameof(AutoShowDatePanel), nameof(AutoShowBatchPanel)
+    ];
+
+    private static readonly string[] AutoMethodDisplayProperties =
+    [
+        nameof(AutoUsesTemplate), nameof(AutoTemplateBadgeText), nameof(AutoShowDatePanel), nameof(AutoShowBatchPanel)
     ];
 
     /// <summary>Routing rules of the selected folder's auto-organize, in evaluation order.</summary>
@@ -58,17 +65,76 @@ public partial class MainViewModel
 
     public string AutoFolderName => _selectedFolder?.Name ?? "";
 
+    /// <summary>
+    /// The folder's method. With a template in force the method would do nothing, so picking one asks to
+    /// clear the template first (like the main screen); declined, the pick is undone.
+    /// </summary>
     public OrganizeMethod AutoMethod
     {
         get => _autoProfile.Method;
-        set => SetAutoValue(_autoProfile.Method, value, (p, v) => p.Method = v);
+        set
+        {
+            if (_selectedFolder == null || value == _autoProfile.Method && !AutoUsesTemplate) return;
+            if (AutoUsesTemplate)
+            {
+                if (!_dialogs.Confirm(Strings.Get("Method.ClearTemplateTitle"),
+                        Strings.Format("Method.ClearTemplate", _autoProfile.Template.Trim(), Strings.Get($"Method.{value}"))))
+                {
+                    OnPropertyChanged(); // the combo box goes back to the stored method
+                    return;
+                }
+                AutoTemplate = "";
+            }
+            if (SetAutoValue(_autoProfile.Method, value, (p, v) => p.Method = v))
+                RaiseAutoMethodDisplay();
+        }
     }
 
     /// <summary>Subfolder template; with tokens it decides instead of the method.</summary>
     public string AutoTemplate
     {
         get => _autoProfile.Template;
-        set => SetAutoValue(_autoProfile.Template, value ?? "", (p, v) => p.Template = v);
+        set
+        {
+            if (SetAutoValue(_autoProfile.Template, value ?? "", (p, v) => p.Template = v))
+                RaiseAutoMethodDisplay();
+        }
+    }
+
+    public bool AutoUsesTemplate => _autoProfile.Template.Contains('#');
+
+    /// <summary>"By template #ext · …": the template decides instead of the method.</summary>
+    public string AutoTemplateBadgeText => Strings.Format("Method.TemplateActive", _autoProfile.Template.Trim());
+
+    public bool AutoShowDatePanel => !AutoUsesTemplate && AutoMethod is OrganizeMethod.ByDate or OrganizeMethod.ByDateTaken;
+
+    public bool AutoShowBatchPanel => !AutoUsesTemplate && AutoMethod == OrganizeMethod.Batch;
+
+    public IReadOnlyList<DateGranularity> AutoDateGranularities { get; } = Enum.GetValues<DateGranularity>();
+
+    public IReadOnlyList<int> AutoBatchSizes => FolderProfile.BatchSizes;
+
+    public DateGranularity AutoDateGranularity
+    {
+        get => _autoProfile.DateGranularity;
+        set => SetAutoValue(_autoProfile.DateGranularity, value, (p, v) => p.DateGranularity = v);
+    }
+
+    /// <summary>Files per folder for the Batch method: one of <see cref="FolderProfile.BatchSizes"/>.</summary>
+    public int AutoBatchSize
+    {
+        get => _autoProfile.BatchSize;
+        set
+        {
+            if (FolderProfile.BatchSizes.Contains(value))
+                SetAutoValue(_autoProfile.BatchSize, value, (p, v) => p.BatchSize = v);
+        }
+    }
+
+    private void RaiseAutoMethodDisplay()
+    {
+        foreach (var name in AutoMethodDisplayProperties)
+            OnPropertyChanged(name);
     }
 
     public string? AutoDestinationFolder

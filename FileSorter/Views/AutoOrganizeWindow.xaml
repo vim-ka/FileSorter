@@ -420,6 +420,27 @@
                                 </TextBlock>
                             </Grid>
 
+                            <!-- The method's own option; while a template decides, a note says so instead -->
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8"
+                                        Visibility="{Binding AutoShowDatePanel, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{l:Loc AutoScreen.DateFolders}" Style="{StaticResource Label}" Margin="0,0,10,0" />
+                                <ComboBox FontSize="12" Padding="6,4" MinWidth="110"
+                                          SelectedValuePath="Tag" SelectedValue="{Binding AutoDateGranularity}">
+                                    <ComboBoxItem Content="{l:Loc Granularity.Year}" Tag="{x:Static models:DateGranularity.Year}" />
+                                    <ComboBoxItem Content="{l:Loc Granularity.Month}" Tag="{x:Static models:DateGranularity.Month}" />
+                                    <ComboBoxItem Content="{l:Loc Granularity.Day}" Tag="{x:Static models:DateGranularity.Day}" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8"
+                                        Visibility="{Binding AutoShowBatchPanel, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{l:Loc AutoScreen.BatchSize}" Style="{StaticResource Label}" Margin="0,0,10,0" />
+                                <ComboBox FontSize="12" Padding="6,4" MinWidth="80"
+                                          ItemsSource="{Binding AutoBatchSizes}" SelectedItem="{Binding AutoBatchSize}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding AutoTemplateBadgeText}" Foreground="{StaticResource WarningBrush}"
+                                       FontSize="11" FontStyle="Italic" TextWrapping="Wrap" Margin="0,0,0,8"
+                                       Visibility="{Binding AutoUsesTemplate, Converter={StaticResource BoolToVis}}" />
+
                             <!-- File types the folder's auto runs take -->
                             <TextBlock Text="{l:Loc AutoScreen.Types}" Style="{StaticResource Label}" />
                             <ItemsControl ItemsSource="{Binding AutoCategories}" Margin="0,0,0,10">

@@ -29,7 +29,9 @@
   <data name="Auto.TurnOffTitle" xml:space="preserve"><value>Авто-разбор</value></data>
   <data name="Auto.Undone" xml:space="preserve"><value> (отменён)</value></data>
   <data name="AutoScreen.AddFolder" xml:space="preserve"><value>Добавить папку</value></data>
+  <data name="AutoScreen.BatchSize" xml:space="preserve"><value>Файлов в папке</value></data>
   <data name="AutoScreen.ClearDestination" xml:space="preserve"><value>Разбирать в самой папке</value></data>
+  <data name="AutoScreen.DateFolders" xml:space="preserve"><value>Папки по</value></data>
   <data name="AutoScreen.Folders" xml:space="preserve"><value>Папки</value></data>
   <data name="AutoScreen.Hint" xml:space="preserve"><value>У каждой папки свои настройки, главный экран их не меняет. Разбираются только файлы, лежащие в самой папке</value></data>
   <data name="AutoScreen.How" xml:space="preserve"><value>Как разбирать</value></data>

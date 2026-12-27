@@ -851,7 +851,8 @@ public partial class MainViewModel : ObservableObject
     /// </summary>
     private void SelectFolder(FolderViewModel? folder)
     {
-        if (IsOrganizing || ReferenceEquals(folder, _selectedFolder)) return;
+        // Allowed while organizing: it only picks whose auto settings are shown and edited
+        if (ReferenceEquals(folder, _selectedFolder)) return;
 
         if (_selectedFolder != null) _selectedFolder.IsSelected = false;
         _selectedFolder = folder;

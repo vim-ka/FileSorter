@@ -155,4 +155,63 @@ public sealed class AutoScreenTests : TempDataDirTest
         Assert.Same(a, vm.SelectedFolder);
         Assert.Equal(2, requests);
     });
+
+    [Fact]
+    public Task WhileOrganizing_AnotherFolderCanBeSelected_AndItsProfileIsShown() => _host.Run(() =>
+    {
+        var vm = _host.NewVm();
+        var a = _host.AddFolder(vm, NewFolder("A"));
+        var b = _host.AddFolder(vm, NewFolder("B"));
+        b.Profile.Template = "#ext";
+        vm.SelectedFolder = a;
+        vm.IsOrganizing = true;
+
+        vm.SelectedFolder = b;
+
+        Assert.Same(b, vm.SelectedFolder);
+        Assert.Equal("#ext", vm.AutoTemplate);
+        vm.AutoCopyMode = true;
+        Assert.True(b.Profile.CopyMode);
+        Assert.False(a.Profile.CopyMode);
+    });
+
+    [Fact]
+    public Task DateAndBatchOptions_ShowForTheirMethod_AndAreStored() => _host.Run(() =>
+    {
+        var vm = _host.NewVm();
+        var folder = _host.AddFolder(vm, NewFolder("Dl"));
+
+        vm.AutoMethod = OrganizeMethod.ByDate;
+        Assert.True(vm.AutoShowDatePanel);
+        Assert.False(vm.AutoShowBatchPanel);
+        vm.AutoDateGranularity = DateGranularity.Year;
+        Assert.Equal(DateGranularity.Year, folder.Profile.DateGranularity);
+
+        vm.AutoMethod = OrganizeMethod.Batch;
+        Assert.True(vm.AutoShowBatchPanel);
+        vm.AutoBatchSize = 1000;
+        vm.AutoBatchSize = 7; // not an offered size
+        Assert.Equal(1000, folder.Profile.BatchSize);
+    });
+
+    [Fact]
+    public Task PickingAMethod_WhileATemplateDecides_AsksToClearIt() => _host.Run(() =>
+    {
+        var vm = _host.NewVm();
+        var folder = _host.AddFolder(vm, NewFolder("Dl"));
+        vm.AutoTemplate = "#year/#type";
+        Assert.True(vm.AutoUsesTemplate);
+        Assert.False(vm.AutoShowDatePanel);
+
+        _host.Dialogs.Answers.Enqueue(false);
+        vm.AutoMethod = OrganizeMethod.ByExtension;
+        Assert.Equal("#year/#type", folder.Profile.Template);
+        Assert.Equal(OrganizeMethod.ByType, folder.Profile.Method);
+
+        _host.Dialogs.Answers.Enqueue(true);
+        vm.AutoMethod = OrganizeMethod.ByExtension;
+        Assert.Equal("", folder.Profile.Template);
+        Assert.Equal(OrganizeMethod.ByExtension, folder.Profile.Method);
+        Assert.False(vm.AutoUsesTemplate);
+    });
 }

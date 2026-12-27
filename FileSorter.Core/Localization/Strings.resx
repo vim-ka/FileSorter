@@ -29,7 +29,9 @@
   <data name="Auto.TurnOffTitle" xml:space="preserve"><value>Auto-organize</value></data>
   <data name="Auto.Undone" xml:space="preserve"><value> (undone)</value></data>
   <data name="AutoScreen.AddFolder" xml:space="preserve"><value>Add folder</value></data>
+  <data name="AutoScreen.BatchSize" xml:space="preserve"><value>Files per folder</value></data>
   <data name="AutoScreen.ClearDestination" xml:space="preserve"><value>Organize inside the folder itself</value></data>
+  <data name="AutoScreen.DateFolders" xml:space="preserve"><value>Folders by</value></data>
   <data name="AutoScreen.Folders" xml:space="preserve"><value>Folders</value></data>
   <data name="AutoScreen.Hint" xml:space="preserve"><value>Each folder has its own settings; the main screen doesn't change them. Only files lying in the folder itself are organized</value></data>
   <data name="AutoScreen.How" xml:space="preserve"><value>How to organize</value></data>

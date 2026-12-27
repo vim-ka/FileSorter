@@ -222,13 +222,17 @@ public partial class App : Application
     /// <summary>Opens the auto-organize window over the main window (shown first), or brings it forward.</summary>
     public static void ShowAutoOrganize(Point? location = null)
     {
+        // Owned by the main window: hidden or minimized with it, so that one comes back first
+        if (Current is App app)
+            app.ShowMainWindow();
         if (_autoWindow != null)
         {
+            if (_autoWindow.WindowState == WindowState.Minimized)
+                _autoWindow.WindowState = WindowState.Normal;
+            _autoWindow.Show();
             _autoWindow.Activate();
             return;
         }
-        if (Current is App app)
-            app.ShowMainWindow();
         var owner = Current.MainWindow;
         var window = new AutoOrganizeWindow { DataContext = owner?.DataContext, Owner = owner };
         if (location is { } at)
