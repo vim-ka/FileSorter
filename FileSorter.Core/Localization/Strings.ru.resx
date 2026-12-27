@@ -28,6 +28,17 @@
   <data name="Auto.TurnOff" xml:space="preserve"><value>Выключить авто-разбор папки {0}?</value></data>
   <data name="Auto.TurnOffTitle" xml:space="preserve"><value>Авто-разбор</value></data>
   <data name="Auto.Undone" xml:space="preserve"><value> (отменён)</value></data>
+  <data name="AutoScreen.AddFolder" xml:space="preserve"><value>Добавить папку</value></data>
+  <data name="AutoScreen.ClearDestination" xml:space="preserve"><value>Разбирать в самой папке</value></data>
+  <data name="AutoScreen.Folders" xml:space="preserve"><value>Папки</value></data>
+  <data name="AutoScreen.Hint" xml:space="preserve"><value>У каждой папки свои настройки, главный экран их не меняет. Разбираются только файлы, лежащие в самой папке</value></data>
+  <data name="AutoScreen.How" xml:space="preserve"><value>Как разбирать</value></data>
+  <data name="AutoScreen.Method" xml:space="preserve"><value>Способ</value></data>
+  <data name="AutoScreen.Pick" xml:space="preserve"><value>Выберите папку слева, чтобы настроить её авто-разбор</value></data>
+  <data name="AutoScreen.SameFolder" xml:space="preserve"><value>в самой папке</value></data>
+  <data name="AutoScreen.SkipDupes" xml:space="preserve"><value>Пропускать дубликаты</value></data>
+  <data name="AutoScreen.Title" xml:space="preserve"><value>Авто-разбор</value></data>
+  <data name="AutoScreen.Types" xml:space="preserve"><value>Типы файлов</value></data>
   <data name="Chart.More" xml:space="preserve"><value>+{0} ещё</value></data>
   <data name="Chart.RulesOn" xml:space="preserve"><value>ЕСТЬ ПРАВИЛА</value></data>
   <data name="Chart.Tip" xml:space="preserve"><value>Щёлкните сегмент, чтобы показать в предпросмотре только эту группу</value></data>
@@ -118,8 +129,8 @@
   <data name="Folder.UnknownDate" xml:space="preserve"><value>Без даты</value></data>
   <data name="Folder.Videos" xml:space="preserve"><value>Видео</value></data>
   <data name="Folders.Add" xml:space="preserve"><value>ДОБАВИТЬ ПАПКУ</value></data>
-  <data name="Folders.AutoOn" xml:space="preserve"><value>Авто-разбор включён (щелчок — выключить)</value></data>
-  <data name="Folders.AutoPaused" xml:space="preserve"><value>Авто-разбор на паузе (щелчок — выключить)</value></data>
+  <data name="Folders.AutoOn" xml:space="preserve"><value>Авто-разбор включён (щелчок — настройки)</value></data>
+  <data name="Folders.AutoPaused" xml:space="preserve"><value>Авто-разбор на паузе (щелчок — настройки)</value></data>
   <data name="Folders.CheckTip" xml:space="preserve"><value>Раскладывать эту папку (у всех отмеченных папок одни настройки)</value></data>
   <data name="Folders.DropFolderTip" xml:space="preserve"><value>Файлы, брошенные на зону, раскладываются так, будто лежат в этой папке</value></data>
   <data name="Folders.Empty" xml:space="preserve"><value>Папок пока нет</value></data>
@@ -254,6 +265,7 @@
   <data name="Summary.Failed" xml:space="preserve"><value>, с ошибкой: {0}</value></data>
   <data name="Summary.Moved" xml:space="preserve"><value>перемещено</value></data>
   <data name="Toast.Undo" xml:space="preserve"><value>Отменить</value></data>
+  <data name="Tray.AutoOrganize" xml:space="preserve"><value>Авто-разбор…</value></data>
   <data name="Tray.DropZone" xml:space="preserve"><value>Зона для файлов</value></data>
   <data name="Tray.Exit" xml:space="preserve"><value>Выход</value></data>
   <data name="Tray.Hint" xml:space="preserve"><value>FileSorter продолжает работать в трее</value></data>

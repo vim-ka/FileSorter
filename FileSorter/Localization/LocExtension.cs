@@ -46,3 +46,13 @@ public sealed class LanguageNameConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }
+
+/// <summary>The method button's label ("By type", "А–Я") for an <see cref="Models.OrganizeMethod"/>.</summary>
+public sealed class MethodNameConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is Enum e ? Strings.Get($"Method.{e}") : "";
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}

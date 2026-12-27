@@ -131,12 +131,8 @@ public partial class MainViewModel : ObservableObject
         if (EqualityComparer<T>.Default.Equals(current, value)) return false;
         assign(_autoProfile, value);
         OnPropertyChanged(propertyName);
-        if (_selectedFolder != null && !_isShutDown)
-        {
-            // A pending or scheduled run waits until the edits are quiet: never a half-typed value
-            _engine.Defer(_autoProfile.FullPath);
-            _ = SaveProfileAfterQuietAsync(++_profileSaveVersion);
-        }
+        // A pending or scheduled run waits until the edits are quiet: never a half-typed value
+        OnAutoProfileEdited();
         return true;
     }
 
@@ -488,20 +484,19 @@ public partial class MainViewModel : ObservableObject
         {
             if (p is RoutingRuleViewModel r) RemoveRule(r);
         });
+        // The rule commands serve both rule lists: the main screen's and the auto screen's
         MoveRuleUpCommand = new RelayCommand(p =>
         {
             if (p is RoutingRuleViewModel r) MoveRule(r, -1);
-        }, p => p is RoutingRuleViewModel r && Rules.IndexOf(r) > 0);
+        }, p => p is RoutingRuleViewModel r && RuleListOf(r)?.IndexOf(r) > 0);
         MoveRuleDownCommand = new RelayCommand(p =>
         {
             if (p is RoutingRuleViewModel r) MoveRule(r, +1);
-        }, p => p is RoutingRuleViewModel r && Rules.IndexOf(r) is var i && i >= 0 && i < Rules.Count - 1);
+        }, p => p is RoutingRuleViewModel r && RuleListOf(r) is { } list && list.IndexOf(r) is var i
+                && i >= 0 && i < list.Count - 1);
         // Moving, adding or removing a rule changes which ends of the list can't move further
-        Rules.CollectionChanged += (_, _) =>
-        {
-            MoveRuleUpCommand.RaiseCanExecuteChanged();
-            MoveRuleDownCommand.RaiseCanExecuteChanged();
-        };
+        Rules.CollectionChanged += (_, _) => RaiseMoveRuleCanExecute();
+        AutoRules.CollectionChanged += (_, _) => RaiseMoveRuleCanExecute();
         BrowseRuleDestinationCommand = new RelayCommand(p =>
         {
             if (p is RoutingRuleViewModel r && _dialogs.PickFolder(Strings.Get("Dialog.SelectRuleDestination")) is { } path)
@@ -742,31 +737,50 @@ public partial class MainViewModel : ObservableObject
         OnRulesChanged();
     }
 
+    private void RaiseMoveRuleCanExecute()
+    {
+        MoveRuleUpCommand.RaiseCanExecuteChanged();
+        MoveRuleDownCommand.RaiseCanExecuteChanged();
+    }
+
+    /// <summary>A rule's list, its models and the change handler: main screen or auto screen.</summary>
+    private (ObservableCollection<RoutingRuleViewModel> List, List<RoutingRule> Models, Action Changed)? RuleOwner(
+        RoutingRuleViewModel rule) =>
+        ReferenceEquals(RuleListOf(rule), Rules) ? (Rules, _profile.Rules, OnRulesChanged)
+        : ReferenceEquals(RuleListOf(rule), AutoRules) ? (AutoRules, _autoProfile.Rules, OnAutoRulesChanged)
+        : null;
+
     private void RemoveRule(RoutingRuleViewModel rule)
     {
-        if (!Rules.Remove(rule)) return;
-        rule.Changed -= OnRulesChanged;
-        _profile.Rules.Remove(rule.Model);
-        OnRulesChanged();
+        if (RuleOwner(rule) is not { } owner) return;
+        var (list, models, changed) = owner;
+        list.Remove(rule);
+        rule.Changed -= changed;
+        models.Remove(rule.Model);
+        changed();
     }
 
     /// <summary>Moves a rule one step up (-1) or down (+1); rules are evaluated top to bottom.</summary>
     private void MoveRule(RoutingRuleViewModel rule, int delta)
     {
-        var index = Rules.IndexOf(rule);
+        if (RuleOwner(rule) is not { } owner) return;
+        var (list, models, changed) = owner;
+        var index = list.IndexOf(rule);
         var newIndex = index + delta;
-        if (index < 0 || newIndex < 0 || newIndex >= Rules.Count) return;
+        if (index < 0 || newIndex < 0 || newIndex >= list.Count) return;
 
-        Rules.Move(index, newIndex);
-        _profile.Rules.RemoveAt(index);
-        _profile.Rules.Insert(newIndex, rule.Model);
-        OnRulesChanged();
+        list.Move(index, newIndex);
+        models.RemoveAt(index);
+        models.Insert(newIndex, rule.Model);
+        changed();
     }
 
-    private RoutingRuleViewModel CreateRuleViewModel(RoutingRule model)
+    private RoutingRuleViewModel CreateRuleViewModel(RoutingRule model) => CreateRuleViewModel(model, OnRulesChanged);
+
+    private static RoutingRuleViewModel CreateRuleViewModel(RoutingRule model, Action changed)
     {
         var vm = new RoutingRuleViewModel(model);
-        vm.Changed += OnRulesChanged;
+        vm.Changed += changed;
         return vm;
     }
 
@@ -843,6 +857,7 @@ public partial class MainViewModel : ObservableObject
         _selectedFolder = folder;
         if (folder != null) folder.IsSelected = true;
         _autoProfile = folder?.Profile ?? FolderProfile.CreateDefault("");
+        RebuildAutoScreen();
 
         OnPropertyChanged(nameof(SelectedFolder));
         OnPropertyChanged(nameof(SourceFolder));

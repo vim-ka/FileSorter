@@ -23,26 +23,31 @@
     </WindowChrome.WindowChrome>
 
     <Window.Resources>
-        <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
-        <conv:InverseBoolToVisibilityConverter x:Key="InvBoolToVis" />
-        <conv:InverseBoolConverter x:Key="InverseBool" />
-        <conv:BoolToIndexConverter x:Key="BoolToIndex" />
-        <conv:OrganizeMethodToStringConverter x:Key="MethodToString" />
-        <conv:BoolToFolderIconConverter x:Key="BoolToFolderIcon" />
-        <conv:BoolToFontWeightConverter x:Key="BoolToFontWeight" />
-        <conv:BoolToColorConverter x:Key="BoolToColor" />
-        <conv:ColorToBrushConverter x:Key="ColorToBrush" />
-        <conv:MethodMatchConverter x:Key="MethodMatch" />
-        <conv:TimestampToRelativeConverter x:Key="TimestampToRelative" />
-        <l:EnumNameConverter x:Key="EnumName" />
-        <l:FileCountConverter x:Key="FileCount" />
-        <l:LanguageNameConverter x:Key="LanguageName" />
-        <DataTemplate x:Key="EnumItem">
-            <TextBlock Text="{Binding Converter={StaticResource EnumName}}" />
-        </DataTemplate>
-        <DataTemplate x:Key="LanguageItem">
-            <TextBlock Text="{Binding Converter={StaticResource LanguageName}}" />
-        </DataTemplate>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="RuleCard.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+            <conv:InverseBoolToVisibilityConverter x:Key="InvBoolToVis" />
+            <conv:InverseBoolConverter x:Key="InverseBool" />
+            <conv:BoolToIndexConverter x:Key="BoolToIndex" />
+            <conv:OrganizeMethodToStringConverter x:Key="MethodToString" />
+            <conv:BoolToFolderIconConverter x:Key="BoolToFolderIcon" />
+            <conv:BoolToFontWeightConverter x:Key="BoolToFontWeight" />
+            <conv:BoolToColorConverter x:Key="BoolToColor" />
+            <conv:ColorToBrushConverter x:Key="ColorToBrush" />
+            <conv:MethodMatchConverter x:Key="MethodMatch" />
+            <conv:TimestampToRelativeConverter x:Key="TimestampToRelative" />
+            <l:EnumNameConverter x:Key="EnumName" />
+            <l:FileCountConverter x:Key="FileCount" />
+            <l:LanguageNameConverter x:Key="LanguageName" />
+            <DataTemplate x:Key="EnumItem">
+                <TextBlock Text="{Binding Converter={StaticResource EnumName}}" />
+            </DataTemplate>
+            <DataTemplate x:Key="LanguageItem">
+                <TextBlock Text="{Binding Converter={StaticResource LanguageName}}" />
+            </DataTemplate>
+        </ResourceDictionary>
     </Window.Resources>
 
     <Grid>
@@ -66,6 +71,12 @@
                             HorizontalAlignment="Right"
                             VerticalAlignment="Top"
                             Margin="0,-6,4,0">
+                    <Button Style="{StaticResource IconButton}"
+                            Command="{Binding OpenAutoScreenCommand}"
+                            Content="&#xE916;" FontFamily="Segoe MDL2 Assets"
+                            FontSize="12" Foreground="White" Padding="10,6"
+                            AutomationProperties.Name="Auto-organize"
+                            ToolTip="{l:Loc AutoScreen.Title}" />
                     <Button Style="{StaticResource IconButton}"
                             Click="SettingsButton_Click"
                             Content="&#xE713;" FontFamily="Segoe MDL2 Assets"
@@ -219,11 +230,11 @@
                                                            Foreground="{StaticResource PrimaryTextBrush}"
                                                            VerticalAlignment="Center"
                                                            TextTrimming="CharacterEllipsis" />
-                                                <!-- Auto-organize (its own settings, separate screen later): green = on,
-                                                     yellow = paused, none = off; a click turns it off -->
+                                                <!-- Auto-organize (its own window): green = on, yellow = paused,
+                                                     none = off; a click opens its settings -->
                                                 <Button Grid.Column="3" Margin="6,0,0,0" Padding="4,2"
                                                         VerticalAlignment="Center" Cursor="Hand"
-                                                        Command="{Binding DataContext.TurnOffAutoCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        Command="{Binding DataContext.OpenAutoScreenCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                         CommandParameter="{Binding}">
                                                     <Button.Template>
                                                         <ControlTemplate TargetType="Button">
@@ -302,178 +313,10 @@
                     </ScrollViewer>
                 </Border>
 
-                <!-- ===== "All paused" banner. The auto-organize block below is hidden (no folder is selected
-                     on the main screen any more): it moves to its own auto-organize screen ===== -->
-                <Border Grid.Row="2" Margin="0,0,0,8">
-                    <Border.Style>
-                        <Style TargetType="Border" BasedOn="{StaticResource Card}">
-                            <Style.Triggers>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding HasSourceFolder}" Value="False" />
-                                        <Condition Binding="{Binding PauseAll}" Value="False" />
-                                    </MultiDataTrigger.Conditions>
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </MultiDataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
+                <!-- ===== "All paused" banner; auto-organize itself has its own window ===== -->
+                <Border Grid.Row="2" Margin="0,0,0,8" Style="{StaticResource Card}"
+                        Visibility="{Binding PauseAll, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
-                        <StackPanel Visibility="{Binding HasSourceFolder, Converter={StaticResource BoolToVis}}">
-                            <!-- Title + on/off switch -->
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="{l:Loc Auto.Title}"
-                                               Foreground="{StaticResource SecondaryTextBrush}"
-                                               FontSize="12" FontWeight="SemiBold" />
-                                    <TextBlock FontSize="11" Margin="0,2,0,0" TextWrapping="Wrap"
-                                               Foreground="{StaticResource SecondaryTextBrush}">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Text" Value="{l:Loc Auto.Off}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding AutoEnabled}" Value="True">
-                                                        <Setter Property="Text" Value="{l:Loc Auto.On}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                </StackPanel>
-                                <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}"
-                                          VerticalAlignment="Center" Margin="8,0,0,0"
-                                          IsChecked="{Binding AutoEnabled}"
-                                          AutomationProperties.Name="Auto-organize"
-                                          ToolTip="{l:Loc Auto.ToggleTip}" />
-                            </Grid>
-
-                            <!-- When it runs + status (same look as a rule card) -->
-                            <Border Visibility="{Binding AutoEnabled, Converter={StaticResource BoolToVis}}"
-                                    Background="{StaticResource TertiaryBackgroundBrush}"
-                                    BorderBrush="{StaticResource AccentBrush}" BorderThickness="3,0,0,0"
-                                    CornerRadius="6" Padding="8" Margin="0,8,0,0">
-                                <StackPanel>
-                                    <TextBlock Text="{l:Loc Auto.Run}"
-                                               Foreground="{StaticResource PrimaryTextBrush}"
-                                               FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6" />
-                                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,0,0,8" />
-
-                                    <CheckBox Style="{StaticResource ModernCheckBox}"
-                                              Content="{l:Loc Auto.OnNewFiles}" FontSize="12"
-                                              IsChecked="{Binding AutoOnNewFiles}" />
-                                    <TextBlock Text="{l:Loc Auto.OnNewFilesHint}"
-                                               Foreground="{StaticResource SecondaryTextBrush}"
-                                               FontSize="11" Margin="28,1,0,8" />
-
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="44" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <CheckBox Grid.Column="0" Style="{StaticResource ModernCheckBox}"
-                                                  Content="{l:Loc Auto.Schedule}" FontSize="12"
-                                                  IsChecked="{Binding AutoScheduleEnabled}"
-                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
-                                        <TextBox Grid.Column="1"
-                                                 Text="{Binding AutoScheduleInterval}"
-                                                 IsEnabled="{Binding AutoScheduleEnabled}"
-                                                 FontSize="12" Padding="4,3"
-                                                 Background="{StaticResource SecondaryBackgroundBrush}"
-                                                 Foreground="{StaticResource PrimaryTextBrush}"
-                                                 BorderBrush="{StaticResource BorderBrush}"
-                                                 BorderThickness="1"
-                                                 AutomationProperties.Name="Schedule interval"
-                                                 Margin="0,0,6,0" />
-                                        <ComboBox Grid.Column="2" FontSize="12" Padding="6,3"
-                                                  IsEnabled="{Binding AutoScheduleEnabled}"
-                                                  SelectedValuePath="Tag"
-                                                  SelectedValue="{Binding AutoScheduleUnit}"
-                                                  AutomationProperties.Name="Schedule unit">
-                                            <ComboBoxItem Content="{l:Loc Unit.Minutes}" Tag="{x:Static models:ScheduleUnit.Minutes}" />
-                                            <ComboBoxItem Content="{l:Loc Unit.Hours}" Tag="{x:Static models:ScheduleUnit.Hours}" />
-                                            <ComboBoxItem Content="{l:Loc Unit.Days}" Tag="{x:Static models:ScheduleUnit.Days}" />
-                                        </ComboBox>
-                                    </Grid>
-
-                                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,8,0,6" />
-
-                                    <!-- Status: on (last / next run), nothing ticked, or paused -->
-                                    <Grid Visibility="{Binding AutoIsActive, Converter={StaticResource BoolToVis}}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Ellipse Width="8" Height="8" Fill="{StaticResource SuccessBrush}"
-                                                 VerticalAlignment="Top" Margin="0,5,8,0" />
-                                        <StackPanel Grid.Column="1">
-                                            <TextBlock Text="{Binding AutoLastRunText}"
-                                                       Foreground="{StaticResource PrimaryTextBrush}"
-                                                       FontSize="12" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding AutoNextRunText}"
-                                                       Foreground="{StaticResource SecondaryTextBrush}"
-                                                       FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding AutoNextRunText}" Value="{x:Null}">
-                                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        </StackPanel>
-                                    </Grid>
-
-                                    <TextBlock Text="{l:Loc Auto.NeedsTrigger}"
-                                               Foreground="{StaticResource WarningBrush}"
-                                               FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
-                                               Visibility="{Binding AutoNeedsTrigger, Converter={StaticResource BoolToVis}}" />
-
-                                    <!-- Undoing one of the folder's operations pauses it -->
-                                    <Grid Visibility="{Binding AutoIsPaused, Converter={StaticResource BoolToVis}}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Ellipse Width="8" Height="8" Fill="{StaticResource WarningBrush}"
-                                                 VerticalAlignment="Center" Margin="0,0,8,0" />
-                                        <TextBlock Grid.Column="1" Text="{l:Loc Auto.Paused}"
-                                                   ToolTip="{l:Loc Auto.PausedTip}"
-                                                   Foreground="{StaticResource WarningBrush}"
-                                                   FontSize="12" VerticalAlignment="Center"
-                                                   TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
-                                        <Button Grid.Column="2" Style="{StaticResource SecondaryButton}"
-                                                Command="{Binding ResumeAutoCommand}"
-                                                Padding="8,3">
-                                            <TextBlock Text="{l:Loc Auto.Resume}" FontFamily="Segoe UI" FontSize="11" />
-                                        </Button>
-                                    </Grid>
-
-                                    <ItemsControl ItemsSource="{Binding AutoWarnings}" Margin="0,6,0,0"
-                                                  Visibility="{Binding HasAutoWarnings, Converter={StaticResource BoolToVis}}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding}"
-                                                           Foreground="{StaticResource WarningBrush}"
-                                                           FontSize="11" TextWrapping="Wrap"
-                                                           Margin="0,0,0,3" />
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </Border>
-
-                            <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,8,0,6"
-                                    Visibility="{Binding PauseAll, Converter={StaticResource BoolToVis}}" />
-                        </StackPanel>
-
                         <!-- Global pause (also in the tray menu and Settings) -->
                         <Grid Visibility="{Binding PauseAll, Converter={StaticResource BoolToVis}}">
                             <Grid.ColumnDefinitions>
@@ -507,291 +350,7 @@
                                        Margin="0,0,0,6"
                                        ToolTip="{l:Loc Rules.TitleTip}" />
 
-                            <ItemsControl ItemsSource="{Binding Rules}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <!-- Accent stripe on the left marks where each rule starts and ends -->
-                                        <Border Background="{StaticResource TertiaryBackgroundBrush}"
-                                                BorderBrush="{StaticResource AccentBrush}" BorderThickness="3,0,0,0"
-                                                CornerRadius="6" Padding="8" Margin="0,0,0,8">
-                                            <StackPanel>
-                                                <!-- On/off, order, remove -->
-                                                <Grid Margin="0,0,0,6">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-
-                                                    <CheckBox Grid.Column="0"
-                                                              Style="{StaticResource ModernCheckBox}"
-                                                              IsChecked="{Binding IsEnabled}"
-                                                              VerticalAlignment="Center"
-                                                              ToolTip="{l:Loc Rule.EnabledTip}" />
-
-                                                    <TextBlock Grid.Column="1" Text="{l:Loc Rule.Title}"
-                                                               Foreground="{StaticResource PrimaryTextBrush}"
-                                                               FontSize="13" FontWeight="SemiBold"
-                                                               VerticalAlignment="Center" Margin="2,0,0,0" />
-
-                                                    <Button Grid.Column="2"
-                                                            Style="{StaticResource IconButton}"
-                                                            Command="{Binding DataContext.MoveRuleUpCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                            CommandParameter="{Binding}"
-                                                            Content="&#xE74A;"
-                                                            FontSize="11" Padding="4"
-                                                            ToolTip="{l:Loc Rule.MoveUp}" />
-
-                                                    <Button Grid.Column="3"
-                                                            Style="{StaticResource IconButton}"
-                                                            Command="{Binding DataContext.MoveRuleDownCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                            CommandParameter="{Binding}"
-                                                            Content="&#xE74B;"
-                                                            FontSize="11" Padding="4"
-                                                            ToolTip="{l:Loc Rule.MoveDown}" />
-
-                                                    <Button Grid.Column="4"
-                                                            Style="{StaticResource IconButton}"
-                                                            Command="{Binding DataContext.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                            CommandParameter="{Binding}"
-                                                            Content="&#xE711;"
-                                                            FontSize="11" Padding="4"
-                                                            ToolTip="{l:Loc Rule.Remove}" />
-                                                </Grid>
-                                                <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,0,0,8" />
-
-                                                <!-- All / Any (the pair is grouped by its own panel) -->
-                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                                    <TextBlock Text="{l:Loc Rule.Match}"
-                                                               Foreground="{StaticResource SecondaryTextBrush}"
-                                                               FontSize="12" VerticalAlignment="Center"
-                                                               Margin="0,0,8,0" />
-                                                    <RadioButton Content="{l:Loc Rule.All}"
-                                                                 IsChecked="{Binding MatchAll}"
-                                                                 Foreground="{StaticResource PrimaryTextBrush}"
-                                                                 FontSize="12" VerticalAlignment="Center"
-                                                                 Margin="0,0,10,0" />
-                                                    <RadioButton Content="{l:Loc Rule.Any}"
-                                                                 IsChecked="{Binding MatchAny}"
-                                                                 Foreground="{StaticResource PrimaryTextBrush}"
-                                                                 FontSize="12" VerticalAlignment="Center" />
-                                                </StackPanel>
-
-                                                <!-- Conditions -->
-                                                <ItemsControl ItemsSource="{Binding Conditions}">
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <Grid Margin="0,0,0,4">
-                                                                <Grid.ColumnDefinitions>
-                                                                    <ColumnDefinition Width="Auto" />
-                                                                    <ColumnDefinition Width="Auto" />
-                                                                    <ColumnDefinition Width="*" />
-                                                                    <ColumnDefinition Width="Auto" />
-                                                                </Grid.ColumnDefinitions>
-
-                                                                <ComboBox Grid.Column="0"
-                                                                          ItemsSource="{Binding AvailableFields}"
-                                                                          ItemTemplate="{StaticResource EnumItem}"
-                                                                          SelectedItem="{Binding Field}"
-                                                                          FontSize="11" Padding="4,3"
-                                                                          Margin="0,0,4,0"
-                                                                          MinWidth="75" />
-
-                                                                <ComboBox Grid.Column="1"
-                                                                          ItemsSource="{Binding AvailableOperators}"
-                                                                          ItemTemplate="{StaticResource EnumItem}"
-                                                                          SelectedItem="{Binding Operator}"
-                                                                          FontSize="11" Padding="4,3"
-                                                                          Margin="0,0,4,0"
-                                                                          MinWidth="75" />
-
-                                                                <TextBox Grid.Column="2"
-                                                                         Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
-                                                                         FontSize="12" Padding="6,4"
-                                                                         Background="{StaticResource SecondaryBackgroundBrush}"
-                                                                         Foreground="{StaticResource PrimaryTextBrush}"
-                                                                         BorderBrush="{StaticResource BorderBrush}"
-                                                                         BorderThickness="1"
-                                                                         Margin="0,0,4,0" />
-
-                                                                <Button Grid.Column="3"
-                                                                        Style="{StaticResource IconButton}"
-                                                                        Command="{Binding RemoveCommand}"
-                                                                        Content="&#xE711;"
-                                                                        FontFamily="Segoe MDL2 Assets"
-                                                                        FontSize="11" Padding="4"
-                                                                        ToolTip="{l:Loc Rule.RemoveCondition}" />
-                                                            </Grid>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-
-                                                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                                    <Button Style="{StaticResource SecondaryButton}"
-                                                            Command="{Binding AddConditionCommand}"
-                                                            Padding="8,3">
-                                                        <TextBlock Text="{l:Loc Rule.AddCondition}" FontFamily="Segoe UI" FontSize="11" />
-                                                    </Button>
-                                                    <!-- Without a folder, matching files go to the destination folder itself -->
-                                                    <Button Style="{StaticResource SecondaryButton}"
-                                                            Command="{Binding AddFolderCommand}"
-                                                            Padding="8,3" Margin="6,0,0,0"
-                                                            Visibility="{Binding HasFolder, Converter={StaticResource InvBoolToVis}}"
-                                                            ToolTip="{l:Loc Rule.AddFolderTip}">
-                                                        <TextBlock Text="{l:Loc Rule.AddFolder}" FontFamily="Segoe UI" FontSize="11" />
-                                                    </Button>
-                                                    <Button Style="{StaticResource SecondaryButton}"
-                                                            Command="{Binding AddFileNameCommand}"
-                                                            Padding="8,3" Margin="6,0,0,0"
-                                                            Visibility="{Binding HasFileName, Converter={StaticResource InvBoolToVis}}"
-                                                            ToolTip="{l:Loc Rule.AddRenameTip}">
-                                                        <TextBlock Text="{l:Loc Rule.AddRename}" FontFamily="Segoe UI" FontSize="11" />
-                                                    </Button>
-                                                </StackPanel>
-
-                                                <!-- Arrow: files matching the conditions go to the destination below -->
-                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,4"
-                                                            Visibility="{Binding HasFolder, Converter={StaticResource BoolToVis}}">
-                                                    <Path Data="M 8,1 L 8,19 M 2,13 L 8,19 L 14,13"
-                                                          Stroke="{StaticResource AccentBrush}" StrokeThickness="2"
-                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                          StrokeLineJoin="Round"
-                                                          Width="16" Height="20" VerticalAlignment="Center" />
-                                                    <TextBlock Text="{l:Loc Rule.GoTo}"
-                                                               Foreground="{StaticResource SecondaryTextBrush}"
-                                                               FontSize="11" FontStyle="Italic"
-                                                               VerticalAlignment="Center" Margin="8,0,0,0" />
-                                                </StackPanel>
-
-                                                <!-- Destination of the rule -->
-                                                <Border BorderBrush="{StaticResource AccentBrush}" BorderThickness="1"
-                                                        CornerRadius="4" Background="{StaticResource SecondaryBackgroundBrush}"
-                                                        Padding="6,2,2,2"
-                                                        Visibility="{Binding HasFolder, Converter={StaticResource BoolToVis}}">
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="Auto" />
-                                                            <ColumnDefinition Width="*" />
-                                                            <ColumnDefinition Width="Auto" />
-                                                            <ColumnDefinition Width="Auto" />
-                                                        </Grid.ColumnDefinitions>
-
-                                                        <TextBlock Grid.Column="0" Text="&#xE8B7;"
-                                                                   FontFamily="Segoe MDL2 Assets" FontSize="13"
-                                                                   Foreground="{StaticResource AccentBrush}"
-                                                                   VerticalAlignment="Center" Margin="0,0,6,0" />
-
-                                                        <TextBox x:Name="RuleDestination" Grid.Column="1"
-                                                                 Text="{Binding Destination, UpdateSourceTrigger=PropertyChanged}"
-                                                                 FontSize="12" Padding="2,4"
-                                                                 Background="Transparent"
-                                                                 Foreground="{StaticResource PrimaryTextBrush}"
-                                                                 CaretBrush="{StaticResource PrimaryTextBrush}"
-                                                                 BorderThickness="0"
-                                                                 VerticalContentAlignment="Center"
-                                                                 ToolTip="{l:Loc Rule.DestinationTip}" />
-
-                                                        <!-- Placeholder while the destination is empty -->
-                                                        <TextBlock Grid.Column="1" Text="{l:Loc Rule.DestinationPlaceholder}"
-                                                                   IsHitTestVisible="False"
-                                                                   Foreground="{StaticResource SecondaryTextBrush}"
-                                                                   FontSize="12" Opacity="0.7"
-                                                                   VerticalAlignment="Center" Margin="4,0,0,0">
-                                                            <TextBlock.Style>
-                                                                <Style TargetType="TextBlock">
-                                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                                    <Style.Triggers>
-                                                                        <DataTrigger Binding="{Binding Text, ElementName=RuleDestination}" Value="">
-                                                                            <Setter Property="Visibility" Value="Visible" />
-                                                                        </DataTrigger>
-                                                                    </Style.Triggers>
-                                                                </Style>
-                                                            </TextBlock.Style>
-                                                        </TextBlock>
-
-                                                        <Button Grid.Column="2"
-                                                                Style="{StaticResource IconButton}"
-                                                                Command="{Binding DataContext.BrowseRuleDestinationCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                                CommandParameter="{Binding}"
-                                                                Content="&#xE712;"
-                                                                FontSize="11" Padding="6,4"
-                                                                ToolTip="{l:Loc Rule.Browse}" />
-
-                                                        <Button Grid.Column="3"
-                                                                Style="{StaticResource IconButton}"
-                                                                Command="{Binding RemoveFolderCommand}"
-                                                                Content="&#xE711;"
-                                                                FontSize="11" Padding="6,4"
-                                                                ToolTip="{l:Loc Rule.RemoveFolderTip}" />
-                                                    </Grid>
-                                                </Border>
-
-                                                <!-- File-name template of the rule (rename while organizing) -->
-                                                <StackPanel Visibility="{Binding HasFileName, Converter={StaticResource BoolToVis}}"
-                                                            Margin="0,8,0,0">
-                                                    <TextBlock Text="{l:Loc Rule.RenamedTo}"
-                                                               Foreground="{StaticResource SecondaryTextBrush}"
-                                                               FontSize="11" FontStyle="Italic" Margin="2,0,0,4" />
-                                                    <Border BorderBrush="{StaticResource AccentBrush}" BorderThickness="1"
-                                                            CornerRadius="4" Background="{StaticResource SecondaryBackgroundBrush}"
-                                                            Padding="6,2,2,2">
-                                                        <Grid>
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="Auto" />
-                                                                <ColumnDefinition Width="*" />
-                                                                <ColumnDefinition Width="Auto" />
-                                                            </Grid.ColumnDefinitions>
-
-                                                            <TextBlock Grid.Column="0" Text="&#xE8AC;"
-                                                                       FontFamily="Segoe MDL2 Assets" FontSize="13"
-                                                                       Foreground="{StaticResource AccentBrush}"
-                                                                       VerticalAlignment="Center" Margin="0,0,6,0" />
-
-                                                            <TextBox x:Name="RuleFileName" Grid.Column="1"
-                                                                     Text="{Binding FileNameTemplate, UpdateSourceTrigger=PropertyChanged}"
-                                                                     FontSize="12" Padding="2,4"
-                                                                     Background="Transparent"
-                                                                     Foreground="{StaticResource PrimaryTextBrush}"
-                                                                     CaretBrush="{StaticResource PrimaryTextBrush}"
-                                                                     BorderThickness="0"
-                                                                     VerticalContentAlignment="Center"
-                                                                     AutomationProperties.Name="File name template"
-                                                                     ToolTip="{l:Loc Rule.FileNameTip}" />
-
-                                                            <!-- Placeholder while the template is empty -->
-                                                            <TextBlock Grid.Column="1" Text="{l:Loc Rule.FileNamePlaceholder}"
-                                                                       IsHitTestVisible="False"
-                                                                       Foreground="{StaticResource SecondaryTextBrush}"
-                                                                       FontSize="12" Opacity="0.7"
-                                                                       VerticalAlignment="Center" Margin="4,0,0,0">
-                                                                <TextBlock.Style>
-                                                                    <Style TargetType="TextBlock">
-                                                                        <Setter Property="Visibility" Value="Collapsed" />
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding Text, ElementName=RuleFileName}" Value="">
-                                                                                <Setter Property="Visibility" Value="Visible" />
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </TextBlock.Style>
-                                                            </TextBlock>
-
-                                                            <Button Grid.Column="2"
-                                                                    Style="{StaticResource IconButton}"
-                                                                    Command="{Binding RemoveFileNameCommand}"
-                                                                    Content="&#xE711;"
-                                                                    FontSize="11" Padding="6,4"
-                                                                    ToolTip="{l:Loc Rule.RemoveFileNameTip}" />
-                                                        </Grid>
-                                                    </Border>
-                                                </StackPanel>
-                                            </StackPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <ItemsControl ItemsSource="{Binding Rules}" ItemTemplate="{StaticResource RuleCardTemplate}" />
 
                             <!-- Add Rule Button -->
                             <Button Style="{StaticResource SecondaryButton}"

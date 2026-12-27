@@ -21,6 +21,7 @@ public partial class App : Application
     /// <summary>Explorer's context menu starts one launch per selected item: merged into one drop.</summary>
     private DropBatcher? _drops;
     private static SettingsWindow? _settingsWindow;
+    private static AutoOrganizeWindow? _autoWindow;
     private bool _ownsInstance;
 
     /// <summary>The old window is being closed by <see cref="SwitchTheme"/>: not a user close.</summary>
@@ -78,6 +79,7 @@ public partial class App : Application
 
         _tray = new TrayIcon();
         _tray.OpenRequested += ShowMainWindow;
+        _tray.AutoOrganizeRequested += () => _viewModel.OpenAutoScreenCommand.Execute(null);
         _tray.PauseAllToggled += () => _viewModel.TogglePauseAllCommand.Execute(null);
         _tray.DropZoneToggled += () => _viewModel.DropZoneEnabled = !_viewModel.DropZoneEnabled;
         _tray.DropZoneShown = _viewModel.DropZoneEnabled;
@@ -86,6 +88,7 @@ public partial class App : Application
         _tray.PausedAll = _viewModel.PauseAll;
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         _viewModel.LanguageChanged += OnLanguageChanged;
+        _viewModel.AutoScreenRequested += () => ShowAutoOrganize();
 
         // Autostart (--tray) or a click on a toast from an earlier run: stay in the tray when there
         // is something to run in the background; otherwise a tray-less start would be invisible
@@ -216,6 +219,32 @@ public partial class App : Application
         window.Show();
     }
 
+    /// <summary>Opens the auto-organize window over the main window (shown first), or brings it forward.</summary>
+    public static void ShowAutoOrganize(Point? location = null)
+    {
+        if (_autoWindow != null)
+        {
+            _autoWindow.Activate();
+            return;
+        }
+        if (Current is App app)
+            app.ShowMainWindow();
+        var owner = Current.MainWindow;
+        var window = new AutoOrganizeWindow { DataContext = owner?.DataContext, Owner = owner };
+        if (location is { } at)
+        {
+            window.WindowStartupLocation = WindowStartupLocation.Manual;
+            window.Left = at.X;
+            window.Top = at.Y;
+        }
+        window.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_autoWindow, window)) _autoWindow = null;
+        };
+        _autoWindow = window;
+        window.Show();
+    }
+
     /// <summary>The window was closed into the tray: says so once.</summary>
     internal void OnHiddenToTray()
     {
@@ -304,18 +333,21 @@ public partial class App : Application
     /// </summary>
     private static void RecreateMainWindow()
     {
-        if (_settingsWindow is { } settings)
+        if (_settingsWindow == null && _autoWindow == null)
         {
-            var at = new Point(settings.Left, settings.Top);
-            Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
-            {
-                settings.Close();
-                RecreateMainWindowNow();
-                ShowSettings(at);
-            });
+            RecreateMainWindowNow();
             return;
         }
-        RecreateMainWindowNow();
+        var settingsAt = _settingsWindow is { } settings ? new Point(settings.Left, settings.Top) : (Point?)null;
+        var autoAt = _autoWindow is { } auto ? new Point(auto.Left, auto.Top) : (Point?)null;
+        Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+        {
+            _settingsWindow?.Close();
+            _autoWindow?.Close();
+            RecreateMainWindowNow();
+            if (autoAt is { } a) ShowAutoOrganize(a);
+            if (settingsAt is { } s) ShowSettings(s);
+        });
     }
 
     private static void RecreateMainWindowNow()

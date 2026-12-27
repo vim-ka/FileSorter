@@ -5,7 +5,7 @@ using System.Windows.Forms;
 namespace FileSorter.Platform;
 
 /// <summary>
-/// The notification-area icon: "Open", "Pause all"/"Resume", "Drop zone", "Exit"; double click opens. Create and
+/// The notification-area icon: "Open", "Auto-organize…", "Pause all"/"Resume", "Drop zone", "Exit"; double click opens. Create and
 /// use it on the UI thread — its events are raised there.
 /// </summary>
 public sealed class TrayIcon : IDisposable
@@ -15,10 +15,12 @@ public sealed class TrayIcon : IDisposable
     private readonly ToolStripMenuItem _pauseItem;
     private readonly ToolStripMenuItem _dropZoneItem;
     private readonly ToolStripMenuItem _openItem;
+    private readonly ToolStripMenuItem _autoItem;
     private readonly ToolStripMenuItem _exitItem;
     private bool _pausedAll;
 
     public event Action? OpenRequested;
+    public event Action? AutoOrganizeRequested;
     public event Action? PauseAllToggled;
     public event Action? DropZoneToggled;
     public event Action? ExitRequested;
@@ -31,7 +33,9 @@ public sealed class TrayIcon : IDisposable
         _openItem = new ToolStripMenuItem("", null, (_, _) => OpenRequested?.Invoke());
         _openItem.Font = new Font(_openItem.Font, System.Drawing.FontStyle.Bold); // the double-click action
         _pauseItem = new ToolStripMenuItem("", null, (_, _) => PauseAllToggled?.Invoke());
+        _autoItem = new ToolStripMenuItem("", null, (_, _) => AutoOrganizeRequested?.Invoke());
         menu.Items.Add(_openItem);
+        menu.Items.Add(_autoItem);
         menu.Items.Add(_pauseItem);
         _dropZoneItem = new ToolStripMenuItem("", null, (_, _) => DropZoneToggled?.Invoke());
         menu.Items.Add(_dropZoneItem);
@@ -75,6 +79,7 @@ public sealed class TrayIcon : IDisposable
     public void ApplyTexts()
     {
         _openItem.Text = Strings.Get("Tray.Open");
+        _autoItem.Text = Strings.Get("Tray.AutoOrganize");
         _pauseItem.Text = Strings.Get(_pausedAll ? "Tray.Resume" : "Tray.PauseAll");
         _dropZoneItem.Text = Strings.Get("Tray.DropZone");
         _exitItem.Text = Strings.Get("Tray.Exit");
