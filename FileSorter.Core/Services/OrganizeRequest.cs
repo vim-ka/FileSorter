@@ -29,7 +29,10 @@ public sealed record OrganizeRequest(
     /// are copied, so later profile edits don't affect the request. The <see cref="FileCategory"/>
     /// objects themselves are shared, not cloned; only their names and extensions are read.
     /// </summary>
-    public static OrganizeRequest FromProfile(FolderProfile p, IReadOnlyList<FileCategory> categories) => new(
+    public static OrganizeRequest FromProfile(FolderProfile p, IReadOnlyList<FileCategory> categories)
+    {
+        var rules = p.Rules.Select(r => r.Snapshot()).OfType<RoutingRuleSnapshot>().ToList();
+        return new(
         p.FullPath,
         string.IsNullOrEmpty(p.DestinationFolder) ? null : p.DestinationFolder,
         p.Method,
@@ -39,12 +42,15 @@ public sealed record OrganizeRequest(
         p.ApplyFilters
             ? categories.Select(c => c.Name).Where(n => !p.DisabledCategories.Contains(n)).ToHashSet()
             : null,
-        p.Rules.Select(r => r.Snapshot()).OfType<RoutingRuleSnapshot>().ToList(),
-        p.Unmatched,
+        rules,
+        // "Leave in place" is for files no rule took: with no active rule (none, all turned off or
+        // incomplete) it would leave every file, so everything is organized normally
+        rules.Count == 0 ? UnmatchedFilesMode.OrganizeNormally : p.Unmatched,
         p.CopyMode,
         p.SkipDuplicates,
         p.BatchSize,
         p.FolderLanguage ?? Localization.Strings.English);
+    }
 
     public static string GetDateFormat(DateGranularity granularity) => granularity switch
     {

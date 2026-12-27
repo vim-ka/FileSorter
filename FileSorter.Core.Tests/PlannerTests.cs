@@ -69,6 +69,29 @@ public class PlannerTests : TempDataDirTest
     }
 
     [Fact]
+    public void Plan_LeaveInPlace_WithoutRules_OrganizesEverythingNormally()
+    {
+        // "Leave in place" means "files no rule took"; without rules it would leave every file
+        var request = Request(UnmatchedFilesMode.LeaveInPlace);
+
+        var plan = FileOrganizerService.Plan([File("notes.txt")], request);
+
+        Assert.Equal(Path.Combine(Target, "Documents"), Assert.Single(plan).FolderPath);
+    }
+
+    [Fact]
+    public void Plan_LeaveInPlace_WithOnlyTurnedOffRules_OrganizesEverythingNormally()
+    {
+        var rule = Rule("Movies", RuleField.Extension, RuleOperator.Is, "mp4");
+        rule.IsEnabled = false;
+        var request = Request(UnmatchedFilesMode.LeaveInPlace, rule);
+
+        var plan = FileOrganizerService.Plan([File("clip.mp4"), File("notes.txt")], request);
+
+        Assert.Equal(2, plan.Sum(g => g.Files.Count));
+    }
+
+    [Fact]
     public void Plan_Unmatched_OrganizeNormally_UsesMethod()
     {
         var request = Request(UnmatchedFilesMode.OrganizeNormally,
