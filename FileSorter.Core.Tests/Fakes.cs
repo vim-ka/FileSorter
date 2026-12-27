@@ -114,7 +114,10 @@ internal sealed class VmHost : IDisposable
     {
         Dialogs.Folders.Enqueue(path);
         vm.AddFolderCommand.Execute(null);
-        return vm.SelectedFolder!;
+        // Adding checks the folder; selecting it lets the Auto* properties edit its auto settings
+        var folder = vm.Folders.First(f => FileSorter.Services.PathKey.Equal(f.FullPath, path));
+        vm.SelectedFolder = folder;
+        return folder;
     }
 
     public Task Run(Action body) => Ui.RunAsync(body);

@@ -25,6 +25,8 @@
   <data name="Auto.StartWithWindowsTip" xml:space="preserve"><value>Start FileSorter in the tray when you sign in</value></data>
   <data name="Auto.Title" xml:space="preserve"><value>Auto-organize</value></data>
   <data name="Auto.ToggleTip" xml:space="preserve"><value>Organize this folder's root automatically with its current settings</value></data>
+  <data name="Auto.TurnOff" xml:space="preserve"><value>Turn off auto-organize of {0}?</value></data>
+  <data name="Auto.TurnOffTitle" xml:space="preserve"><value>Auto-organize</value></data>
   <data name="Auto.Undone" xml:space="preserve"><value> (undone)</value></data>
   <data name="Chart.More" xml:space="preserve"><value>+{0} more</value></data>
   <data name="Chart.RulesOn" xml:space="preserve"><value>RULES ON</value></data>
@@ -40,7 +42,7 @@
   <data name="Dest.FilesTip" xml:space="preserve"><value>Move or copy files (rules included)</value></data>
   <data name="Dest.FolderNames" xml:space="preserve"><value>Folder names</value></data>
   <data name="Dest.FolderNamesTip" xml:space="preserve"><value>Language of the folders FileSorter creates (Documents, Images, Unknown camera…). Changing it doesn't rename folders already made</value></data>
-  <data name="Dest.Hint" xml:space="preserve"><value>For all files of this folder; short rule folders go inside it</value></data>
+  <data name="Dest.Hint" xml:space="preserve"><value>For all checked folders; short rule folders go inside the destination (or inside each folder)</value></data>
   <data name="Dest.MoveTo" xml:space="preserve"><value>Move to</value></data>
   <data name="Dest.Subfolders" xml:space="preserve"><value>Subfolders</value></data>
   <data name="Dest.TemplatePlaceholder" xml:space="preserve"><value>By method above, or a template like #type/#ext</value></data>
@@ -64,8 +66,7 @@
   <data name="Drop.NoFolders" xml:space="preserve"><value>Add a folder in FileSorter first: dropped files are organized with its settings</value></data>
   <data name="Drop.Nothing" xml:space="preserve"><value>{0}: nothing to organize</value></data>
   <data name="Drop.SendToDescription" xml:space="preserve"><value>Organize with FileSorter (the drop zone's folder)</value></data>
-  <data name="Drop.Tip" xml:space="preserve"><value>Drop files here: they are organized like {0}</value></data>
-  <data name="Drop.TipInto" xml:space="preserve"><value> into {0}</value></data>
+  <data name="Drop.Tip" xml:space="preserve"><value>Drop files here: they are organized with the main screen's settings into {0}</value></data>
   <data name="Drop.TipMenu" xml:space="preserve"><value>Right click to choose another folder</value></data>
   <data name="Drop.Title" xml:space="preserve"><value>Drop zone</value></data>
   <data name="Drop.ToggleTip" xml:space="preserve"><value>A small window on top of the others: files dropped on it from anywhere are organized right away with the chosen folder's settings. Also adds FileSorter to Explorer's "Send to" menu</value></data>
@@ -117,10 +118,10 @@
   <data name="Folder.UnknownDate" xml:space="preserve"><value>Unknown Date</value></data>
   <data name="Folder.Videos" xml:space="preserve"><value>Videos</value></data>
   <data name="Folders.Add" xml:space="preserve"><value>ADD FOLDER</value></data>
-  <data name="Folders.AutoOn" xml:space="preserve"><value>Auto-organize on</value></data>
-  <data name="Folders.AutoPaused" xml:space="preserve"><value>Auto-organize paused</value></data>
-  <data name="Folders.CheckTip" xml:space="preserve"><value>Include in multi-folder organize</value></data>
-  <data name="Folders.DropFolderTip" xml:space="preserve"><value>Files dropped on the drop zone go by this folder's settings</value></data>
+  <data name="Folders.AutoOn" xml:space="preserve"><value>Auto-organize is on (click to turn it off)</value></data>
+  <data name="Folders.AutoPaused" xml:space="preserve"><value>Auto-organize is paused (click to turn it off)</value></data>
+  <data name="Folders.CheckTip" xml:space="preserve"><value>Organize this folder (all checked folders use the same settings)</value></data>
+  <data name="Folders.DropFolderTip" xml:space="preserve"><value>Files dropped on the drop zone are organized as if they were in this folder</value></data>
   <data name="Folders.Empty" xml:space="preserve"><value>No folders yet</value></data>
   <data name="Folders.Remove" xml:space="preserve"><value>Remove from list</value></data>
   <data name="Folders.Title" xml:space="preserve"><value>Folders</value></data>
@@ -215,8 +216,8 @@ Clear the template and organize by "{1}"?</value></data>
   <data name="Rules.Title" xml:space="preserve"><value>Rules</value></data>
   <data name="Rules.TitleTip" xml:space="preserve"><value>Checked top to bottom; the first matching rule decides where a file goes</value></data>
   <data name="Settings.Auto" xml:space="preserve"><value>Auto-organize</value></data>
-  <data name="Settings.DropFolder" xml:space="preserve"><value>Organize like folder</value></data>
-  <data name="Settings.DropHint" xml:space="preserve"><value>Dropped files are organized as if they were in this folder: into the same place, by its method and rules. Whether they are moved or copied also comes from its settings. A dropped folder gives its files (with subfolders only if "subfolders" is checked for the folder). Every drop can be undone from History.</value></data>
+  <data name="Settings.DropFolder" xml:space="preserve"><value>Drop folder</value></data>
+  <data name="Settings.DropHint" xml:space="preserve"><value>Dropped files are organized with the main screen's settings (method, rules, destination, move or copy) as if they were in this folder: without a destination they stay inside it. A dropped folder gives its files (with subfolders only if "subfolders" is checked). Every drop can be undone from History.</value></data>
   <data name="Settings.DropLock" xml:space="preserve"><value>Lock position</value></data>
   <data name="Settings.DropShow" xml:space="preserve"><value>Show the drop zone</value></data>
   <data name="Settings.General" xml:space="preserve"><value>General</value></data>

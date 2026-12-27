@@ -22,14 +22,17 @@ public class MultiFolderTests : TempDataDirTest
     {
         _dialogs.Folders.Enqueue(path);
         vm.AddFolderCommand.Execute(null);
-        return vm.SelectedFolder!;
+        // Adding checks the folder; selecting it lets the Auto* properties edit its auto settings
+        var folder = vm.Folders.First(f => FileSorter.Services.PathKey.Equal(f.FullPath, path));
+        vm.SelectedFolder = folder;
+        return folder;
     }
 
     private OrganizeRequest Request(string source, OrganizeMethod method) =>
         new(source, null, method, null, "yyyy-MM", _categories, null, [],
             UnmatchedFilesMode.OrganizeNormally, false, false);
 
-    /// <summary>Two folders with real files: A organized by type, B by extension; both checked.</summary>
+    /// <summary>Two folders with real files, both checked, organized by extension (the shared options).</summary>
     private async Task<(MainViewModel Vm, FolderViewModel A, FolderViewModel B)> TwoCheckedFoldersAsync()
     {
         var dirA = TestData.NewTempDir("A");
@@ -41,7 +44,6 @@ public class MultiFolderTests : TempDataDirTest
 
         var vm = NewVm();
         var a = AddFolder(vm, dirA);
-        vm.SelectedMethod = OrganizeMethod.ByType;
         var b = AddFolder(vm, dirB);
         vm.SelectedMethod = OrganizeMethod.ByExtension;
 
@@ -162,8 +164,7 @@ public class MultiFolderTests : TempDataDirTest
         Assert.Equal([c, b, a], vm.OrganizeTargets);
 
         a.IsChecked = b.IsChecked = c.IsChecked = false;
-        Assert.Same(c, vm.SelectedFolder);
-        Assert.Empty(vm.OrganizeTargets); // selected but unchecked: not processed
+        Assert.Empty(vm.OrganizeTargets);
         Assert.Equal("ORGANIZE", vm.OrganizeButtonText);
 
         a.IsChecked = true;
@@ -178,7 +179,7 @@ public class MultiFolderTests : TempDataDirTest
     });
 
     [Fact]
-    public Task Organize_TwoCheckedFolders_EachWithOwnProfile_OneRunTwoOperations() => _host.Run(async () =>
+    public Task Organize_TwoCheckedFolders_WithTheSharedOptions_OneRunTwoOperations() => _host.Run(async () =>
     {
         var (vm, a, b) = await TwoCheckedFoldersAsync();
         Assert.Equal(["B", "A"], vm.PreviewItems.Select(p => p.Name.Split('_')[1]));
@@ -186,8 +187,8 @@ public class MultiFolderTests : TempDataDirTest
         vm.OrganizeCommand.Execute(null);
         await Wait.UntilAsync(() => !vm.IsOrganizing && !vm.IsScanning && vm.HistoryItems.Count == 2);
 
-        Assert.True(File.Exists(Path.Combine(a.FullPath, "Documents", "a.txt")));
-        Assert.True(File.Exists(Path.Combine(a.FullPath, "Images", "b.jpg")));
+        Assert.True(File.Exists(Path.Combine(a.FullPath, "TXT", "a.txt")));
+        Assert.True(File.Exists(Path.Combine(a.FullPath, "JPG", "b.jpg")));
         Assert.True(File.Exists(Path.Combine(b.FullPath, "TXT", "c.txt")));
         Assert.True(File.Exists(Path.Combine(b.FullPath, "JPG", "d.jpg")));
 
@@ -273,7 +274,7 @@ public class MultiFolderTests : TempDataDirTest
     });
 
     [Fact]
-    public Task CheckedFolder_IncludeSubfoldersComesFromItsOwnProfile() => _host.Run(async () =>
+    public Task IncludeSubfolders_IsShared_AndRescansEveryCheckedFolder() => _host.Run(async () =>
     {
         var dirA = TestData.NewTempDir("A");
         TestData.WriteFile(dirA, "top.txt");
@@ -282,33 +283,33 @@ public class MultiFolderTests : TempDataDirTest
         var dirB = TestData.NewTempDir("B");
         TestData.WriteFile(dirB, "b.txt");
 
-        var vm = NewVm();
-        var a = AddFolder(vm, dirA);
-        vm.IncludeSubfolders = false;
         Directory.CreateDirectory(Path.Combine(dirB, "sub"));
         TestData.WriteFile(Path.Combine(dirB, "sub"), "deep.txt");
-        var b = AddFolder(vm, dirB);
-        Assert.True(vm.IncludeSubfolders); // B keeps the default (recursive)
 
-        a.IsChecked = true;
-        b.IsChecked = true;
-        await Wait.UntilAsync(() => !vm.IsScanning && vm.StatusText.Contains("3 of 3 files will be organized"));
+        var vm = NewVm();
+        var a = AddFolder(vm, dirA);
+        var b = AddFolder(vm, dirB);
+        await Wait.UntilAsync(() => !vm.IsScanning && vm.StatusText.Contains("4 of 4 files will be organized"));
+
+        vm.IncludeSubfolders = false;
+        await Wait.UntilAsync(() => !vm.IsScanning && vm.StatusText.Contains("2 of 2 files will be organized"));
         Assert.Equal(1, a.FileCount);
-        Assert.Equal(2, b.FileCount);
+        Assert.Equal(1, b.FileCount);
     });
 
     [Fact]
-    public Task WhileOrganizing_FolderSelectionAndRemovalAreIgnored() => _host.Run(() =>
+    public Task WhileOrganizing_RowClicksAndRemovalAreIgnored() => _host.Run(() =>
     {
         var vm = NewVm();
         var a = AddFolder(vm, TestData.NewTempDir("A"));
         var b = AddFolder(vm, TestData.NewTempDir("B"));
 
         vm.IsOrganizing = true;
-        vm.SelectFolderCommand.Execute(a);
+        Assert.False(vm.SelectFolderCommand.CanExecute(a));
+        Assert.False(vm.RemoveFolderCommand.CanExecute(b));
         vm.RemoveFolderCommand.Execute(b);
 
-        Assert.Same(b, vm.SelectedFolder);
+        Assert.True(a.IsChecked);
         Assert.Equal(2, vm.Folders.Count);
     });
 }

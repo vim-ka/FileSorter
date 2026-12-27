@@ -29,6 +29,13 @@ public sealed record OrganizeRequest(
     /// are copied, so later profile edits don't affect the request. The <see cref="FileCategory"/>
     /// objects themselves are shared, not cloned; only their names and extensions are read.
     /// </summary>
+    /// <summary>
+    /// The shared options of the main screen (or of drops) applied to one folder: the folder is the
+    /// source, everything else comes from <paramref name="shared"/>.
+    /// </summary>
+    public static OrganizeRequest ForFolder(FolderProfile shared, string folder, IReadOnlyList<FileCategory> categories) =>
+        FromProfile(shared, categories) with { SourceFolder = folder };
+
     public static OrganizeRequest FromProfile(FolderProfile p, IReadOnlyList<FileCategory> categories)
     {
         var rules = p.Rules.Select(r => r.Snapshot()).OfType<RoutingRuleSnapshot>().ToList();

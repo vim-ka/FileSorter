@@ -4,7 +4,16 @@ namespace FileSorter.Services;
 
 public class AppSettings
 {
-    public int Version { get; set; } = 2;
+    public const int CurrentVersion = 3;
+
+    public int Version { get; set; } = CurrentVersion;
+    /// <summary>
+    /// The main screen's options (method/template, filters, rules, destination, copy/move…),
+    /// applied to every checked folder, to drops and to nothing else. Its path is unused. Since v3;
+    /// before, each folder had its own and the main screen edited the selected one.
+    /// </summary>
+    public FolderProfile? Manual { get; set; }
+    /// <summary>The folder list; each profile now only drives that folder's auto-organize.</summary>
     public List<FolderProfile> Folders { get; set; } = [];
     public bool IsDarkTheme { get; set; } = true;
     public FileViewMode SelectedViewMode { get; set; } = FileViewMode.Tree;
@@ -61,6 +70,8 @@ public static class SettingsService
         if (probe.Version is >= 2)
         {
             settings = JsonFileStore.Load<AppSettings>(SettingsFile) ?? new AppSettings();
+            if (settings.Manual == null && probe.Version == 2)
+                settings.Manual = SharedFromFolders(settings.Folders ?? []);
         }
         else
         {
@@ -128,16 +139,10 @@ public static class SettingsService
             SelectedViewMode = legacy.SelectedViewMode
         };
 
-        foreach (var recent in legacy.RecentFolders)
+        FolderProfile FromLegacy(string path)
         {
-            if (string.IsNullOrWhiteSpace(recent.FullPath) || settings.FindProfile(recent.FullPath) != null)
-                continue;
-
-            var profile = FolderProfile.CreateDefault(recent.FullPath);
+            var profile = FolderProfile.CreateDefault(path);
             profile.FolderLanguage = null; // its folders were made in English
-            if (!string.IsNullOrEmpty(recent.Name))
-                profile.Name = recent.Name;
-            profile.FileCount = recent.FileCount;
             profile.Method = legacy.SelectedMethod;
             profile.Template = legacy.DestinationSubfolderPattern ?? "";
             profile.DateGranularity = legacy.SelectedDateGranularity;
@@ -146,20 +151,69 @@ public static class SettingsService
             profile.CopyMode = legacy.CopyMode;
             profile.IncludeSubfolders = legacy.IncludeSubfolders;
             profile.SkipDuplicates = legacy.SkipDuplicates;
+            return profile;
+        }
+
+        settings.Manual = FromLegacy("");
+        foreach (var recent in legacy.RecentFolders)
+        {
+            if (string.IsNullOrWhiteSpace(recent.FullPath) || settings.FindProfile(recent.FullPath) != null)
+                continue;
+
+            var profile = FromLegacy(recent.FullPath);
+            if (!string.IsNullOrEmpty(recent.Name))
+                profile.Name = recent.Name;
+            profile.FileCount = recent.FileCount;
             settings.Folders.Add(profile);
         }
 
         return settings;
     }
 
+    /// <summary>
+    /// v2 → v3: the main screen's shared options start as the first folder's, with the rules of all
+    /// folders joined in list order (an identical rule once); "unmatched files" comes from the first
+    /// folder with rules. The folders keep their own profiles for auto-organize.
+    /// </summary>
+    internal static FolderProfile? SharedFromFolders(IReadOnlyList<FolderProfile> folders)
+    {
+        var first = folders.FirstOrDefault(f => f != null && !string.IsNullOrWhiteSpace(f.FullPath));
+        if (first == null) return null;
+        var shared = first.Clone();
+        shared.FullPath = "";
+        shared.Name = "";
+        shared.FileCount = 0;
+        shared.Auto = new AutoOrganizeSettings();
+        shared.Rules = [];
+        var seen = new HashSet<string>();
+        var modeTaken = false;
+        foreach (var folder in folders)
+        {
+            if (folder?.Rules is not { Count: > 0 } rules) continue;
+            if (!modeTaken)
+            {
+                shared.Unmatched = folder.Unmatched;
+                modeTaken = true;
+            }
+            foreach (var rule in rules.Where(r => r != null))
+            {
+                if (seen.Add(JsonFileStore.Serialize(rule)))
+                    shared.Rules.Add(JsonFileStore.Deserialize<RoutingRule>(JsonFileStore.Serialize(rule))!);
+            }
+        }
+        return shared;
+    }
+
     /// <summary>Replaces undefined enum values (hand-edited or newer files) with defaults.</summary>
     private static void Normalize(AppSettings settings)
     {
-        settings.Version = 2;
+        settings.Version = AppSettings.CurrentVersion;
         settings.SelectedViewMode = ValidOrDefault(settings.SelectedViewMode, FileViewMode.Tree);
         settings.Folders = DistinctValidFolders(settings.Folders ?? []);
+        settings.Manual ??= SharedFromFolders(settings.Folders) ?? FolderProfile.CreateDefault("");
+        settings.Manual.FullPath = "";
 
-        foreach (var p in settings.Folders)
+        foreach (var p in settings.Folders.Append(settings.Manual))
         {
             if (string.IsNullOrEmpty(p.Name))
                 p.Name = FolderProfile.CreateDefault(p.FullPath).Name;

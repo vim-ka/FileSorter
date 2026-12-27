@@ -62,7 +62,8 @@ public class ScanTests : TempDataDirTest
         await dispatcher.RunOneAsync(); // B's batch
         await WaitUntilAsync(() => !vm.IsScanning);
 
-        Assert.Equal(3, vm.CurrentFolderFileCount);
+        Assert.Equal(3, vm.Folders.Single(f => f.FullPath == dirB).FileCount);
+        Assert.Equal(3, vm.TotalFiles);
     }
 
     [Fact]

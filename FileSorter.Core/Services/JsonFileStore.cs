@@ -65,6 +65,8 @@ internal static class JsonFileStore
 
     public static string Serialize<T>(T value) => JsonSerializer.Serialize(value, Options);
 
+    public static T? Deserialize<T>(string json) => JsonSerializer.Deserialize<T>(json, Options);
+
     /// <summary>
     /// Atomic write (temp file + replace). Never throws; false when it failed, e.g. the target was
     /// briefly open in another process (a reader, an antivirus scan) — the caller may retry.

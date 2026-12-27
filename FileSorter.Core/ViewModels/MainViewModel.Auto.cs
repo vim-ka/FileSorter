@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using FileSorter.Localization;
 using FileSorter.Models;
 using FileSorter.Services;
@@ -15,6 +16,17 @@ public partial class MainViewModel
         nameof(AutoLastRunText), nameof(AutoNextRunText)
     ];
 
+    private RelayCommand? _turnOffAutoCommand;
+    /// <summary>Turns a folder's auto-organize off (parameter: <see cref="FolderViewModel"/>) from the folder list.</summary>
+    public ICommand TurnOffAutoCommand => _turnOffAutoCommand ??= new RelayCommand(p =>
+    {
+        if (p is not FolderViewModel { Profile.Auto.Enabled: true } folder) return;
+        if (!_dialogs.Confirm(Strings.Get("Auto.TurnOffTitle"), Strings.Format("Auto.TurnOff", folder.Name))) return;
+        folder.Profile.Auto.Enabled = false;
+        OnAutoSettingsChanged([]);
+        OnPropertyChanged(nameof(KeepRunningInBackground));
+    });
+
     /// <summary>For tests: the gate shared by manual runs and the engine.</summary>
     internal FolderGate Gate => _gate;
 
@@ -23,33 +35,33 @@ public partial class MainViewModel
 
     public bool AutoEnabled
     {
-        get => _profile.Auto.Enabled;
+        get => _autoProfile.Auto.Enabled;
         set
         {
-            if (!SetProfileValue(_profile.Auto.Enabled, value, (p, v) => p.Auto.Enabled = v)) return;
+            if (!SetAutoValue(_autoProfile.Auto.Enabled, value, (p, v) => p.Auto.Enabled = v)) return;
             // Turning auto on is an explicit "go": it lifts an earlier pause (like Resume) and organizes
             // what is already there (the engine checks only at startup)
-            if (value) _profile.Auto.IsPaused = false;
+            if (value) _autoProfile.Auto.IsPaused = false;
             OnAutoSettingsChanged(value && _selectedFolder != null ? [_selectedFolder] : []);
         }
     }
 
     public bool AutoOnNewFiles
     {
-        get => _profile.Auto.OnNewFiles;
+        get => _autoProfile.Auto.OnNewFiles;
         set
         {
-            if (SetProfileValue(_profile.Auto.OnNewFiles, value, (p, v) => p.Auto.OnNewFiles = v))
+            if (SetAutoValue(_autoProfile.Auto.OnNewFiles, value, (p, v) => p.Auto.OnNewFiles = v))
                 OnAutoSettingsChanged();
         }
     }
 
     public bool AutoScheduleEnabled
     {
-        get => _profile.Auto.ScheduleEnabled;
+        get => _autoProfile.Auto.ScheduleEnabled;
         set
         {
-            if (SetProfileValue(_profile.Auto.ScheduleEnabled, value, (p, v) => p.Auto.ScheduleEnabled = v))
+            if (SetAutoValue(_autoProfile.Auto.ScheduleEnabled, value, (p, v) => p.Auto.ScheduleEnabled = v))
                 OnAutoSettingsChanged();
         }
     }
@@ -57,11 +69,11 @@ public partial class MainViewModel
     /// <summary>"Every N units"; at least 1.</summary>
     public int AutoScheduleInterval
     {
-        get => _profile.Auto.ScheduleInterval;
+        get => _autoProfile.Auto.ScheduleInterval;
         set
         {
             var clamped = Math.Max(1, value);
-            if (SetProfileValue(_profile.Auto.ScheduleInterval, clamped, (p, v) => p.Auto.ScheduleInterval = v))
+            if (SetAutoValue(_autoProfile.Auto.ScheduleInterval, clamped, (p, v) => p.Auto.ScheduleInterval = v))
                 OnAutoSettingsChanged();
             else if (clamped != value)
                 OnPropertyChanged(); // let the UI show the clamped value
@@ -70,22 +82,22 @@ public partial class MainViewModel
 
     public ScheduleUnit AutoScheduleUnit
     {
-        get => _profile.Auto.ScheduleUnit;
+        get => _autoProfile.Auto.ScheduleUnit;
         set
         {
-            if (SetProfileValue(_profile.Auto.ScheduleUnit, value, (p, v) => p.Auto.ScheduleUnit = v))
+            if (SetAutoValue(_autoProfile.Auto.ScheduleUnit, value, (p, v) => p.Auto.ScheduleUnit = v))
                 OnAutoSettingsChanged();
         }
     }
 
     /// <summary>The selected folder's auto-organize is paused (set by undoing one of its operations).</summary>
-    public bool AutoIsPaused => _profile.Auto.Enabled && _profile.Auto.IsPaused;
+    public bool AutoIsPaused => _autoProfile.Auto.Enabled && _autoProfile.Auto.IsPaused;
 
     /// <summary>The selected folder's auto-organize is on and neither it nor all folders are paused.</summary>
-    public bool AutoIsActive => _selectedFolder != null && IsAutoActive(_profile);
+    public bool AutoIsActive => _selectedFolder != null && IsAutoActive(_autoProfile);
 
     /// <summary>Auto is on but neither "new files" nor the schedule is ticked — it would never run.</summary>
-    public bool AutoNeedsTrigger => _profile.Auto.Enabled && !_profile.Auto.OnNewFiles && !_profile.Auto.ScheduleEnabled;
+    public bool AutoNeedsTrigger => _autoProfile.Auto.Enabled && !_autoProfile.Auto.OnNewFiles && !_autoProfile.Auto.ScheduleEnabled;
 
     /// <summary>"Last run 14:05 · 3 files" for the selected folder's latest auto run (from history).</summary>
     public string AutoLastRunText => _selectedFolder == null
@@ -156,7 +168,7 @@ public partial class MainViewModel
         {
             if (_selectedFolder == null) return [];
             var all = Folders.Select(f => f.Profile).ToList();
-            return [.. ProfileConflicts.Find(_profile, all), .. ProfileConflicts.FindIncoming(_profile, all)];
+            return [.. ProfileConflicts.Find(_autoProfile, all), .. ProfileConflicts.FindIncoming(_autoProfile, all)];
         }
     }
 

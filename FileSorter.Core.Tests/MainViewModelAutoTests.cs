@@ -384,16 +384,16 @@ public sealed class MainViewModelAutoTests : TempDataDirTest
         var vm = _host.NewVm();
         _host.AddFolder(vm, downloads);
         vm.AutoEnabled = true;
-        _host.AddFolder(vm, NewFolder("Desktop"));
+        var desktop = _host.AddFolder(vm, NewFolder("Desktop"));
         Assert.Empty(vm.AutoWarnings);
-        var raised = new List<string?>();
-        vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
 
+        // The folder's own (auto) profile, not the main screen's destination
         vm.DestinationFolder = Path.Combine(downloads, "Sorted");
+        Assert.Empty(vm.AutoWarnings);
+        desktop.Profile.DestinationFolder = Path.Combine(downloads, "Sorted");
 
         var warning = Assert.Single(vm.AutoWarnings);
         Assert.Contains("Downloads", warning);
-        Assert.Contains(nameof(vm.AutoWarnings), raised);
         Assert.True(vm.HasAutoWarnings);
     });
 
@@ -404,9 +404,9 @@ public sealed class MainViewModelAutoTests : TempDataDirTest
         var vm = _host.NewVm();
         var dl = _host.AddFolder(vm, downloads);
         vm.AutoEnabled = true;
-        _host.AddFolder(vm, NewFolder("Desktop"));
+        var desktop = _host.AddFolder(vm, NewFolder("Desktop"));
         vm.AutoEnabled = true;
-        vm.DestinationFolder = Path.Combine(downloads, "Sorted");
+        desktop.Profile.DestinationFolder = Path.Combine(downloads, "Sorted");
 
         vm.SelectedFolder = dl;
 
@@ -475,7 +475,7 @@ public sealed class MainViewModelAutoTests : TempDataDirTest
         vm.Shutdown();
         vm.Shutdown(); // idempotent
 
-        Assert.True(SettingsService.Load().Folders.Single().CopyMode);
+        Assert.True(SettingsService.Load().Manual!.CopyMode);
     });
 
     [Fact]
@@ -516,12 +516,12 @@ public sealed class MainViewModelAutoTests : TempDataDirTest
             vm.AddRuleCommand.Execute(null);
             vm.Rules[0].Destination = "Big";
 
-            await Wait.UntilAsync(() => SavedProfile(dir) is { Template: "#year", Rules: [{ Destination: "Big" }] });
+            await Wait.UntilAsync(() => SettingsService.Load().Manual is { Template: "#year", Rules: [{ Destination: "Big" }] });
         });
     }
 
     [Fact]
-    public async Task ProfileEdit_OfAutoFolder_DefersItsRuns()
+    public async Task AutoSettingsEdit_DefersItsRuns_MainScreenEditsDoNot()
     {
         var dir = NewFolder("A");
         await _host.Run(() =>
@@ -531,8 +531,10 @@ public sealed class MainViewModelAutoTests : TempDataDirTest
             vm.AutoEnabled = true;
             Assert.False(vm.Engine.IsDeferred(dir));
 
-            vm.DestinationSubfolderPattern = "#ye";
+            vm.DestinationSubfolderPattern = "#ye"; // the shared options: not the folder's auto profile
+            Assert.False(vm.Engine.IsDeferred(dir));
 
+            vm.AutoScheduleInterval = 5;
             Assert.True(vm.Engine.IsDeferred(dir));
         });
     }

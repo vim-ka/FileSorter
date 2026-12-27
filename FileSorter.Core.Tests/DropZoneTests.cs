@@ -202,7 +202,7 @@ public sealed class DropZoneTests : TempDataDirTest
     }
 
     [Fact]
-    public async Task Drop_ToAnotherManagedFolder_UsesItsProfile_AnUnknownFolderGetsTheDefaults()
+    public async Task DropTo_AnyFolder_UsesTheSharedOptions_InsideThatFolder()
     {
         var inbox = NewFolder("Inbox");
         var photos = NewFolder("Photos");
@@ -215,11 +215,12 @@ public sealed class DropZoneTests : TempDataDirTest
         await _host.Run(async () =>
         {
             var vm = _host.NewVm();
-            await vm.DropAsync([a], photos);
-            await vm.DropAsync([b], other);
+            vm.SelectedMethod = OrganizeMethod.ByAlphabet; // the main screen's options, not the folder's own
+            await vm.DropAsync([a], inbox);
+            await vm.DropAsync([b], other); // not in the list
 
-            Assert.True(File.Exists(Path.Combine(photos, "A", "a.txt")));
-            Assert.True(File.Exists(Path.Combine(other, "Documents", "b.txt"))); // default: by type
+            Assert.True(File.Exists(Path.Combine(inbox, "A", "a.txt")));
+            Assert.True(File.Exists(Path.Combine(other, "B", "b.txt")));
         });
     }
 

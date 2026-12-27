@@ -25,6 +25,8 @@
   <data name="Auto.StartWithWindowsTip" xml:space="preserve"><value>Запускать FileSorter в трее при входе в систему</value></data>
   <data name="Auto.Title" xml:space="preserve"><value>Авто-разбор</value></data>
   <data name="Auto.ToggleTip" xml:space="preserve"><value>Раскладывать файлы из корня этой папки автоматически, по её текущим настройкам</value></data>
+  <data name="Auto.TurnOff" xml:space="preserve"><value>Выключить авто-разбор папки {0}?</value></data>
+  <data name="Auto.TurnOffTitle" xml:space="preserve"><value>Авто-разбор</value></data>
   <data name="Auto.Undone" xml:space="preserve"><value> (отменён)</value></data>
   <data name="Chart.More" xml:space="preserve"><value>+{0} ещё</value></data>
   <data name="Chart.RulesOn" xml:space="preserve"><value>ЕСТЬ ПРАВИЛА</value></data>
@@ -40,7 +42,7 @@
   <data name="Dest.FilesTip" xml:space="preserve"><value>Перемещать или копировать файлы (и по правилам тоже)</value></data>
   <data name="Dest.FolderNames" xml:space="preserve"><value>Имена папок</value></data>
   <data name="Dest.FolderNamesTip" xml:space="preserve"><value>Язык папок, которые создаёт FileSorter (Документы, Изображения, Неизвестная камера…). Уже созданные папки не переименовываются</value></data>
-  <data name="Dest.Hint" xml:space="preserve"><value>Для всех файлов этой папки; короткие папки правил создаются внутри</value></data>
+  <data name="Dest.Hint" xml:space="preserve"><value>Для всех отмеченных папок; короткие папки правил создаются внутри «Куда» (или внутри каждой папки)</value></data>
   <data name="Dest.MoveTo" xml:space="preserve"><value>Перенести</value></data>
   <data name="Dest.Subfolders" xml:space="preserve"><value>Подпапки</value></data>
   <data name="Dest.TemplatePlaceholder" xml:space="preserve"><value>Способом выше или по шаблону, например #type/#ext</value></data>
@@ -64,8 +66,7 @@
   <data name="Drop.NoFolders" xml:space="preserve"><value>Сначала добавьте папку в FileSorter: сброшенные файлы раскладываются по её настройкам</value></data>
   <data name="Drop.Nothing" xml:space="preserve"><value>{0}: раскладывать нечего</value></data>
   <data name="Drop.SendToDescription" xml:space="preserve"><value>Разложить с FileSorter (по папке зоны)</value></data>
-  <data name="Drop.Tip" xml:space="preserve"><value>Бросьте сюда файлы: они разложатся как {0}</value></data>
-  <data name="Drop.TipInto" xml:space="preserve"><value> в {0}</value></data>
+  <data name="Drop.Tip" xml:space="preserve"><value>Бросьте сюда файлы: они разложатся по настройкам главного окна в {0}</value></data>
   <data name="Drop.TipMenu" xml:space="preserve"><value>Правый клик — выбрать другую папку</value></data>
   <data name="Drop.Title" xml:space="preserve"><value>Зона для файлов</value></data>
   <data name="Drop.ToggleTip" xml:space="preserve"><value>Маленькое окно поверх остальных: файлы, сброшенные на него откуда угодно, сразу раскладываются по настройкам выбранной папки. Также добавляет FileSorter в меню «Отправить» Проводника</value></data>
@@ -117,10 +118,10 @@
   <data name="Folder.UnknownDate" xml:space="preserve"><value>Без даты</value></data>
   <data name="Folder.Videos" xml:space="preserve"><value>Видео</value></data>
   <data name="Folders.Add" xml:space="preserve"><value>ДОБАВИТЬ ПАПКУ</value></data>
-  <data name="Folders.AutoOn" xml:space="preserve"><value>Авто-разбор включён</value></data>
-  <data name="Folders.AutoPaused" xml:space="preserve"><value>Авто-разбор на паузе</value></data>
-  <data name="Folders.CheckTip" xml:space="preserve"><value>Раскладывать вместе с другими отмеченными папками</value></data>
-  <data name="Folders.DropFolderTip" xml:space="preserve"><value>Файлы, сброшенные на зону, раскладываются по настройкам этой папки</value></data>
+  <data name="Folders.AutoOn" xml:space="preserve"><value>Авто-разбор включён (щелчок — выключить)</value></data>
+  <data name="Folders.AutoPaused" xml:space="preserve"><value>Авто-разбор на паузе (щелчок — выключить)</value></data>
+  <data name="Folders.CheckTip" xml:space="preserve"><value>Раскладывать эту папку (у всех отмеченных папок одни настройки)</value></data>
+  <data name="Folders.DropFolderTip" xml:space="preserve"><value>Файлы, брошенные на зону, раскладываются так, будто лежат в этой папке</value></data>
   <data name="Folders.Empty" xml:space="preserve"><value>Папок пока нет</value></data>
   <data name="Folders.Remove" xml:space="preserve"><value>Убрать из списка</value></data>
   <data name="Folders.Title" xml:space="preserve"><value>Папки</value></data>
@@ -215,8 +216,8 @@
   <data name="Rules.Title" xml:space="preserve"><value>Правила</value></data>
   <data name="Rules.TitleTip" xml:space="preserve"><value>Проверяются сверху вниз; куда пойдёт файл, решает первое подходящее правило</value></data>
   <data name="Settings.Auto" xml:space="preserve"><value>Авто-сортировка</value></data>
-  <data name="Settings.DropFolder" xml:space="preserve"><value>Сортировать как папку</value></data>
-  <data name="Settings.DropHint" xml:space="preserve"><value>Брошенные файлы сортируются так, будто лежат в этой папке: туда же, по её методу и правилам. Перемещать или копировать — тоже из её настроек. Брошенная папка отдаёт свои файлы (вместе с подпапками — только если у папки отмечено «подпапки»). Каждый сброс можно отменить в истории.</value></data>
+  <data name="Settings.DropFolder" xml:space="preserve"><value>Папка зоны</value></data>
+  <data name="Settings.DropHint" xml:space="preserve"><value>Брошенные файлы раскладываются по настройкам главного окна (способ, правила, «Куда», перенос или копия), будто лежат в этой папке: без «Куда» они остаются внутри неё. Брошенная папка отдаёт свои файлы (вместе с подпапками — только если отмечено «подпапки»). Каждый сброс можно отменить в истории.</value></data>
   <data name="Settings.DropLock" xml:space="preserve"><value>Закрепить положение</value></data>
   <data name="Settings.DropShow" xml:space="preserve"><value>Показывать зону для файлов</value></data>
   <data name="Settings.General" xml:space="preserve"><value>Общие</value></data>

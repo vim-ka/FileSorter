@@ -215,7 +215,7 @@ public sealed class LocalizationTests : TempDataDirTest
     }
 
     [Fact]
-    public async Task FolderLanguage_OfTheSelectedFolder_IsEditable_AndChangesThePreview()
+    public async Task FolderLanguage_IsAnOptionOfTheMainScreen_AndChangesThePreview()
     {
         var dir = Path.Combine(TempDir, "Inbox");
         Directory.CreateDirectory(dir);
@@ -226,14 +226,13 @@ public sealed class LocalizationTests : TempDataDirTest
         {
             var vm = _host.NewVm();
             var folder = vm.Folders.Single();
-            vm.SelectedFolder = folder;
             folder.IsChecked = true;
             await Wait.UntilAsync(() => vm.CategoryStatsItems.Any(s => s.Name == "Documents"));
             Assert.Equal("Documents", vm.CategoryStatsItems.Single(s => s.Name == "Documents").CategoryKey);
 
             vm.FolderLanguage = "ru";
 
-            Assert.Equal("ru", folder.Profile.FolderLanguage);
+            Assert.Equal("ru", vm.SharedProfile.FolderLanguage);
             await Wait.UntilAsync(() => vm.CategoryStatsItems.Any(s => s.Name == "Документы"));
             Assert.Equal("Documents", vm.CategoryStatsItems.Single(s => s.Name == "Документы").CategoryKey);
         });

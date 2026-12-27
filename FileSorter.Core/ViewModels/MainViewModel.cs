@@ -40,10 +40,17 @@ public partial class MainViewModel : ObservableObject
     private readonly Dictionary<string, CancellationTokenSource> _scanCts = new(StringComparer.OrdinalIgnoreCase);
 
     private AppSettings _settings = new();
+    /// <summary>Folder whose auto-organize settings the auto properties edit (not shown on the main screen).</summary>
     private FolderViewModel? _selectedFolder;
-    /// <summary>Profile of the selected folder — the single store of per-folder options.
-    /// Without a selected folder it is a throwaway default that is never saved.</summary>
+    /// <summary>
+    /// The main screen's options (<see cref="AppSettings.Manual"/>): one set for every checked folder
+    /// and for drops. Folder profiles only drive auto-organize.
+    /// </summary>
     private FolderProfile _profile = FolderProfile.CreateDefault("");
+    /// <summary>For tests: the main screen's options.</summary>
+    internal FolderProfile SharedProfile => _profile;
+    /// <summary>Profile of <see cref="_selectedFolder"/>, or a throwaway default that is never saved.</summary>
+    private FolderProfile _autoProfile = FolderProfile.CreateDefault("");
     private bool _applyingProfile;
     private bool _isOrganizing;
     private int _progress;
@@ -72,6 +79,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>The managed folder list; nothing is evicted automatically.</summary>
     public ObservableCollection<FolderViewModel> Folders { get; } = [];
 
+    /// <summary>The folder whose auto-organize settings the Auto* properties show and edit.</summary>
     public FolderViewModel? SelectedFolder
     {
         get => _selectedFolder;
@@ -85,15 +93,15 @@ public partial class MainViewModel : ObservableObject
     public int CurrentFolderFileCount => _selectedFolder?.FileCount ?? 0;
 
     /// <summary>
-    /// Folders the Organize button processes and the preview shows: only the checked folders, in list
-    /// order. Selecting a folder just shows its settings; it is processed only when checked.
+    /// Folders the Organize button processes and the preview shows: the checked folders, in list
+    /// order, all with the same options (<see cref="_profile"/>).
     /// </summary>
     public IReadOnlyList<FolderViewModel> OrganizeTargets => Folders.Where(f => f.IsChecked).ToList();
 
     public string OrganizeButtonText =>
         OrganizeTargets.Count is var n && n > 1 ? Strings.Format("Organize.ButtonFolders", n) : Strings.Get("Organize.Button");
 
-    /// <summary>Writes a per-folder option into the selected profile; true if it changed.</summary>
+    /// <summary>Writes a main-screen option; true if it changed.</summary>
     private bool SetProfileValue<T>(T current, T value, Action<FolderProfile, T> assign,
         [CallerMemberName] string? propertyName = null)
     {
@@ -109,17 +117,27 @@ public partial class MainViewModel : ObservableObject
 
     private int _profileSaveVersion;
 
-    /// <summary>
-    /// Any edit of the selected folder's profile (text fields update per keystroke): a pending or
-    /// scheduled auto run of the folder waits until the edits are quiet, so it never uses a
-    /// half-typed value, and the profile is saved once the edits settle — auto runs use it, so it
-    /// must survive a crash.
-    /// </summary>
+    /// <summary>Any edit of the main screen's options (text fields per keystroke): saved once the edits settle.</summary>
     private void OnProfileEdited()
     {
-        if (_selectedFolder == null || _isShutDown) return; // the throwaway profile is never used
-        _engine.Defer(_profile.FullPath);
+        if (_isShutDown) return;
         _ = SaveProfileAfterQuietAsync(++_profileSaveVersion);
+    }
+
+    /// <summary>Writes an auto-organize option of the selected folder; true if it changed.</summary>
+    private bool SetAutoValue<T>(T current, T value, Action<FolderProfile, T> assign,
+        [CallerMemberName] string? propertyName = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(current, value)) return false;
+        assign(_autoProfile, value);
+        OnPropertyChanged(propertyName);
+        if (_selectedFolder != null && !_isShutDown)
+        {
+            // A pending or scheduled run waits until the edits are quiet: never a half-typed value
+            _engine.Defer(_autoProfile.FullPath);
+            _ = SaveProfileAfterQuietAsync(++_profileSaveVersion);
+        }
+        return true;
     }
 
     private async Task SaveProfileAfterQuietAsync(int version)
@@ -199,12 +217,8 @@ public partial class MainViewModel : ObservableObject
         get => _profile.IncludeSubfolders;
         set
         {
-            if (SetProfileValue(_profile.IncludeSubfolders, value, (p, v) => p.IncludeSubfolders = v)
-                && _selectedFolder != null && OrganizeTargets.Contains(_selectedFolder))
-            {
-                _pinnedStatus = null;
-                _ = ScanFolderAsync(_selectedFolder);
-            }
+            if (SetProfileValue(_profile.IncludeSubfolders, value, (p, v) => p.IncludeSubfolders = v))
+                _ = SyncScansAsync(rescanAll: true);
         }
     }
 
@@ -404,7 +418,7 @@ public partial class MainViewModel : ObservableObject
     public ObservableCollection<CategoryStats> CategoryStatsItems { get; } = [];
     public ObservableCollection<ViewFileGroup> ViewFileGroups { get; } = [];
     public IReadOnlyList<ViewFileItem> FlatViewItems { get; private set; } = [];
-    /// <summary>Routing rules of the selected folder, in evaluation order; rebuilt on folder switch.</summary>
+    /// <summary>Routing rules of the main screen (all checked folders), in evaluation order.</summary>
     public ObservableCollection<RoutingRuleViewModel> Rules { get; } = [];
     public ObservableCollection<OrganizeOperation> HistoryItems { get; } = [];
 
@@ -506,10 +520,11 @@ public partial class MainViewModel : ObservableObject
             }
             SelectedMethod = m;
         });
+        // A click on a folder row checks or unchecks it
         SelectFolderCommand = new RelayCommand(p =>
         {
             if (p is FolderViewModel f)
-                SelectFolder(f);
+                f.IsChecked = !f.IsChecked;
         }, _ => !IsOrganizing);
         RemoveFolderCommand = new RelayCommand(p =>
         {
@@ -640,6 +655,7 @@ public partial class MainViewModel : ObservableObject
         _settings.IsDarkTheme = IsDarkTheme;
         _settings.SelectedViewMode = SelectedViewMode;
         _settings.Folders = Folders.Select(f => f.Profile).ToList();
+        _settings.Manual = _profile;
     }
 
     private void LoadSettings()
@@ -650,8 +666,21 @@ public partial class MainViewModel : ObservableObject
         _isDarkTheme = _settings.IsDarkTheme;
         _selectedViewMode = _settings.SelectedViewMode;
 
+        _profile = _settings.Manual ??= FolderProfile.CreateDefault("");
         foreach (var profile in _settings.Folders)
             Folders.Add(CreateFolderViewModel(profile));
+
+        _applyingProfile = true;
+        try
+        {
+            foreach (var cat in Categories)
+                cat.IsSelected = !_profile.DisabledCategories.Contains(cat.Name);
+        }
+        finally
+        {
+            _applyingProfile = false;
+        }
+        RebuildRules();
     }
 
     private FolderViewModel CreateFolderViewModel(FolderProfile profile)
@@ -666,13 +695,6 @@ public partial class MainViewModel : ObservableObject
     private void OnFolderPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(FolderViewModel.IsChecked)) return;
-        // With nothing selected the options would edit a throwaway profile: the checked folder
-        // becomes the selected one, so they apply to it (SelectFolder rescans the targets)
-        if (_selectedFolder == null && !IsOrganizing && sender is FolderViewModel { IsChecked: true } folder)
-        {
-            SelectFolder(folder);
-            return;
-        }
         OnTargetsChanged();
         // A running organize works on what it captured; the rescan after it picks up the change
         if (!IsOrganizing)
@@ -748,7 +770,7 @@ public partial class MainViewModel : ObservableObject
         return vm;
     }
 
-    /// <summary>Shows the rules of the current profile; no preview refresh (the caller rescans).</summary>
+    /// <summary>Shows the rules of the main screen's options; no preview refresh.</summary>
     private void RebuildRules()
     {
         foreach (var rule in Rules)
@@ -779,7 +801,6 @@ public partial class MainViewModel : ObservableObject
             Folders.Insert(0, folder);
             SaveSettingsInBackground();
         }
-        SelectFolder(folder);
         // A folder the user just added is meant to be organized: check it so it is scanned and shown
         folder.IsChecked = true;
     }
@@ -788,7 +809,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (IsOrganizing) return;
         if (ReferenceEquals(folder, _selectedFolder))
-            SelectFolder(Folders.FirstOrDefault(f => !ReferenceEquals(f, folder)));
+            SelectFolder(null);
         if (!Folders.Remove(folder)) return;
         folder.PropertyChanged -= OnFolderPropertyChanged;
         if (folder.IsChecked)
@@ -810,19 +831,9 @@ public partial class MainViewModel : ObservableObject
         RefreshDropFolder();
     }
 
-    private static readonly string[] ProfileProperties =
-    [
-        nameof(SelectedFolder), nameof(SourceFolder), nameof(HasSourceFolder), nameof(CurrentFolderFileCount),
-        nameof(SelectedMethod), nameof(UsesTemplate), nameof(ActiveMethod), nameof(TemplateBadgeText), nameof(ShowDatePanel), nameof(ShowBatchPanel), nameof(ShowCountBadge),
-        nameof(SelectedBatchSize), nameof(DestinationSubfolderPattern),
-        nameof(SelectedDateGranularity), nameof(ApplyFilters), nameof(DestinationFolder),
-        nameof(DestinationDisplay), nameof(CopyMode), nameof(MoveMode), nameof(IncludeSubfolders),
-        nameof(SkipDuplicates), nameof(Unmatched), nameof(RulesActiveText), nameof(FolderLanguage)
-    ];
-
     /// <summary>
-    /// Shows the folder's profile in the UI; null clears the selection. Selecting doesn't make a
-    /// folder an organize target (only checking does). Ignored while organizing.
+    /// Chooses the folder whose auto-organize settings are edited; null clears it. Has nothing to do
+    /// with the main screen (checked folders, shared options). Ignored while organizing.
     /// </summary>
     private void SelectFolder(FolderViewModel? folder)
     {
@@ -831,26 +842,13 @@ public partial class MainViewModel : ObservableObject
         if (_selectedFolder != null) _selectedFolder.IsSelected = false;
         _selectedFolder = folder;
         if (folder != null) folder.IsSelected = true;
-        _profile = folder?.Profile ?? FolderProfile.CreateDefault("");
+        _autoProfile = folder?.Profile ?? FolderProfile.CreateDefault("");
 
-        _applyingProfile = true;
-        try
-        {
-            foreach (var cat in Categories)
-                cat.IsSelected = !_profile.DisabledCategories.Contains(cat.Name);
-        }
-        finally
-        {
-            _applyingProfile = false;
-        }
-        RebuildRules();
-
-        foreach (var name in ProfileProperties)
-            OnPropertyChanged(name);
+        OnPropertyChanged(nameof(SelectedFolder));
+        OnPropertyChanged(nameof(SourceFolder));
+        OnPropertyChanged(nameof(HasSourceFolder));
+        OnPropertyChanged(nameof(CurrentFolderFileCount));
         RaiseAutoProperties();
-        OnTargetsChanged();
-
-        _ = SyncScansAsync();
     }
 
     private void SelectDestinationFolder()
@@ -966,7 +964,7 @@ public partial class MainViewModel : ObservableObject
 
         try
         {
-            await _organizer.ScanFolderAsync(folder.FullPath, folder.Profile.IncludeSubfolders, async batch =>
+            await _organizer.ScanFolderAsync(folder.FullPath, _profile.IncludeSubfolders, async batch =>
             {
                 await _dispatcher.InvokeAsync(() =>
                 {
@@ -1071,10 +1069,10 @@ public partial class MainViewModel : ObservableObject
         foreach (var item in PreviewItems)
             CollectExpandedNames(item, expandedNames);
 
-        // Snapshot on UI thread (each target with its own profile) to avoid races with scan callbacks
+        // Snapshot on UI thread (every target with the shared options) to avoid races with scan callbacks
         var categories = Categories.Select(c => c.Category).ToList();
         var sources = OrganizeTargets
-            .Select(f => new PreviewSource(f.Name, OrganizeRequest.FromProfile(f.Profile, categories),
+            .Select(f => new PreviewSource(f.Name, OrganizeRequest.ForFolder(_profile, f.FullPath, categories),
                 new List<FileItem>(ScannedFiles(f) ?? [])))
             .ToList();
         int scanned = sources.Sum(s => s.Files.Count);
@@ -1143,7 +1141,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Organizes every target in list order, each with its own profile, as one run. A folder that
+    /// Organizes every target in list order, all with the shared options, as one run. A folder that
     /// fails doesn't stop the others; the status reports each folder.
     /// </summary>
     private async Task OrganizeAsync()
@@ -1154,7 +1152,7 @@ public partial class MainViewModel : ObservableObject
         // select other folders while files are being moved.
         var categories = Categories.Select(c => c.Category).ToList();
         var jobs = OrganizeTargets
-            .Select(f => (f.Name, Request: OrganizeRequest.FromProfile(f.Profile, categories),
+            .Select(f => (f.Name, Request: OrganizeRequest.ForFolder(_profile, f.FullPath, categories),
                 Files: (IReadOnlyList<FileItem>)(ScannedFiles(f)?.ToList() ?? [])))
             .ToList();
         if (jobs.Count == 0) return;

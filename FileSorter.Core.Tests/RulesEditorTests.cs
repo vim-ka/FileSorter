@@ -18,7 +18,10 @@ public class RulesEditorTests : TempDataDirTest
     {
         _dialogs.Folders.Enqueue(path);
         vm.AddFolderCommand.Execute(null);
-        return vm.SelectedFolder!;
+        // Adding checks the folder; selecting it lets the Auto* properties edit its auto settings
+        var folder = vm.Folders.First(f => FileSorter.Services.PathKey.Equal(f.FullPath, path));
+        vm.SelectedFolder = folder;
+        return folder;
     }
 
     private static RoutingRuleViewModel AddRule(MainViewModel vm, string destination)
@@ -64,14 +67,14 @@ public class RulesEditorTests : TempDataDirTest
         vm.AddRuleCommand.Execute(null);
 
         var rule = Assert.Single(vm.Rules);
-        Assert.Same(a.Profile.Rules.Single(), rule.Model);
+        Assert.Same(vm.SharedProfile.Rules.Single(), rule.Model);
         Assert.True(rule.IsEnabled);
         Assert.Equal("", vm.RulesActiveText); // no destination, blank condition: not effective yet
 
         rule.Destination = "Movies";
         rule.MatchAll = false;
-        Assert.Equal("Movies", a.Profile.Rules[0].Destination);
-        Assert.False(a.Profile.Rules[0].MatchAll);
+        Assert.Equal("Movies", vm.SharedProfile.Rules[0].Destination);
+        Assert.False(vm.SharedProfile.Rules[0].MatchAll);
         Assert.Equal("", vm.RulesActiveText); // the seeded condition is still blank
 
         raised = 0;
@@ -81,7 +84,7 @@ public class RulesEditorTests : TempDataDirTest
 
         raised = 0;
         rule.IsEnabled = false;
-        Assert.False(a.Profile.Rules[0].IsEnabled);
+        Assert.False(vm.SharedProfile.Rules[0].IsEnabled);
         Assert.Equal("", vm.RulesActiveText);
         Assert.True(raised > 0);
     });
@@ -157,15 +160,15 @@ public class RulesEditorTests : TempDataDirTest
         condition.Operator = RuleOperator.Is;
         condition.Value = "mp4";
 
-        var model = a.Profile.Rules[0].Conditions[^1];
-        Assert.Equal(conditionsBefore + 1, a.Profile.Rules[0].Conditions.Count);
+        var model = vm.SharedProfile.Rules[0].Conditions[^1];
+        Assert.Equal(conditionsBefore + 1, vm.SharedProfile.Rules[0].Conditions.Count);
         Assert.Equal(RuleField.Extension, model.Field);
         Assert.Equal(RuleOperator.Is, model.Operator);
         Assert.Equal("mp4", model.Value);
 
         condition.RemoveCommand.Execute(null);
         Assert.Equal(conditionsBefore, rule.Conditions.Count);
-        Assert.DoesNotContain(model, a.Profile.Rules[0].Conditions);
+        Assert.DoesNotContain(model, vm.SharedProfile.Rules[0].Conditions);
     });
 
     [Fact]
@@ -249,15 +252,15 @@ public class RulesEditorTests : TempDataDirTest
         var c = AddRule(vm, "C");
 
         vm.MoveRuleUpCommand.Execute(c);
-        Assert.Equal(["A", "C", "B"], a.Profile.Rules.Select(r => r.Destination));
+        Assert.Equal(["A", "C", "B"], vm.SharedProfile.Rules.Select(r => r.Destination));
         Assert.Equal(["A", "C", "B"], vm.Rules.Select(r => r.Destination));
 
         vm.MoveRuleUpCommand.Execute(c);
         vm.MoveRuleUpCommand.Execute(c); // already first: no-op
-        Assert.Equal(["C", "A", "B"], a.Profile.Rules.Select(r => r.Destination));
+        Assert.Equal(["C", "A", "B"], vm.SharedProfile.Rules.Select(r => r.Destination));
 
         vm.MoveRuleDownCommand.Execute(c);
-        Assert.Equal(["A", "C", "B"], a.Profile.Rules.Select(r => r.Destination));
+        Assert.Equal(["A", "C", "B"], vm.SharedProfile.Rules.Select(r => r.Destination));
         Assert.Equal(["A", "C", "B"], vm.Rules.Select(r => r.Destination));
     });
 
@@ -271,7 +274,7 @@ public class RulesEditorTests : TempDataDirTest
 
         vm.RemoveRuleCommand.Execute(first);
 
-        Assert.Equal(["B"], a.Profile.Rules.Select(r => r.Destination));
+        Assert.Equal(["B"], vm.SharedProfile.Rules.Select(r => r.Destination));
         Assert.Equal(["B"], vm.Rules.Select(r => r.Destination));
     });
 
@@ -285,26 +288,47 @@ public class RulesEditorTests : TempDataDirTest
 
         _dialogs.Folders.Enqueue(picked);
         vm.BrowseRuleDestinationCommand.Execute(rule);
-        Assert.Equal(picked, a.Profile.Rules[0].Destination);
+        Assert.Equal(picked, vm.SharedProfile.Rules[0].Destination);
 
         vm.BrowseRuleDestinationCommand.Execute(rule); // cancelled: unchanged
         Assert.Equal(picked, rule.Destination);
     });
 
     [Fact]
-    public Task Unmatched_WritesIntoProfile() => _host.Run(() =>
+    public Task Unmatched_IsShared() => _host.Run(() =>
     {
         var vm = NewVm();
         var a = AddFolder(vm, TestData.NewTempDir("A"));
-        var b = AddFolder(vm, TestData.NewTempDir("B"));
+        AddFolder(vm, TestData.NewTempDir("B"));
 
         vm.Unmatched = UnmatchedFilesMode.LeaveInPlace;
-        Assert.Equal(UnmatchedFilesMode.LeaveInPlace, b.Profile.Unmatched);
+        Assert.Equal(UnmatchedFilesMode.LeaveInPlace, vm.SharedProfile.Unmatched);
 
-        vm.SelectFolderCommand.Execute(a);
-        Assert.Equal(UnmatchedFilesMode.OrganizeNormally, vm.Unmatched);
-        vm.SelectFolderCommand.Execute(b);
+        vm.SelectedFolder = a; // the auto-settings folder has nothing to do with it
         Assert.Equal(UnmatchedFilesMode.LeaveInPlace, vm.Unmatched);
+    });
+
+    [Fact]
+    public Task Rules_AreShared_AndSurviveAReload() => _host.Run(() =>
+    {
+        var vm = NewVm();
+        var a = AddFolder(vm, TestData.NewTempDir("A"));
+        var ruleA = AddRule(vm, "Movies");
+        ruleA.Conditions[0].Value = "mp4";
+        AddFolder(vm, TestData.NewTempDir("B"));
+
+        // Another folder keeps the same rules
+        Assert.Equal("Movies", Assert.Single(vm.Rules).Destination);
+        Assert.Equal("RULES ON", vm.RulesActiveText);
+        vm.SelectedFolder = a;
+        Assert.Single(vm.Rules);
+        Assert.Empty(a.Profile.Rules);
+
+        vm.SaveSettings();
+        var vm2 = NewVm();
+        var rule = Assert.Single(vm2.Rules);
+        Assert.Equal("Movies", rule.Destination);
+        Assert.Same(vm2.SharedProfile.Rules[0], rule.Model);
     });
 
     [Fact]
@@ -328,41 +352,6 @@ public class RulesEditorTests : TempDataDirTest
         condition.Value = "mp4";
 
         await Wait.UntilAsync(() => PreviewFolders(vm).Contains("Movies"));
-    });
-
-    [Fact]
-    public Task SwitchFolder_RebuildsRulesFromItsProfile() => _host.Run(() =>
-    {
-        var vm = NewVm();
-        var a = AddFolder(vm, TestData.NewTempDir("A"));
-        var ruleA = AddRule(vm, "Movies");
-        ruleA.Conditions[0].Value = "mp4";
-        var b = AddFolder(vm, TestData.NewTempDir("B"));
-
-        Assert.Empty(vm.Rules);
-        Assert.Equal("", vm.RulesActiveText);
-        AddRule(vm, "Docs");
-        AddRule(vm, "Music");
-
-        vm.SelectFolderCommand.Execute(a);
-        var rebuilt = Assert.Single(vm.Rules);
-        Assert.Equal("Movies", rebuilt.Destination);
-        Assert.Same(a.Profile.Rules[0], rebuilt.Model);
-        Assert.Equal("RULES ON", vm.RulesActiveText);
-
-        // a view model of the previous rebuild must not notify or refresh the main view model
-        var raised = new List<string?>();
-        vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
-        ruleA.Destination = "Stale";
-        ruleA.Conditions[0].Value = "mkv";
-        ruleA.IsEnabled = false;
-        Assert.Empty(raised);
-
-        rebuilt.Destination = "Films";
-        Assert.Equal(["Docs", "Music"], b.Profile.Rules.Select(r => r.Destination));
-
-        vm.SelectFolderCommand.Execute(b);
-        Assert.Equal(["Docs", "Music"], vm.Rules.Select(r => r.Destination));
     });
 
     [Fact]
@@ -409,7 +398,7 @@ public class RulesEditorTests : TempDataDirTest
         rule.AddFileNameCommand.Execute(null);
         Assert.True(rule.HasFileName);
         rule.FileNameTemplate = "#name-x";
-        Assert.Equal("#name-x", vm.SelectedFolder!.Profile.Rules.Single().FileNameTemplate);
+        Assert.Equal("#name-x", vm.SharedProfile.Rules.Single().FileNameTemplate);
 
         List<string> NotesFiles() => vm.PreviewItems.Count == 0 ? []
             : vm.PreviewItems[0].Children.Where(c => c.Name == "Notes").SelectMany(c => c.Children).Select(c => c.Name).ToList();

@@ -1,3 +1,5 @@
+using FileSorter.Services;
+
 namespace FileSorter.Models;
 
 public class FolderProfile
@@ -27,6 +29,9 @@ public class FolderProfile
     /// added. Null (profiles from before localization) means English, what those folders already use.
     /// </summary>
     public string? FolderLanguage { get; set; }
+
+    /// <summary>A deep copy (through JSON: every persisted option, nothing shared).</summary>
+    public FolderProfile Clone() => JsonFileStore.Deserialize<FolderProfile>(JsonFileStore.Serialize(this))!;
 
     public static FolderProfile CreateDefault(string fullPath)
     {

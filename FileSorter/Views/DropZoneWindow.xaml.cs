@@ -70,8 +70,7 @@ public partial class DropZoneWindow : Window
         FolderName.Text = folder?.Name ?? Strings.Get("Drop.NoFolder");
         ToolTip = folder == null
             ? Strings.Get("Drop.AddFolderFirst")
-            : Strings.Format("Drop.Tip", folder.Name)
-              + (string.IsNullOrEmpty(folder.Profile.DestinationFolder) ? "" : Strings.Format("Drop.TipInto", folder.Profile.DestinationFolder))
+            : Strings.Format("Drop.Tip", string.IsNullOrEmpty(_vm.DestinationFolder) ? folder.Name : _vm.DestinationFolder)
               + "\n" + Strings.Get("Drop.TipMenu");
         Progress.Visibility = _vm.IsDropRunning ? Visibility.Visible : Visibility.Collapsed;
         Progress.Value = _vm.DropProgress;
@@ -81,7 +80,8 @@ public partial class DropZoneWindow : Window
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(MainViewModel.DropFolder) or nameof(MainViewModel.IsDropRunning)
-            or nameof(MainViewModel.DropProgress) or nameof(MainViewModel.DropZoneLocked))
+            or nameof(MainViewModel.DropProgress) or nameof(MainViewModel.DropZoneLocked)
+            or nameof(MainViewModel.DestinationFolder))
             Refresh();
     }
 

@@ -40,7 +40,7 @@ public class SettingsMigrationTests : TempDataDirTest
         Assert.Equal("Downloads", s.Folders[0].Name);
         Assert.Equal(5, s.Folders[0].FileCount);
         Assert.False(s.IsDarkTheme);
-        Assert.Equal(2, s.Version);
+        Assert.Equal(AppSettings.CurrentVersion, s.Version);
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public class SettingsMigrationTests : TempDataDirTest
 
         var loaded = SettingsService.Load();
 
-        Assert.Equal(2, loaded.Version);
+        Assert.Equal(AppSettings.CurrentVersion, loaded.Version);
         Assert.True(loaded.PauseAll);
         var p = Assert.Single(loaded.Folders);
         Assert.True(p.Auto.Enabled);
@@ -140,12 +140,71 @@ public class SettingsMigrationTests : TempDataDirTest
         Assert.Null(s.FindProfile(@"c:\users\a\other"));
     }
 
+    // ---- v2 → v3: one set of options for the main screen ----
+
+    [Fact]
+    public void Load_V2_SharedOptionsStartAsTheFirstFolders_RulesOfAllFoldersJoined()
+    {
+        WriteSettings("""
+            { "Version": 2, "Folders": [
+              { "FullPath": "C:/x/Dl", "Method": "ByDate", "CopyMode": true, "DisabledCategories": ["Images"],
+                "Auto": { "Enabled": true },
+                "Rules": [ { "Destination": "Pics", "Conditions": [ { "Field": "Extension", "Operator": "Is", "Value": "jpg" } ] } ],
+                "Unmatched": "LeaveInPlace" },
+              { "FullPath": "C:/x/Temp", "Method": "ByAlphabet",
+                "Rules": [
+                  { "Destination": "Pics", "Conditions": [ { "Field": "Extension", "Operator": "Is", "Value": "jpg" } ] },
+                  { "Destination": "Docs", "Conditions": [ { "Field": "Extension", "Operator": "Is", "Value": "pdf" } ] } ] } ] }
+            """);
+
+        var s = SettingsService.Load();
+
+        var shared = s.Manual!;
+        Assert.Equal("", shared.FullPath);
+        Assert.Equal(OrganizeMethod.ByDate, shared.Method);
+        Assert.True(shared.CopyMode);
+        Assert.Equal(["Images"], shared.DisabledCategories);
+        Assert.Equal(["Pics", "Docs"], shared.Rules.Select(r => r.Destination)); // the identical rule once
+        Assert.Equal(UnmatchedFilesMode.LeaveInPlace, shared.Unmatched);
+        Assert.False(shared.Auto.Enabled);
+        // The folders keep their own profiles for auto-organize
+        Assert.True(s.Folders[0].Auto.Enabled);
+        Assert.Equal(OrganizeMethod.ByAlphabet, s.Folders[1].Method);
+        Assert.Equal(2, s.Folders[1].Rules.Count);
+    }
+
+    [Fact]
+    public void Load_V3_KeepsTheSharedOptions()
+    {
+        var shared = FolderProfile.CreateDefault("");
+        shared.Method = OrganizeMethod.BySize;
+        SettingsService.Save(new AppSettings
+        {
+            Manual = shared,
+            Folders = { FolderProfile.CreateDefault(@"C:\x\Dl") }
+        });
+
+        Assert.Equal(OrganizeMethod.BySize, SettingsService.Load().Manual!.Method);
+    }
+
+    [Fact]
+    public void Load_LegacyV1_SharedOptionsComeFromTheOldGlobalOnes()
+    {
+        WriteSettings(LegacyJson);
+
+        var shared = SettingsService.Load().Manual!;
+
+        Assert.True(shared.CopyMode);
+        Assert.Equal(OrganizeMethod.ByDate, shared.Method);
+        Assert.Equal("#year", shared.Template);
+    }
+
     [Fact]
     public void Load_NoFile_ReturnsDefaults()
     {
         var s = SettingsService.Load();
 
-        Assert.Equal(2, s.Version);
+        Assert.Equal(AppSettings.CurrentVersion, s.Version);
         Assert.Empty(s.Folders);
         Assert.True(s.IsDarkTheme);
     }

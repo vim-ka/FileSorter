@@ -8,8 +8,9 @@ namespace FileSorter.ViewModels;
 
 /// <summary>
 /// The drop zone: files dropped on it (or sent via "Send to" / <c>--drop</c>) are organized right
-/// away with one folder's profile — rules, then method/template — into that folder's destination.
-/// Each drop is an undoable run in history, reported by a notification.
+/// away with the main screen's options — rules, then method/template — as if they lay in the drop
+/// folder: into the destination, or into the drop folder when there is none. Each drop is an
+/// undoable run in history, reported by a notification.
 /// </summary>
 public partial class MainViewModel
 {
@@ -117,16 +118,16 @@ public partial class MainViewModel
     }
 
     /// <summary>
-    /// Organizes dropped files and folders with the profile of <paramref name="profilePath"/> (a
-    /// folder of the list, else default settings for that folder) or of <see cref="DropFolder"/>.
-    /// Waits while the folder is busy; drops run one at a time. Returns the recorded operation, or
-    /// null when nothing was organized. Call on the UI thread.
+    /// Organizes dropped files and folders with the main screen's options as if they lay in
+    /// <paramref name="profilePath"/> (any folder) or in <see cref="DropFolder"/>. Waits while that
+    /// folder is busy; drops run one at a time. Returns the recorded operation, or null when nothing
+    /// was organized. Call on the UI thread.
     /// </summary>
     public async Task<OrganizeOperation?> DropAsync(IReadOnlyList<string> paths, string? profilePath = null)
     {
         if (_isShutDown) return null;
 
-        // The profile is snapshotted now: what the zone showed when the files were dropped
+        // The options are snapshotted now: what was set when the files were dropped
         var folder = profilePath == null
             ? _dropFolder
             : Folders.FirstOrDefault(f => PathKey.Equal(f.FullPath, profilePath));
@@ -135,10 +136,10 @@ public partial class MainViewModel
             _notifications.ShowInfo(NotificationTitle, Strings.Get("Drop.NoFolders"));
             return null;
         }
-        var profile = folder?.Profile ?? FolderProfile.CreateDefault(profilePath!);
-        var name = folder?.Name ?? profile.Name;
-        var request = OrganizeRequest.FromProfile(profile, Categories.Select(c => c.Category).ToList());
-        var includeSubfolders = profile.IncludeSubfolders;
+        var folderPath = folder?.FullPath ?? profilePath!;
+        var name = folder?.Name ?? FolderProfile.CreateDefault(folderPath).Name;
+        var request = OrganizeRequest.ForFolder(_profile, folderPath, Categories.Select(c => c.Category).ToList());
+        var includeSubfolders = _profile.IncludeSubfolders;
 
         _dropsRunning++;
         OnPropertyChanged(nameof(IsDropRunning));
