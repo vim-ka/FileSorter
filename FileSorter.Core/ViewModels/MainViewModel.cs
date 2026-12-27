@@ -25,7 +25,7 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>One organize or undo per folder at a time — shared by manual runs and the auto engine.</summary>
     private readonly FolderGate _gate = new();
-    private readonly AutoOrganizeOptions _autoOptions = AutoOrganizeOptions.Default;
+    private readonly AutoOrganizeOptions _autoOptions;
     private readonly AutoOrganizeEngine _engine;
     private readonly NotificationThrottle _notificationThrottle;
     private bool _notificationLoopRunning;
@@ -453,8 +453,10 @@ public partial class MainViewModel : ObservableObject
 
     public MainViewModel(IUiDispatcher dispatcher, IDialogService dialogs,
         IThumbnailProvider thumbnails, IThemeService theme,
-        INotificationService notifications, IAutostartService autostart, ISendToShortcut? sendTo = null)
+        INotificationService notifications, IAutostartService autostart, ISendToShortcut? sendTo = null,
+        AutoOrganizeOptions? autoOptions = null)
     {
+        _autoOptions = autoOptions ?? AutoOrganizeOptions.Default;
         _sendTo = sendTo ?? new NoSendTo();
         _dispatcher = dispatcher;
         _dialogs = dialogs;

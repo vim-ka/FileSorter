@@ -524,12 +524,14 @@ public sealed class MainViewModelAutoTests : TempDataDirTest
     public async Task AutoSettingsEdit_DefersItsRuns_MainScreenEditsDoNot()
     {
         var dir = NewFolder("A");
-        await _host.Run(() =>
+        await _host.Run(async () =>
         {
             var vm = _host.NewVm();
             _host.AddFolder(vm, dir);
             vm.AutoEnabled = true;
-            Assert.False(vm.Engine.IsDeferred(dir));
+            // Turning auto on waits for the folder's settings to be quiet too
+            Assert.True(vm.Engine.IsDeferred(dir));
+            await Wait.UntilAsync(() => !vm.Engine.IsDeferred(dir));
 
             vm.DestinationSubfolderPattern = "#ye"; // the shared options: not the folder's auto profile
             Assert.False(vm.Engine.IsDeferred(dir));

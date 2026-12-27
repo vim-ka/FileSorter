@@ -80,7 +80,9 @@ public partial class MainViewModel
                 if (!_dialogs.Confirm(Strings.Get("Method.ClearTemplateTitle"),
                         Strings.Format("Method.ClearTemplate", _autoProfile.Template.Trim(), Strings.Get($"Method.{value}"))))
                 {
-                    OnPropertyChanged(); // the combo box goes back to the stored method
+                    // The combo box goes back to the stored method. Raised later: a change notification
+                    // during the combo box's own source update is often ignored
+                    _ = _dispatcher.InvokeAsync(() => OnPropertyChanged(nameof(AutoMethod)));
                     return;
                 }
                 AutoTemplate = "";

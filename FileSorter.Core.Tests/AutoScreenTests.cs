@@ -214,4 +214,41 @@ public sealed class AutoScreenTests : TempDataDirTest
         Assert.Equal(OrganizeMethod.ByExtension, folder.Profile.Method);
         Assert.False(vm.AutoUsesTemplate);
     });
+
+    [Fact]
+    public Task TurningAutoOn_FirstRunWaitsForTheSettingsToBeQuiet() => _host.Run(async () =>
+    {
+        var dir = NewFolder("Dl");
+        var file = Path.Combine(dir, "a.txt");
+        File.WriteAllText(file, "x");
+        File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddHours(-1));
+        _host.AutoOptions = AutoOrganizeOptions.Default with { Debounce = TimeSpan.FromMilliseconds(600) };
+        var vm = _host.NewVm();
+        _host.AddFolder(vm, dir);
+
+        vm.AutoEnabled = true;
+        await Task.Delay(300);
+        vm.AutoDestinationFolder = Path.Combine(TempDir, "Sorted"); // set up right after turning it on
+        await Task.Delay(400);
+        Assert.True(File.Exists(file)); // nothing moved while the settings were being edited
+
+        await Wait.UntilAsync(() => File.Exists(Path.Combine(TempDir, "Sorted", "Documents", "a.txt")));
+        Assert.False(File.Exists(file));
+    });
+
+    [Fact]
+    public Task DecliningToClearTheTemplate_TellsTheComboBoxAfterItsUpdate() => _host.Run(async () =>
+    {
+        var vm = _host.NewVm();
+        _host.AddFolder(vm, NewFolder("Dl"));
+        vm.AutoTemplate = "#ext";
+        var raised = 0;
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(vm.AutoMethod)) raised++; };
+
+        vm.AutoMethod = OrganizeMethod.ByDate; // declined: no answer queued
+        Assert.Equal(0, raised); // not during the setter: WPF would ignore it
+
+        await Wait.UntilAsync(() => raised == 1);
+        Assert.Equal(OrganizeMethod.ByType, vm.AutoMethod);
+    });
 }

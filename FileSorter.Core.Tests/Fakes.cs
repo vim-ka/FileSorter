@@ -102,10 +102,15 @@ internal sealed class VmHost : IDisposable
     public FakeAutostart Autostart { get; } = new();
     public FakeSendTo SendTo { get; } = new();
 
+    /// <summary>Auto-organize timing of the view models made here: a short debounce keeps tests fast.</summary>
+    public FileSorter.Services.AutoOrganizeOptions AutoOptions { get; set; } =
+        FileSorter.Services.AutoOrganizeOptions.Default with { Debounce = TimeSpan.FromMilliseconds(300) };
+
     /// <summary>Must be called on the UI thread (inside <see cref="Run(Action)"/>).</summary>
     public MainViewModel NewVm()
     {
-        var vm = new MainViewModel(Ui, Dialogs, new NullThumbnails(), new NullTheme(), Notifications, Autostart, SendTo);
+        var vm = new MainViewModel(Ui, Dialogs, new NullThumbnails(), new NullTheme(), Notifications, Autostart, SendTo,
+            AutoOptions);
         _vms.Add(vm);
         return vm;
     }

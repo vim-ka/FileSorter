@@ -40,9 +40,16 @@ public partial class MainViewModel
         {
             if (!SetAutoValue(_autoProfile.Auto.Enabled, value, (p, v) => p.Auto.Enabled = v)) return;
             // Turning auto on is an explicit "go": it lifts an earlier pause (like Resume) and organizes
-            // what is already there (the engine checks only at startup)
+            // what is already there (the engine checks only at startup) — but not at once: the switch
+            // sits above the folder's method, rules and destination, which are often set up right
+            // after it. The first run waits one debounce after the last edit of the folder's settings.
             if (value) _autoProfile.Auto.IsPaused = false;
-            OnAutoSettingsChanged(value && _selectedFolder != null ? [_selectedFolder] : []);
+            OnAutoSettingsChanged([]);
+            if (value && _selectedFolder != null && IsAutoActive(_autoProfile))
+            {
+                _engine.Defer(_autoProfile.FullPath);
+                _engine.NotifyChanged(_autoProfile.FullPath);
+            }
         }
     }
 
