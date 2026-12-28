@@ -246,11 +246,13 @@ public class FileOrganizerService
 
         foreach (var file in files)
         {
-            if (request.AllowedCategories is { } allowed
+            // A rule names its files explicitly: they take part even if their type is filtered out.
+            // The type filters only limit the files no rule took
+            var rule = request.Rules.FirstOrDefault(r => r.Matches(file));
+            if (rule == null && request.AllowedCategories is { } allowed
                 && !allowed.Contains(FileCategoryService.GetCategoryName(file.Extension, request.Categories)))
                 continue;
 
-            var rule = request.Rules.FirstOrDefault(r => r.Matches(file));
             if (rule?.FileNameTemplate is { } nameTemplate)
                 nameTemplates[file] = nameTemplate;
             if (rule is { OrganizesNormally: true })

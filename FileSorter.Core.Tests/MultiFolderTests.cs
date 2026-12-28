@@ -86,6 +86,30 @@ public class MultiFolderTests : TempDataDirTest
     }
 
     [Fact]
+    public void Build_TwoSources_ByType_LegendListsTheFilteredOutTypesToo()
+    {
+        // Images filtered out in both folders and nothing else organized: the legend must still offer
+        // Images, else it could never be ticked again (the chart showed 0 files and an empty legend)
+        var request = Request(@"C:\dl", OrganizeMethod.ByType) with
+        {
+            AllowedCategories = new HashSet<string> { "Documents" }
+        };
+        var sources = new List<PreviewSource>
+        {
+            new("Downloads", request, [TestData.Item(@"C:\dl\a.jpg"), TestData.Item(@"C:\dl\b.png")]),
+            new("Temp", request with { SourceFolder = @"C:\tmp" }, [TestData.Item(@"C:\tmp\c.jpg")])
+        };
+
+        var result = PreviewBuilder.Build(sources, Colors, _ => null);
+
+        Assert.Equal(0, result.FileCount);
+        var images = Assert.Single(result.Stats);
+        Assert.Equal("Images", images.CategoryKey);
+        Assert.False(images.IsSelected);
+        Assert.Equal(3, images.Count); // what ticking it would add
+    }
+
+    [Fact]
     public void Build_ManyGroups_StatsKeepLargestAndSumTheRest()
     {
         // 41 groups: BIG with 10 files, then 40 single-file extensions

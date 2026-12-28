@@ -92,6 +92,37 @@ public class PlannerTests : TempDataDirTest
     }
 
     [Fact]
+    public void Plan_ARuleTakesItsFiles_EvenWhenTheirTypeIsFilteredOut()
+    {
+        // The user's case: Images unticked in the filters, a rule "Extension = JPG", others left in place.
+        // The rule names the files explicitly, so they take part; the filters only limit the rest
+        var profile = FolderProfile.CreateDefault(Target);
+        profile.ApplyFilters = true;
+        profile.DisabledCategories.AddRange(["Images", "Videos"]);
+        profile.Unmatched = UnmatchedFilesMode.LeaveInPlace;
+        profile.Rules.Add(Rule("", RuleField.Extension, RuleOperator.Is, "JPG"));
+        var request = OrganizeRequest.FromProfile(profile, Categories);
+
+        var plan = FileOrganizerService.Plan([File("photo.jpg"), File("cat.png"), File("notes.txt")], request);
+
+        Assert.Equal(["photo.jpg"], plan.SelectMany(g => g.Files).Select(f => f.FileName));
+    }
+
+    [Fact]
+    public void Plan_FilteredOutType_NoRuleTakesIt_IsLeftOut()
+    {
+        var profile = FolderProfile.CreateDefault(Target);
+        profile.ApplyFilters = true;
+        profile.DisabledCategories.Add("Images");
+        profile.Rules.Add(Rule("Movies", RuleField.Extension, RuleOperator.Is, "mp4"));
+        var request = OrganizeRequest.FromProfile(profile, Categories);
+
+        var plan = FileOrganizerService.Plan([File("cat.png"), File("notes.txt"), File("clip.mp4")], request);
+
+        Assert.Equal(["clip.mp4", "notes.txt"], plan.SelectMany(g => g.Files).Select(f => f.FileName).Order());
+    }
+
+    [Fact]
     public void Plan_Unmatched_OrganizeNormally_UsesMethod()
     {
         var request = Request(UnmatchedFilesMode.OrganizeNormally,
@@ -250,21 +281,6 @@ public class PlannerTests : TempDataDirTest
         var plan = FileOrganizerService.Plan([File("photo.png")], request);
 
         Assert.Equal(Path.Combine(Target, "Images"), Assert.Single(plan).FolderPath);
-    }
-
-    [Fact]
-    public void Plan_CategoryFilterAppliedBeforeRules()
-    {
-        var profile = FolderProfile.CreateDefault(Target);
-        profile.DisabledCategories.Add("Images");
-        profile.Rules.Add(Rule("Pics", RuleField.Name, RuleOperator.Contains, "photo"));
-        var request = OrganizeRequest.FromProfile(profile, Categories);
-
-        var plan = FileOrganizerService.Plan([File("photo.png"), File("photo.txt")], request);
-
-        var group = Assert.Single(plan);
-        Assert.Equal(Path.Combine(Target, "Pics"), group.FolderPath);
-        Assert.Equal("photo.txt", Assert.Single(group.Files).FileName);
     }
 
     [Fact]

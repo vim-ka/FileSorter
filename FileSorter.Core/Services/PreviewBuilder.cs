@@ -28,9 +28,10 @@ public static class PreviewBuilder
     public const int MaxStatsGroups = 12;
 
     /// <summary>
-    /// One source: a single "Destination → X" root; ByType without a template shows every category
-    /// with files that will be organized, plus the filtered-out ones (unselected, with their full count). Several: a "{FolderName} → X" root per folder; stats are
-    /// top-level group names summed across folders; view group keys are "{FolderName}/{group}".
+    /// One source: a single "Destination → X" root. Several: a "{FolderName} → X" root per folder; view
+    /// group keys are "{FolderName}/{group}". ByType without a template: stats show every category with
+    /// files that will be organized, plus the filtered-out ones (unselected, with their full count),
+    /// summed over the folders; otherwise top-level group names summed across folders.
     /// </summary>
     public static PreviewResult Build(IReadOnlyList<PreviewSource> sources, IReadOnlyList<RgbColor> colors,
         Func<ViewFileItem, object?> thumbnailProvider)
@@ -79,9 +80,11 @@ public static class PreviewBuilder
             roots.Add(root);
         }
 
-        var stats = !multi && sources.Count == 1
-                    && sources[0].Request is { Method: OrganizeMethod.ByType, Template: null }
-            ? ByTypeStats(sources[0], roots[0], total, colors)
+        // ByType: the legend lists the file types, including the filtered-out ones (else there would be
+        // no way to tick them again), also over several folders (they share the main screen's options)
+        var stats = sources.Count > 0
+                    && sources.All(s => s.Request is { Method: OrganizeMethod.ByType, Template: null })
+            ? ByTypeStats(sources, roots, total, colors)
             : GroupStats(groupOrder.Select(n => (n, groupCounts[n])), total, colors);
 
         return new PreviewResult(roots, stats, viewGroups, total, groupOrder.Count);
@@ -93,16 +96,18 @@ public static class PreviewBuilder
             : Path.GetFileName(request.DestinationFolder) is { Length: > 0 } name ? name : request.DestinationFolder;
 
     /// <summary>Every category of the scanned files; categories filtered out show as unselected with no sweep.</summary>
-    private static List<CategoryStats> ByTypeStats(PreviewSource source, PreviewItem root, int total,
-        IReadOnlyList<RgbColor> colors)
+    private static List<CategoryStats> ByTypeStats(IReadOnlyList<PreviewSource> sources, IReadOnlyList<PreviewItem> roots,
+        int total, IReadOnlyList<RgbColor> colors)
     {
-        var categories = source.Request.Categories;
-        var allowed = source.Request.AllowedCategories;
+        var request = sources[0].Request;
+        var categories = request.Categories;
+        var allowed = request.AllowedCategories;
         var filtered = new List<FileItem>();
-        CollectFiles(root, filtered);
+        foreach (var root in roots)
+            CollectFiles(root, filtered);
 
         var allCounts = new Dictionary<string, int>();
-        foreach (var file in source.Files)
+        foreach (var file in sources.SelectMany(s => s.Files))
         {
             var name = FileCategoryService.GetCategoryName(file.Extension, categories);
             allCounts[name] = allCounts.GetValueOrDefault(name) + 1;
@@ -131,8 +136,8 @@ public static class PreviewBuilder
             // filtered out: every file of the category, i.e. what checking it would add
             stats.Add(new CategoryStats
             {
-                Name = FolderNames.Category(kv.Key, source.Request.FolderLanguage), CategoryKey = kv.Key,
-                GroupNames = [FolderNames.Category(kv.Key, source.Request.FolderLanguage)],
+                Name = FolderNames.Category(kv.Key, request.FolderLanguage), CategoryKey = kv.Key,
+                GroupNames = [FolderNames.Category(kv.Key, request.FolderLanguage)],
                 Count = isSelected ? groupCount : kv.Value, Color = colors[colorIndex % colors.Count],
                 Percentage = pct * 100, StartAngle = angle,
                 SweepAngle = sweep, IsSelected = isSelected
